@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="module_project01" default="compile.module.project01">
+  <dirname property="module.project01.basedir" file="${ant.file.module_project01}"/>
+  
+  <property name="module.jdk.home.project01" value="${project.jdk.home}"/>
+  <property name="module.jdk.bin.project01" value="${project.jdk.bin}"/>
+  <property name="module.jdk.classpath.project01" value="${project.jdk.classpath}"/>
+  
+  <property name="compiler.args.project01" value="-encoding UTF-8 -source 9 -target 9 ${compiler.args}"/>
+  
+  <property name="project01.output.dir" value="${module.project01.basedir}/target/classes"/>
+  <property name="project01.testoutput.dir" value="${module.project01.basedir}/target/classes"/>
+  
+  <path id="project01.module.bootclasspath">
+    <!-- Paths to be included in compilation bootclasspath -->
+  </path>
+  
+  <path id="project01.module.production.classpath">
+    <path refid="${module.jdk.classpath.project01}"/>
+  </path>
+  
+  <path id="project01.runtime.production.module.classpath">
+    <pathelement location="${project01.output.dir}"/>
+  </path>
+  
+  <path id="project01.module.classpath">
+    <pathelement location="${project01.output.dir}"/>
+    <path refid="${module.jdk.classpath.project01}"/>
+  </path>
+  
+  <path id="project01.runtime.module.classpath">
+    <pathelement location="${project01.output.dir}"/>
+  </path>
+  
+  
+  <patternset id="excluded.from.module.project01">
+    <patternset refid="ignored.files"/>
+  </patternset>
+  
+  <patternset id="excluded.from.compilation.project01">
+    <patternset refid="excluded.from.module.project01"/>
+  </patternset>
+  
+  <path id="project01.module.sourcepath">
+    <dirset dir="${module.project01.basedir}">
+      <include name="src/main/java"/>
+      <include name="src/test/java"/>
+    </dirset>
+  </path>
+  
+  
+  <target name="compile.module.project01" depends="compile.module.project01.production,compile.module.project01.tests" description="Compile module project01"/>
+  
+  <target name="compile.module.project01.production" depends="register.custom.compilers" description="Compile module project01; production classes">
+    <mkdir dir="${project01.output.dir}"/>
+    <javac2 destdir="${project01.output.dir}" debug="${compiler.debug}" nowarn="${compiler.generate.no.warnings}" memorymaximumsize="${compiler.max.memory}" fork="true" executable="${module.jdk.bin.project01}/javac">
+      <compilerarg line="${compiler.args.project01}"/>
+      <bootclasspath refid="project01.module.bootclasspath"/>
+      <classpath refid="project01.module.production.classpath"/>
+      <src refid="project01.module.sourcepath"/>
+      <patternset refid="excluded.from.compilation.project01"/>
+    </javac2>
+    
+    <copy todir="${project01.output.dir}">
+      <fileset dir="${module.project01.basedir}/src/main/java">
+        <patternset refid="compiler.resources"/>
+        <type type="file"/>
+      </fileset>
+      <fileset dir="${module.project01.basedir}/src/test/java">
+        <patternset refid="compiler.resources"/>
+        <type type="file"/>
+      </fileset>
+    </copy>
+  </target>
+  
+  <target name="compile.module.project01.tests" depends="register.custom.compilers,compile.module.project01.production" description="compile module project01; test classes" unless="skip.tests"/>
+  
+  <target name="clean.module.project01" description="cleanup module">
+    <delete dir="${project01.output.dir}"/>
+    <delete dir="${project01.testoutput.dir}"/>
+  </target>
+</project>
