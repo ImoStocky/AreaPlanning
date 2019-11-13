@@ -1,7 +1,6 @@
 package cz.vutbr.fit.pdb.DbApp.model;
 
 import oracle.spatial.geometry.JGeometry;
-import javafx.util.Pair;
 import java.util.ArrayList;
 
 public class SDO {
