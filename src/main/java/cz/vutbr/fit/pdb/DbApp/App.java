@@ -1,4 +1,4 @@
-package cz.vutbr.fit.pdb.project01;
+package cz.vutbr.fit.pdb.DbApp;
 
 import java.sql.Connection;
 import java.sql.ResultSet;

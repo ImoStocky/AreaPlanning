@@ -26,7 +26,7 @@ CREATE TABLE objects (
 -- Table of entities who can own a property -- structure
 create table owners (
   person_pk NUMBER GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1),
-  name      varchar(100),
+  name      varchar(100)
 );
 
 -- Relational table, describes validity in time and share
@@ -54,3 +54,20 @@ create TABLE pictures (
 
   objects_fk number
 );
+
+--write constraints
+
+--maps
+-- nazvy tabulky a sloupce musi byt velkymi pismeny
+DELETE FROM USER_SDO_GEOM_METADATA WHERE
+  TABLE_NAME = 'OBJECTS' AND COLUMN_NAME = 'object';
+
+INSERT INTO USER_SDO_GEOM_METADATA VALUES (
+  'objects', 'object',
+  -- souradnice X,Y s hodnotami 0-500 a presnosti 0.1 bod (velikost mrizky a hustota budu v planu z prikladu, napr. kulate rohy komunikace s presnosti 1 bod a stromy v zeleni s presnosti 0.1 bod)
+  SDO_DIM_ARRAY(SDO_DIM_ELEMENT('X', 0, 500, 0.1), SDO_DIM_ELEMENT('Y', 0, 500, 0.1)),
+  -- lokalni (negeograficky) souradnicovy system (v analytickych fcich neuvadet jednotky)
+  NULL
+);
+
+COMMIT;
