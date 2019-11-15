@@ -21,7 +21,7 @@
     <oracle.version>12.2.0.1.0</oracle.version>
     <ojdbc.version>18.3.0.0.0</ojdbc.version>
     <sqlj.version>18.3.0.0.0</sqlj.version>
-    <fully.qualified.main.class>cz.vutbr.fit.pdb.DbApp.App</fully.qualified.main.class>
+    <fully.qualified.main.class>cz.vutbr.fit.pdb.app.App</fully.qualified.main.class>
     <javafx.version>12.0.1</javafx.version>
   </properties>
   <dependencies>

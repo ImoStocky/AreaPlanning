@@ -1,0 +1,32 @@
+package cz.vutbr.fit.pdb.app.controler;
+
+import oracle.jdbc.pool.OracleDataSource;
+import java.sql.SQLException;
+import java.sql.Connection;
+
+
+//TODO: Treba pridat nejaky formular na pripojenie do db
+//Singleton trieda pre pripojenie do DB
+public class DBConnection {
+    private static DBConnection single = null;
+    private static OracleDataSource ods = null;
+    public static Connection Conn = null;
+
+    public static Connection getInstance() throws SQLException {
+        if (single == null) {
+            DBConnection instance = new DBConnection();
+            ods = new OracleDataSource();
+            ods.setURL("jdbc:oracle:thin:@//gort.fit.vutbr.cz:1521/orclpdb");
+
+            ods.setUser(System.getProperty("login"));
+            ods.setPassword(System.getProperty("password"));
+
+            Conn = ods.getConnection();
+            single = instance;
+        }
+        return Conn;
+    }
+
+    private DBConnection() {
+    }
+}

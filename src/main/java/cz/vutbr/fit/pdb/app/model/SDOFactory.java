@@ -1,8 +1,7 @@
-package cz.vutbr.fit.pdb.DbApp.model;
+package cz.vutbr.fit.pdb.app.model;
 
 import oracle.spatial.geometry.JGeometry;
-import javafx.util.Pair;
-import java.util.ArrayList;
+
 import java.util.List;
 
 import static java.lang.Math.pow;
@@ -11,7 +10,7 @@ import static java.lang.Math.sqrt;
 /**
  * Factory pattern
  * Converts array of points to sdo object
- * @author mmarus and others
+ * @author xstoff02
  */
 public class SDOFactory {
     private static final int DIM = 2;

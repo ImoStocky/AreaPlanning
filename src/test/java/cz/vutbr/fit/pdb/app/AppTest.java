@@ -1,4 +1,4 @@
-package cz.vutbr.fit.pdb.DbApp;
+package cz.vutbr.fit.pdb.app;
 
 import junit.framework.Test;
 import junit.framework.TestCase;
