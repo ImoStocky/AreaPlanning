@@ -3,22 +3,20 @@ package cz.vutbr.fit.pdb.app.model;
 import oracle.spatial.geometry.JGeometry;
 import java.sql.Timestamp;
 
-public class SpatialEntity extends Entity{
+public class ObjectEntity extends Entity{
     private int object_id;
-    private JGeometry object;
+    private JGeometry shape;
     private String title;
-    private String layer;
-    private String type;
+    private String object_type;
     private Number oid;
     private Timestamp vfrom;
     private Timestamp vto;
 
-    public SpatialEntity(int object_id, JGeometry object, String title, String layer, String type, Number oid, Timestamp vfrom, Timestamp vto) {
+    public ObjectEntity(int object_id, JGeometry shape, String title, String layer, String object_type, Number oid, Timestamp vfrom, Timestamp vto) {
         this.object_id = object_id;
-        this.object = object;
+        this.shape = shape;
         this.title = title;
-        this.layer = layer;
-        this.type = type;
+        this.object_type = object_type;
         this.oid = oid;
         this.vfrom = vfrom;
         this.vto = vto;
@@ -32,12 +30,12 @@ public class SpatialEntity extends Entity{
         this.object_id = object_id;
     }
 
-    public JGeometry getObject() {
-        return object;
+    public JGeometry getShape() {
+        return shape;
     }
 
-    public void setObject(JGeometry object) {
-        this.object = object;
+    public void setShape(JGeometry shape) {
+        this.shape = shape;
     }
 
     public String getTitle() {
@@ -48,20 +46,12 @@ public class SpatialEntity extends Entity{
         this.title = title;
     }
 
-    public String getLayer() {
-        return layer;
+    public String getObject_type() {
+        return object_type;
     }
 
-    public void setLayer(String layer) {
-        this.layer = layer;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
+    public void setObject_type(String object_type) {
+        this.object_type = object_type;
     }
 
     public Number getOid() {
