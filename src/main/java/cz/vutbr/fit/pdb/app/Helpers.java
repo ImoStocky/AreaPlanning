@@ -1,4 +1,4 @@
-package cz.vutbr.fit.pdb.DbApp;
+package cz.vutbr.fit.pdb.app;
 
 import oracle.spatial.geometry.JGeometry;
 
