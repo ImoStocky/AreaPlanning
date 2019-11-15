@@ -41,12 +41,12 @@ create table ownership (
 -- Pictures of point of interests across time, assigned through OID
 create TABLE images (
   image_id NUMBER GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1),
-  photo    ORDSYS.ORDimage,
-  photo_si ORDSYS.SI_StillImage,
-  photo_ac ORDSYS.SI_AverageColor,
-  photo_ch ORDSYS.SI_ColorHistogram,
-  photo_pc ORDSYS.SI_PositionalColor,
-  photo_tx ORDSYS.SI_Texture,
+  image    ORDSYS.ORDimage,
+  image_si ORDSYS.SI_StillImage,
+  image_ac ORDSYS.SI_AverageColor,
+  image_ch ORDSYS.SI_ColorHistogram,
+  image_pc ORDSYS.SI_PositionalColor,
+  image_tx ORDSYS.SI_Texture,
 
   title    VARCHAR(50),
   taken    TIMESTAMP,
