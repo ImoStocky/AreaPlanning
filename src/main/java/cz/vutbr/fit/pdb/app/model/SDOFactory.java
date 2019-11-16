@@ -2,6 +2,10 @@ package cz.vutbr.fit.pdb.app.model;
 
 import oracle.spatial.geometry.JGeometry;
 
+import java.awt.*;
+import java.awt.geom.Area;
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 
 import static java.lang.Math.pow;
@@ -20,7 +24,7 @@ public class SDOFactory {
         POINT, LINESTRING, CIRCLE, RECTANGLE, POLYGON
     }
 
-    public JGeometry getShape(List pts, shapes type) {
+    public static JGeometry pointsTojGeometry(List pts, shapes type) {
 
         double[] co = null;
 
@@ -44,17 +48,71 @@ public class SDOFactory {
             co = toArray(pts);
             return JGeometry.createCircle(co[0], co[1], sqrt(pow(co[0]-co[2],2)+pow(co[1]-co[3],2)), SRID);
         }
+
         return null;
     }
 
-    //Point list to array of coordinates, [x0,y0,x1,y1,...,xn,yn]
-    private double[] toArray(List<JGeometry.Point> lst) {
+    /**
+     * Point list to array of coordinates, [x0,y0,x1,y1,...,xn,yn]
+     */
+    private static double[] toArray(List<JGeometry.Point> lst) {
         double[] arr = new double[lst.size()*DIM];
-        for (int i = 0; i < lst.size(); i+=2) {
-            arr[i] = lst.get(i).getX();
-            arr[i+1] = lst.get(i).getY();
+        for (int i = 0; i < lst.size(); i++) {
+            arr[i*DIM] = lst.get(i).getX();
+            arr[i*DIM+1] = lst.get(i).getY();
         }
         return arr;
+    }
+
+    /**
+     * Make a Shape object from a JGeometry object (the Java representation of
+     * SDO_GEOMETRY data). The Shape objects are drawable into Java GUI.
+     *
+     * @param jGeometry the JGeometry object as an input
+     * @return the Shape object corresponding to the input JGeometry object
+     * @throws JGeometryToShapeException if cannot make the Shape object from the
+     *                                       JGeometry object
+     */
+    public static Shape jGeometryToShape(JGeometry jGeometry) throws JGeometryToShapeException {
+        // check a type of JGeometry object
+        switch (jGeometry.getType()) {
+        // return a shape for non-points
+        case JGeometry.GTYPE_CURVE:
+        case JGeometry.GTYPE_POLYGON:
+        case JGeometry.GTYPE_COLLECTION:
+        case JGeometry.GTYPE_MULTICURVE:
+        case JGeometry.GTYPE_MULTIPOLYGON:
+            return jGeometry.createShape();
+        // return a rectangular "point" for a point (centered over the point location with unit dimensions)
+        case JGeometry.GTYPE_POINT:
+            return point2dToShape(jGeometry.getJavaPoint());
+        // return an area of rectangular "points" for all points (each centered over the points location with unit dimensions)
+        case JGeometry.GTYPE_MULTIPOINT:
+            final Area area = new Area();
+            for (Point2D point2D : jGeometry.getJavaPoints()) {
+                area.add(new Area(point2dToShape(point2D)));
+            }
+            return area;
+        }
+        // it is something else (we do not know how to convert)
+        throw new JGeometryToShapeException();
+    }
+
+    /**
+     * Create a rectangular "point" for a given point.
+     *
+     * @param point2D a point
+     * @return a rectangular shape centered over the point location with unit dimensions
+     */
+    public static Shape point2dToShape(Point2D point2D) {
+        return new Rectangle2D.Double(point2D.getX() - 0.5, point2D.getY() - 0.5, 1, 1);
+    }
+
+    /**
+     * Exception when converting a JGeometry object to a Shape object.
+     */
+    public static class JGeometryToShapeException extends Exception {
+        // nothing to extend
     }
 }
 
