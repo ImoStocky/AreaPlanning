@@ -1,7 +1,7 @@
 package cz.vutbr.fit.pdb.app;
 
+import cz.vutbr.fit.pdb.app.controler.SpatialController;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
-
 
 import javafx.application.Application;
 import javafx.embed.swing.SwingNode;
@@ -9,6 +9,7 @@ import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javax.swing.*;
+import java.io.IOException;
 
 public class App extends Application {
 
@@ -20,16 +21,27 @@ public class App extends Application {
         Pane pane = new Pane();
         pane.getChildren().add(swingNode); // Adding swing node
 
+        SpatialController SDOPanelCtl = new SpatialController();
+        swingNode.setContent(SDOPanelCtl.getView());
+
         stage.setScene(new Scene(pane, 500, 500));
         stage.show();
+
+        //TODO: drive behavior
+        try {
+            SDOPanelCtl.loadShapesFromFile("dbsource/points.csv");
+            SDOPanelCtl.getView().repaint();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     private void createAndSetSwingContent(final SwingNode swingNode) {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                JPanel panel = new SpatialView();
-                swingNode.setContent(panel);
+                //JPanel panel = new SpatialView(500,500);
+                //swingNode.setContent(panel);
             }
         });
     }

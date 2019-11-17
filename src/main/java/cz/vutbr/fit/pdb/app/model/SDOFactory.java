@@ -55,7 +55,7 @@ public class SDOFactory {
     /**
      * Point list to array of coordinates, [x0,y0,x1,y1,...,xn,yn]
      */
-    private static double[] toArray(List<JGeometry.Point> lst) {
+    private static double[] toArray(List<Point2D> lst) {
         double[] arr = new double[lst.size()*DIM];
         for (int i = 0; i < lst.size(); i++) {
             arr[i*DIM] = lst.get(i).getX();

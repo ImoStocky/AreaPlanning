@@ -6,6 +6,7 @@ import org.junit.*;
 import oracle.spatial.geometry.JGeometry;
 
 import java.awt.*;
+import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,11 +28,11 @@ public class SDOFactoryTest extends TestCase
         gen = new SDOFactory();
 
         lst = new ArrayList();
-        lst.add(new JGeometry.Point(200,200));
-        lst.add(new JGeometry.Point(300,300));
-        lst.add(new JGeometry.Point(400,400));
-        lst.add(new JGeometry.Point(400,200));
-        lst.add(new JGeometry.Point(200,200));
+        lst.add(new Point2D.Double(200,200));
+        lst.add(new Point2D.Double(300,300));
+        lst.add(new Point2D.Double(400,400));
+        lst.add(new Point2D.Double(400,200));
+        lst.add(new Point2D.Double(200,200));
     }
 
 
