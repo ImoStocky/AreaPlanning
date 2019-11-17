@@ -15,6 +15,7 @@ public class ImageEntity extends Entity {
     private static final String SQL_UPDATE_STILLIMAGE = "UPDATE images i SET i.image_si = SI_StillImage(i.image.getContent()) WHERE i.image_id = ?"; // an SQL method call needs to be on table.column, not just column
     private static final String SQL_UPDATE_STILLIMAGE_META = "UPDATE images SET image_ac = SI_AverageColor(image_si), image_ch = SI_ColorHistogram(image_si), image_pc = SI_PositionalColor(image_si), image_tx = SI_Texture(image_si) WHERE image_id = ?";
     private static final String SQL_SIMILAR_IMAGE = "SELECT dst.image_id, SI_ScoreByFtrList(new SI_FeatureList(src.image_ac,?,src.image_ch,?,src.image_pc,?,src.image_tx,?),dst.image_si) AS similarity FROM images src, images dst WHERE (src.image_id = ?) AND (src.image_id <> dst.image_id) ORDER BY similarity ASC";
+    private static final String SQL_SELECT_ANY = "SELECT image_id FROM images WHERE image_id = ?";
 
     private int image_id;
     private OrdImage image;
@@ -96,6 +97,7 @@ public class ImageEntity extends Entity {
         }
     }
 
+
     /**
      * Save properties of the Image to a database.
      *
@@ -103,21 +105,35 @@ public class ImageEntity extends Entity {
      * @throws SQLException SQL error
      */
     public void saveToDb(Connection connection) throws SQLException {
-        try (PreparedStatement preparedStatementInsert = connection.prepareStatement(SQL_INSERT_NEW)) {
-            preparedStatementInsert.setString(1, title);
-            preparedStatementInsert.setTimestamp(2, taken);
-            preparedStatementInsert.setInt(3,object_fk);
-            try {
-                // try insert before update
-                preparedStatementInsert.executeUpdate();
-            } catch (SQLException sqlException) {
+        try {
+            if ( this.isInDb(connection, this.image_id, SQL_SELECT_ANY )) {
                 try (PreparedStatement preparedStatementUpdate = connection.prepareStatement(SQL_UPDATE_DATA)) {
                     preparedStatementUpdate.setString(1, title);
                     preparedStatementUpdate.setTimestamp(2, taken);
-                    preparedStatementUpdate.setInt(3,object_fk);
+                    preparedStatementUpdate.setInt(3, object_fk);
                     preparedStatementUpdate.setInt(4, image_id);
                     // try the update id the insert failed
                     preparedStatementUpdate.executeUpdate();
+                }
+            }
+        }
+        catch (Exception e ){
+            String[] generatedKeyColumns = new String[]{"image_id"};
+            try (PreparedStatement preparedStatementInsert = connection.prepareStatement(SQL_INSERT_NEW, generatedKeyColumns)) {
+                preparedStatementInsert.setString(1, title);
+                preparedStatementInsert.setTimestamp(2, taken);
+                preparedStatementInsert.setInt(3, object_fk);
+                int affectedRows = preparedStatementInsert.executeUpdate();
+                if(affectedRows == 0) {
+                    throw new SQLException("Saving of image failed, no rows affected.");
+                }
+                try (ResultSet generatedKeys = preparedStatementInsert.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        this.setImage_id(generatedKeys.getInt(1));
+                    }
+                    else {
+                        throw new SQLException("Saving of image failed, no ID obtained.");
+                    }
                 }
             }
         }
@@ -198,14 +214,14 @@ public class ImageEntity extends Entity {
                     // insert a new row if the suitable row does not exist
                     int affectedRows = preparedStatementInsert.executeUpdate();
                     if(affectedRows == 0) {
-                        throw new SQLException("Saving of image failed, no rows affected.");
+                        throw new SQLException(ERR_INSERT);
                     }
                     try (ResultSet generatedKeys = preparedStatementInsert.getGeneratedKeys()) {
                         if (generatedKeys.next()) {
                             this.setImage_id(generatedKeys.getInt(1));
                         }
                         else {
-                            throw new SQLException("Saving of image failed, no ID obtained.");
+                            throw new SQLException(ERR_SAVE);
                         }
                     }
                 }
@@ -256,8 +272,6 @@ public class ImageEntity extends Entity {
         }
     }
 
-    public class NotFoundException extends Exception {
-        // nothing to extend
-    }
+
 
 }

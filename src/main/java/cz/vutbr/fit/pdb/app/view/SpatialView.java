@@ -59,31 +59,6 @@ public class SpatialView extends JPanel {
         return lines;
     }
 
-//    public List<Shape> loadShapesFromDb(Connection connection) throws SQLException, SDOFactory.JGeometryToShapeException {
-//        final List<Shape> shapeList = new LinkedList<>();
-//        try (Statement stmt = connection.createStatement()) {
-//            try (ResultSet resultSet = stmt.executeQuery(SQL_SELECT)) {
-//                while (resultSet.next()) {
-//                    // get a JGeometry object (the Java representation of SDO_GEOMETRY data)
-//                    final byte[] image = resultSet.getBytes(1);
-//                    final String wkt = resultSet.getString(2);
-//                    System.out.println("loading " + wkt + " ...");
-//                    final JGeometry jGeometry;
-//                    try {
-//                        jGeometry = JGeometry.load(image);
-//                    } catch (Exception exception) {
-//                        // JGeometry.load may cause an Exception which we wrap in SQLException
-//                        throw new SQLException("error in JGeometry.load", exception);
-//                    }
-//                    // add a Shape object (the object drawable into Java GUI) into a list of drawable objects
-//                    shapeList.add(SDOFactory.jGeometryToShape(jGeometry));
-//                    // a debug message
-//                    System.out.println("... loaded as " + jGeometry.toStringFull());
-//                }
-//            }
-//        }
-//        return Collections.unmodifiableList(shapeList);
-//    }
 
     /**
      * Invoked by Swing to draw components. Applications should not invoke paint
