@@ -30,6 +30,8 @@ import java.sql.Statement;
 import java.util.*;
 import java.util.List;
 
+import static jdk.internal.org.objectweb.asm.Opcodes.LAND;
+
 public class ObjectEntity extends Entity{
 
     private static final String SQL_SELECT = "SELECT o.shape, o.shape.Get_WKT() FROM objects o"; // an SQL method call needs to be on table.column, not just column
@@ -40,12 +42,16 @@ public class ObjectEntity extends Entity{
     private int object_id;
     private JGeometry shape;
     private String title;
-    private String object_type;
+    private ObjectType object_type;
     private int oid;
     private Timestamp vfrom;
     private Timestamp vto;
 
-    public ObjectEntity(int object_id, JGeometry shape, String title, String layer, String object_type, int oid, Timestamp vfrom, Timestamp vto) {
+    public enum ObjectType {
+        LAND, HOUSE, PATH, TREES, WATER_AREA, RIVER
+    }
+
+    public ObjectEntity(int object_id, JGeometry shape, String title, ObjectType object_type, int oid, Timestamp vfrom, Timestamp vto) {
         this.object_id = object_id;
         this.shape = shape;
         this.title = title;
@@ -79,13 +85,9 @@ public class ObjectEntity extends Entity{
         this.title = title;
     }
 
-    public String getObject_type() {
-        return object_type;
-    }
+    public ObjectType getObject_type() { return object_type; }
 
-    public void setObject_type(String object_type) {
-        this.object_type = object_type;
-    }
+    public void setObject_type(ObjectType object_type) { this.object_type = object_type; }
 
     public int getOid() {
         return oid;
@@ -145,7 +147,7 @@ public class ObjectEntity extends Entity{
                 try (PreparedStatement preparedStatementUpdate = connection.prepareStatement(SQL_UPDATE)) {
                     preparedStatementUpdate.setObject(1, JGeometry.storeJS(connection, shape));
                     preparedStatementUpdate.setString(2, title);
-                    preparedStatementUpdate.setString(3, object_type);
+                    preparedStatementUpdate.setString(3, getObjetTypeFromEnum(object_type));
                     preparedStatementUpdate.setInt(4, oid);
                     preparedStatementUpdate.setTimestamp(5, vfrom);
                     preparedStatementUpdate.setTimestamp(6, vto);
@@ -160,7 +162,7 @@ public class ObjectEntity extends Entity{
             try (PreparedStatement preparedStatementInsert = connection.prepareStatement(SQL_INSERT_NEW, generatedKeyColumns)) {
                 preparedStatementInsert.setObject(1, JGeometry.storeJS(connection, shape));
                 preparedStatementInsert.setString(2, title);
-                preparedStatementInsert.setString(3, object_type);
+                preparedStatementInsert.setString(3, getObjetTypeFromEnum(object_type));
                 preparedStatementInsert.setInt(4, oid);
                 preparedStatementInsert.setTimestamp(5, vfrom);
                 preparedStatementInsert.setTimestamp(6, vto);
@@ -178,6 +180,18 @@ public class ObjectEntity extends Entity{
                 }
             }
         }
+    }
+
+    public String getObjetTypeFromEnum(ObjectType type){
+        switch (type) {
+            case LAND: return  "land";
+            case HOUSE: return  "house";
+            case PATH: return  "path";
+            case TREES: return  "trees";
+            case WATER_AREA: return  "water area";
+            case RIVER: return  "river";
+            default: return "unknown";
+            }
     }
 
 }
