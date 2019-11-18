@@ -24,14 +24,16 @@ public class AppController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         final SwingNode swingNode = new SwingNode();
         createAndSetSwingContent(swingNode);
+
         mapPane.getChildren().add(swingNode); // Adding swing node
+
     }
 
     private void createAndSetSwingContent(final SwingNode swingNode) {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                JPanel panel = new SpatialView();
+                JPanel panel = new SpatialView(500,500);
                 swingNode.setContent(panel);
             }
         });
