@@ -1,6 +1,7 @@
 package cz.vutbr.fit.pdb.app.Experiments;
 
 import cz.vutbr.fit.pdb.app.controller.AppController;
+import cz.vutbr.fit.pdb.app.controller.SpatialController;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
 
 
@@ -23,6 +24,7 @@ public class GUITest extends Application {
 
     private Stage primaryStage;
     private BorderPane rootLayout;
+
 
     @Override
     public void start(Stage primaryStage) {

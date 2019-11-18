@@ -13,6 +13,7 @@ import javafx.stage.Stage;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
@@ -24,9 +25,18 @@ public class AppController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         final SwingNode swingNode = new SwingNode();
         createAndSetSwingContent(swingNode);
-
+        SpatialController SDOPanelCtl = new SpatialController();
+        swingNode.setContent(SDOPanelCtl.getView());
         mapPane.getChildren().add(swingNode); // Adding swing node
 
+        //TODO: drive behavior
+        try {
+            SDOPanelCtl.loadShapesFromFile("dbsource/points.csv");
+            SDOPanelCtl.getView().repaint();
+        } catch (
+                IOException e) {
+            e.printStackTrace();
+        }
     }
 
     private void createAndSetSwingContent(final SwingNode swingNode) {
