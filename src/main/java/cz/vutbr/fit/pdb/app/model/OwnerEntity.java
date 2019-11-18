@@ -3,13 +3,13 @@ package cz.vutbr.fit.pdb.app.model;
 public class OwnerEntity extends Entity {
     private int owner_id;
     private String firstname;
-    private String surename;
+    private String surname;
     private String address;
 
-    public OwnerEntity(int owner_id, String firstname, String surename, String address) {
+    public OwnerEntity(int owner_id, String firstname, String surname, String address) {
         this.owner_id = owner_id;
         this.firstname = firstname;
-        this.surename = surename;
+        this.surname = surname;
         this.address = address;
     }
 
@@ -29,12 +29,12 @@ public class OwnerEntity extends Entity {
         this.firstname = firstname;
     }
 
-    public String getSurename() {
-        return surename;
+    public String getsurname() {
+        return surname;
     }
 
-    public void setSurename(String surename) {
-        this.surename = surename;
+    public void setsurname(String surname) {
+        this.surname = surname;
     }
 
     public String getAddress() {
