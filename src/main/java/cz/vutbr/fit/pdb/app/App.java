@@ -1,6 +1,7 @@
 package cz.vutbr.fit.pdb.app;
 
 import cz.vutbr.fit.pdb.app.controler.SpatialController;
+import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
 
 import javafx.application.Application;
@@ -9,7 +10,9 @@ import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javax.swing.*;
+import java.awt.geom.Point2D;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class App extends Application {
 
@@ -30,6 +33,9 @@ public class App extends Application {
         //TODO: drive behavior
         try {
             SDOPanelCtl.loadShapesFromFile("dbsource/points.csv");
+            ArrayList pt = new ArrayList<Point2D>();
+            pt.add(new Point2D.Double(10,10));
+            SDOPanelCtl.add(pt, SDOFactory.shapes.POINT);
             SDOPanelCtl.getView().repaint();
         } catch (IOException e) {
             e.printStackTrace();

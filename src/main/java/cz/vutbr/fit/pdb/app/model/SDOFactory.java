@@ -6,6 +6,8 @@ import java.awt.*;
 import java.awt.geom.Area;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.lang.reflect.Array;
+import java.util.ArrayList;
 import java.util.List;
 
 import static java.lang.Math.pow;
@@ -113,6 +115,15 @@ public class SDOFactory {
      */
     public static class JGeometryToShapeException extends Exception {
         // nothing to extend
+    }
+
+    public static List<JGeometry> explodejGeometry(JGeometry shape) {
+        //Here
+        return new ArrayList<JGeometry>();
+    }
+
+    public static JGeometry assemlbejGeometry(List<JGeometry> shape) {
+        return null;
     }
 }
 

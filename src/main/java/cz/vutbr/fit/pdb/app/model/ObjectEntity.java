@@ -30,8 +30,6 @@ import java.sql.Statement;
 import java.util.*;
 import java.util.List;
 
-import static jdk.internal.org.objectweb.asm.Opcodes.LAND;
-
 public class ObjectEntity extends Entity{
 
     private static final String SQL_SELECT = "SELECT o.shape, o.shape.Get_WKT() FROM objects o"; // an SQL method call needs to be on table.column, not just column

@@ -2,6 +2,7 @@ package cz.vutbr.fit.pdb.app.view;
 
 import cz.vutbr.fit.pdb.app.App;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
+import javafx.util.Pair;
 import oracle.jdbc.pool.OracleDataSource;
 import oracle.spatial.geometry.JGeometry;
 
@@ -24,17 +25,15 @@ import java.util.List;
 public class SpatialView extends JPanel {
 
     //Should be rather setModel than making public
-    public List<JGeometry> shapes;
-    public int selected;
-    //List<Integer> selected;
-    //List<Integer> selLeft;
+    public List<List<JGeometry>> shapes;
+    public List<JGeometry> control; //Multiple objects - visually depicted
 
     public SpatialView(int xdim, int ydim) {
         super(true);
         super.setPreferredSize(new Dimension(xdim  , ydim));
 
-        shapes = new ArrayList<JGeometry>();
-        selected = -1;
+        shapes = new LinkedList<List<JGeometry>>();
+        control = new LinkedList<JGeometry>(); // Control shapes overlay
     }
 
     /**
@@ -46,46 +45,61 @@ public class SpatialView extends JPanel {
      */
     @Override
     public void paintComponent(Graphics graphics) {
-        try {
-            // load a list of Shape objects to draw from the database
-            //TODO: consider that this should be copy... how to copy in
-            //final List<JGeometry> shapeList = shapes;
-            // a canvas of the Graphics context
-            final Graphics2D graphics2D = (Graphics2D) graphics;
-            // draw the Shape objects
-            graphics.clearRect(0,0,getWidth(),getHeight());
-            int idx = 0;
-            for (JGeometry shape : shapes) {
+        super.paintComponent(graphics);
 
-                Shape tmp = SDOFactory.jGeometryToShape(shape);
-                // draw an interior of the shape
-                graphics2D.setPaint(Color.GRAY);
-                graphics2D.fill(tmp);
-                // draw a boundary of the shape
-                graphics2D.setPaint(Color.BLACK);
-                graphics2D.draw(tmp);
+        //final List<JGeometry> shapeList = shapes;
+        // a canvas of the Graphics context
+        final Graphics2D graphics2D = (Graphics2D) graphics;
+        // draw the Shape objects
+        // graphics.clearRect(0,0,getWidth(),getHeight()); // Uncomment to add white
+        int idx = 0;
+        for (List layer: shapes) {
+            paintShapes(graphics2D, layer, Color.GRAY);
+        }
 
-            }
+        paintControl(graphics2D, control, Color.ORANGE, false);
+    }
 
-            if (selected > -1 && selected < shapes.size()) {
-                //for (JGeometry shape : shapes) {
+    private void paintShapes(Graphics2D graphics2D, List<JGeometry> shapes, Color c) {
+        if (!shapes.isEmpty()) {
+            try {
+                for (JGeometry shape : shapes) {
 
-                    Shape tmp = SDOFactory.jGeometryToShape(shapes.get(selected));
+                    Shape tmp = SDOFactory.jGeometryToShape(shape);
                     // draw an interior of the shape
-                    graphics2D.setPaint(Color.orange);
+                    graphics2D.setPaint(c);
                     graphics2D.fill(tmp);
                     // draw a boundary of the shape
-                    graphics2D.setPaint(Color.RED);
+                    graphics2D.setPaint(c.darker());
                     graphics2D.draw(tmp);
+                }
+            } catch (Exception e) {;}
+        }
+    }
+    private void paintControl(Graphics2D graphics2D, List<JGeometry> shapes, Color c, boolean fill) {
+        if (!shapes.isEmpty()) {
+            try {
+                for (JGeometry shape : shapes) {
 
+                    Shape tmp = SDOFactory.jGeometryToShape(shape);
+                    // draw an interior of the shape
+                    graphics2D.setPaint(c.brighter());
+                    graphics2D.setStroke((new BasicStroke(
+                            1f,
+                            BasicStroke.CAP_ROUND,
+                            BasicStroke.JOIN_ROUND,
+                            1f,
+                            new float[] {2f},
+                            0f)));
 
-                //    idx += 1;
-                //}
-            }
-
-        } catch (SDOFactory.JGeometryToShapeException exception) {
-            exception.printStackTrace();
-            //TODO: Log error maybe ?
+                    graphics2D.draw(tmp);
+                    // draw a boundary of the shape
+                    if (fill) {
+                        graphics2D.setPaint(c);
+                        graphics2D.fill(tmp);
+                    }
+                }
+            } catch (Exception e) {;}
         }
     }
 }
