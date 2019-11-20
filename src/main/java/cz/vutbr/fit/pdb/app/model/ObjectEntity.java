@@ -192,4 +192,21 @@ public class ObjectEntity extends Entity{
             }
     }
 
+    public Color[] getDrawStyle() {
+        ObjectType type = getObject_type();
+        switch (type) {
+            case LAND: return  new Color[]{Color.green, Color.green.brighter()};
+            case HOUSE: return  new Color[]{Color.black, Color.black.brighter()};
+            case PATH: return  new Color[]{Color.darkGray, Color.darkGray};
+            case TREES: return  new Color[]{Color.green.darker(), Color.green};
+            case WATER_AREA: return  new Color[]{Color.blue, Color.blue.brighter()};
+            case RIVER: return  new Color[]{Color.blue.darker(), Color.blue};
+            default: return  new Color[]{Color.lightGray, Color.lightGray.brighter()};
+        }
+    }
+
+    public static int compareByLayer(ObjectEntity o1, ObjectEntity o2) {
+        //int x = ((int)o1.getObject_type())-((int)o2.getObject_type());
+        return 0;
+    }
 }

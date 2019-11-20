@@ -1,6 +1,6 @@
 package cz.vutbr.fit.pdb.app;
 
-import cz.vutbr.fit.pdb.app.controler.SpatialController;
+import cz.vutbr.fit.pdb.app.controller.SpatialController;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
 
 import javafx.application.Application;
@@ -34,7 +34,7 @@ public class App extends Application {
             SDOPanelCtl.loadShapesFromFile("dbsource/points.csv");
             ArrayList pt = new ArrayList<Point2D>();
             pt.add(new Point2D.Double(10,10));
-            SDOPanelCtl.add(pt, SDOFactory.shapes.POINT);
+            SDOPanelCtl.add(pt, SDOFactory.sdoShape.POINT);
             SDOPanelCtl.getView().repaint();
         } catch (IOException e) {
             e.printStackTrace();

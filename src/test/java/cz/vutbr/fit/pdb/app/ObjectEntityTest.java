@@ -4,13 +4,10 @@ import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import oracle.spatial.geometry.JGeometry;
 
-import java.awt.*;
 import java.io.BufferedReader;
 import java.io.FileReader;
-import java.io.IOException;
 import java.util.*;
 
-import cz.vutbr.fit.pdb.app.model.ImageEntity;
 import oracle.jdbc.pool.OracleDataSource;
 
 import java.sql.Connection;
@@ -21,8 +18,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 import static org.junit.Assert.assertThat;
 import static org.hamcrest.CoreMatchers.instanceOf;
-import java.sql.Connection;
-import java.util.ArrayList;
+
 import java.util.List;
 
 /**
@@ -63,7 +59,7 @@ public class ObjectEntityTest
                 double y = in.nextDouble();
                 pts.add(new JGeometry.Point(x, y));
             }
-            shapes.add(SDOFactory.pointsTojGeometry(pts, SDOFactory.shapes.POLYGON));
+            shapes.add(SDOFactory.pointsTojGeometry(pts, SDOFactory.sdoShape.POLYGON));
             line = br.readLine();
         }
         br.close();

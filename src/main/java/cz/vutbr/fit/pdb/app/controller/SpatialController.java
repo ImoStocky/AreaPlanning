@@ -25,11 +25,12 @@ public class SpatialController {
     int marked;
 
     JGeometry editTarget;
+    int editType;
 
-    public SDOFactory.shapes newType;
+    public SDOFactory.sdoShape newType;
     //To define action transitions - behaviour will be described by some kind of graph ?j
     enum ActionMode {
-        VIEW, SELECT, EDIT, EDIT_MOVE, NEW, DELETE, MOVE
+        VIEW, SELECT, EDIT_BEGIN, EDIT, EDIT_MOVE, NEW, DELETE, MOVE
     }
 
     ActionMode mode;
@@ -46,7 +47,7 @@ public class SpatialController {
         temp = new LinkedList<JGeometry>();
         editTarget = null;
         mode = ActionMode.VIEW;
-        setNewType(SDOFactory.shapes.CIRCLE);
+        setNewType(SDOFactory.sdoShape.CIRCLE);
     }
 
     public int selectShape(Point2D click, List<JGeometry> shapes) {
@@ -54,7 +55,7 @@ public class SpatialController {
         int tolerance = 5;
         ArrayList input = new ArrayList();
         input.add(click);
-        JGeometry pt = SDOFactory.pointsTojGeometry(input, SDOFactory.shapes.POINT);
+        JGeometry pt = SDOFactory.pointsTojGeometry(input, SDOFactory.sdoShape.POINT);
         for (JGeometry obj : shapes) {
             idx += 1;
             try {
@@ -105,28 +106,33 @@ public class SpatialController {
         for (int idx = 0; idx < pts.length-1; idx+=2) {
             tmp.clear();
             tmp.add(new Point2D.Double(pts[idx],pts[idx+1]));
-            editLayer.add(SDOFactory.pointsTojGeometry(tmp, SDOFactory.shapes.POINT));
+            editLayer.add(SDOFactory.pointsTojGeometry(tmp, SDOFactory.sdoShape.POINT));
         }
         return editLayer;
     }
 
-    private JGeometry assembleShape(List<JGeometry> shapes) {
+    private JGeometry assembleShape(List<JGeometry> shapes, int JGType) {
         List tmp = new ArrayList<Point2D>();
         for (JGeometry pt:shapes) {
             tmp.add(pt.getJavaPoint());
         }
-
-        JGeometry obj = SDOFactory.pointsTojGeometry(tmp, SDOFactory.shapes.POLYGON);
+        //TODO: make better mapping of JGType to sdoShapes or make new translation functio which can handle \
+        // all the things that JGeometry to shape can convet
+        JGeometry obj = SDOFactory.pointsTojGeometry(tmp, SDOFactory.whatShape(JGType));
         return obj;
     }
 
-    public void add(List pt, SDOFactory.shapes type) {
+    public void add(List<Point2D> pt, SDOFactory.sdoShape type) {
         shapes.add(SDOFactory.pointsTojGeometry(pt, type));
     }
 
+    private MouseAdapter spatialMouseAd;
+    private MouseMotionAdapter spatialMMotionAd;
+    private KeyListener spatialKeyAd;
+
     private void initListeners() {
 
-        panel.addMouseListener(
+        panel.addMouseListener( spatialMouseAd=
             new MouseAdapter() {
 
                 @Override
@@ -172,7 +178,7 @@ public class SpatialController {
             }
         );
 
-        panel.addMouseMotionListener(new MouseAdapter() {
+        panel.addMouseMotionListener(spatialMMotionAd = new MouseMotionAdapter() {
             @Override
             public void mouseDragged(MouseEvent e) {
                 //super.mouseDragged(e);
@@ -197,11 +203,12 @@ public class SpatialController {
             }
         });
 
+
         panel.addComponentListener(new ComponentAdapter() {
             @Override public void componentResized(ComponentEvent e) { super.componentResized(e); }
         });
 
-        panel.addKeyListener(new KeyListener() {
+        panel.addKeyListener(spatialKeyAd = new KeyListener() {
             @Override public void keyTyped(KeyEvent e) { }
             @Override
             public void keyPressed(KeyEvent e) {
@@ -217,7 +224,7 @@ public class SpatialController {
                         setActionMode(ActionMode.SELECT);
                         break;
                     case 'e':
-                        setActionMode(ActionMode.EDIT);
+                        setActionMode(ActionMode.EDIT_BEGIN);
                         ActionEditBegin();
                         break;
                     case 'd':
@@ -241,6 +248,7 @@ public class SpatialController {
         });
     }
 
+
     //For testing purposes
     public List<JGeometry> loadShapesFromFile(String str) throws IOException {
 
@@ -256,12 +264,23 @@ public class SpatialController {
             Scanner in = new Scanner(line).useDelimiter(",\\s+").useLocale(Locale.ENGLISH);
 
             List pts = new ArrayList<Point2D>();
+            int type = in.nextInt();
             while (in.hasNextFloat()) {
                 double x = in.nextDouble();
                 double y = in.nextDouble();
                 pts.add(new Point2D.Double(x, y));
             }
-            shapes.add(SDOFactory.pointsTojGeometry(pts, SDOFactory.shapes.POLYGON));
+            SDOFactory.sdoShape stype;
+            switch(type){
+                default:
+                case 0:
+                    stype= SDOFactory.sdoShape.POLYGON;
+                    break;
+                case 1:
+                    stype= SDOFactory.sdoShape.LINES;
+                    break;
+            }
+            shapes.add(SDOFactory.pointsTojGeometry(pts, stype));
             line = br.readLine();
         }
         br.close();
@@ -321,7 +340,7 @@ public class SpatialController {
 
         if (input.size()>0) {
             try {
-                JGeometry shp = SDOFactory.pointsTojGeometry(input, newType);
+                JGeometry shp = SDOFactory.pointsTojGeometry(input, SDOFactory.sdoShape.POLYGON);
 
                 //TODO: interface, invoke insert query
                 shapes.add(shp);
@@ -366,19 +385,24 @@ public class SpatialController {
     }
 
     public void ActionEditBegin() {
-
-        if (getMarked()!=null) {
-            editTarget = getMarked();
-            cancelMarked();
-            temp = shapes;
-            shapes = explodeShape(editTarget);
-            panel.shapes.add(shapes);
+        if (mode==ActionMode.EDIT_BEGIN) {
+            if (getMarked()!=null) {
+                setActionMode(ActionMode.EDIT);
+                editTarget = getMarked();
+                editType = editTarget.getType();
+                cancelMarked();
+                temp = shapes;
+                shapes = explodeShape(editTarget);
+                panel.shapes.add(shapes);
+            } else {
+                setActionMode(ActionMode.VIEW);
+            }
         }
     }
 
     public void ActionEdit() {
         if (editTarget!=null) {
-            JGeometry tmp = assembleShape(shapes);
+            JGeometry tmp = assembleShape(shapes, editType);
             panel.shapes.remove(shapes);
             shapes = temp;
 
@@ -391,7 +415,7 @@ public class SpatialController {
     public void ActionAbort() {
         input.clear();
 
-        if (mode == ActionMode.EDIT) {
+        if (mode == ActionMode.EDIT || mode==ActionMode.EDIT_MOVE) {
             panel.shapes.remove(shapes);
             shapes=temp;
         }
@@ -434,6 +458,13 @@ public class SpatialController {
     }
 
     public void setActionMode(ActionMode mode) {
+        if (this.mode==ActionMode.EDIT_MOVE || this.mode==ActionMode.EDIT) {
+            if (mode==ActionMode.EDIT_BEGIN) {
+                return;
+            } else if (mode==ActionMode.VIEW || mode==ActionMode.EDIT_MOVE || mode==ActionMode.EDIT) {
+                this.mode=mode;
+            }
+        }
         this.mode = mode;
     }
 
@@ -462,10 +493,10 @@ public class SpatialController {
         if (mode == ActionMode.NEW) {
             drawInput(newType);
         }
-        drawInput(SDOFactory.shapes.POLYGON);
+        drawInput(SDOFactory.sdoShape.POLYGON);
     }
 
-    public void drawInput(SDOFactory.shapes type) {
+    public void drawInput(SDOFactory.sdoShape type) {
 
         panel.control.clear();
         if (input.size()>1) {
@@ -473,7 +504,7 @@ public class SpatialController {
         }
     }
 
-    public void setNewType(SDOFactory.shapes type) {
+    public void setNewType(SDOFactory.sdoShape type) {
         newType = type;
     }
 }

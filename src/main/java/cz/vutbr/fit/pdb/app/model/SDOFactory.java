@@ -6,12 +6,11 @@ import java.awt.*;
 import java.awt.geom.Area;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
-import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
-import static java.lang.Math.pow;
-import static java.lang.Math.sqrt;
+import static java.lang.Math.*;
 
 /**
  * Factory pattern
@@ -22,42 +21,109 @@ public class SDOFactory {
     private static final int DIM = 2;
     private static final int SRID = 0;
 
-    public enum shapes{
-        POINT, LINESTRING, CIRCLE, RECTANGLE, POLYGON
+    public enum sdoShape {
+        POINT, MPOINT, LINES, MLINES, CIRCLE, RECT, POLYGON, MPOLYGON
     }
 
-    public static JGeometry pointsTojGeometry(List pts, shapes type) {
+    public static JGeometry pointsTojGeometry(List<Point2D> pts, sdoShape type) {
 
         double[] co = null;
+        List<double[]> objs = null;
+        List<Point2D> lines = null;
 
         switch (type) {
 
         case POINT:
-            return JGeometry.createPoint(toArray(pts.subList(0,1)), DIM, SRID);
+            return JGeometry.createPoint(toFlatArray(pts.subList(0,1)), DIM, SRID);
 
-        case LINESTRING:
-            return JGeometry.createLinearLineString(toArray(pts), DIM, SRID);
+        case RECT:
+            co = toFlatArray(pts);
+            return new JGeometry(co[0], co[1], co[2]-co[0], co[3]-co[1], SRID);
 
-        case RECTANGLE:
-             co = toArray(pts);
-            //needs guarding against reverse order of points
-            return new JGeometry(co[0], co[1], co[2], co[3], SRID);
+        case MPOINT:
+            objs=new LinkedList<double[]>();
+            for (Point2D pt: pts) {
+                objs.add(new double[]{pt.getX(),pt.getY()});
+            }
+            return JGeometry.createMultiPoint(objs.toArray(), DIM, SRID);
+
+        case LINES:
+            return JGeometry.createLinearLineString(toFlatArray(pts), DIM, SRID);
+
+        case MLINES:
+            objs=new LinkedList<double[]>();
+            lines=new LinkedList<Point2D>();
+            for (Point2D pt: pts) {
+                if (lines.isEmpty()) {
+                    lines.add(pt);
+                } else if (lines.get(0)==pt) {
+                    lines.add(pt);
+                    lines= lines.subList(0,(int)ceil(lines.size()/2.0));
+                    objs.add(toFlatArray(lines));
+                    lines = new LinkedList<Point2D>();
+                }
+            }
+            if (lines.size()>1) {
+                objs.add(toFlatArray(lines));
+            }
+            return JGeometry.createLinearMultiLineString(objs.toArray(),DIM,SRID);
 
         case POLYGON:
-            return JGeometry.createLinearPolygon(toArray(pts), DIM, SRID);
+            return JGeometry.createLinearPolygon(toFlatArray(pts), DIM, SRID);
+
+        case MPOLYGON:
+            objs=new LinkedList<double[]>();
+            lines=new LinkedList<Point2D>();
+            for (Point2D pt: pts) {
+                if (lines.isEmpty()) {
+                    lines.add(pt);
+                } else if (lines.get(0)==pt) {
+                    lines.add(pt);
+                    if (lines.size() > 2) {
+                        objs.add(toFlatArray(lines));
+                        lines = new LinkedList<Point2D>();
+                    }
+                }
+            }
+            if (lines.size()>2) {
+                objs.add(toFlatArray(lines));
+            }
 
         case CIRCLE:
-            co = toArray(pts);
+            co = toFlatArray(pts);
             return JGeometry.createCircle(co[0], co[1], sqrt(pow(co[0]-co[2],2)+pow(co[1]-co[3],2)), SRID);
+
         }
 
         return null;
     }
 
+    public static sdoShape whatShape(int JGType) {
+        switch (JGType) {
+            case JGeometry.GTYPE_POINT:
+                return sdoShape.POINT;
+
+            case JGeometry.GTYPE_CURVE:
+                return sdoShape.LINES;
+
+            case JGeometry.GTYPE_MULTICURVE:
+                return sdoShape.MLINES;
+
+            case JGeometry.GTYPE_POLYGON:
+                return sdoShape.POLYGON;
+
+            case JGeometry.GTYPE_MULTIPOLYGON:
+                return sdoShape.MPOLYGON;
+
+            default:
+            case JGeometry.GTYPE_MULTIPOINT:
+                return sdoShape.MPOINT;
+        }
+    }
     /**
      * Point list to array of coordinates, [x0,y0,x1,y1,...,xn,yn]
      */
-    private static double[] toArray(List<Point2D> lst) {
+    private static double[] toFlatArray(List<Point2D> lst) {
         double[] arr = new double[lst.size()*DIM];
         for (int i = 0; i < lst.size(); i++) {
             arr[i*DIM] = lst.get(i).getX();

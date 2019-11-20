@@ -10,7 +10,7 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cz.vutbr.fit.pdb.app.model.SDOFactory.shapes;
+import static cz.vutbr.fit.pdb.app.model.SDOFactory.sdoShape;
 
 import javafx.scene.Scene;
 
@@ -40,7 +40,7 @@ public class SDOFactoryTest extends TestCase
     @Test
     public void testPoint() {
 
-        JGeometry p = gen.pointsTojGeometry(lst, shapes.POINT);
+        JGeometry p = gen.pointsTojGeometry(lst, sdoShape.POINT);
         System.out.println(p.toStringFull());
 
     }
@@ -48,21 +48,21 @@ public class SDOFactoryTest extends TestCase
     @Test
     public void testPolygon() {
 
-        JGeometry p = gen.pointsTojGeometry(lst, shapes.POLYGON);
+        JGeometry p = gen.pointsTojGeometry(lst, sdoShape.POLYGON);
         System.out.println(p.toStringFull());
     }
 
     @Test
     public void testCircle() {
 
-        JGeometry p = gen.pointsTojGeometry(lst, shapes.CIRCLE);
+        JGeometry p = gen.pointsTojGeometry(lst, sdoShape.CIRCLE);
         System.out.println(p.toStringFull());
         Shape shp=p.createDoubleShape();
 
     }
 
     public void testDraw(Scene scene) {
-        JGeometry p = gen.pointsTojGeometry(lst, shapes.CIRCLE);
+        JGeometry p = gen.pointsTojGeometry(lst, sdoShape.CIRCLE);
         System.out.println(p.toStringFull());
         Shape shp=p.createDoubleShape();
     }
