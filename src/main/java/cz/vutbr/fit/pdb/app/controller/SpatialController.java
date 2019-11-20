@@ -1,4 +1,4 @@
-package cz.vutbr.fit.pdb.app.controler;
+package cz.vutbr.fit.pdb.app.controller;
 
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import cz.vutbr.fit.pdb.app.view.SpatialView;

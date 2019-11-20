@@ -24,7 +24,7 @@ CREATE TABLE objects (
 create table owners (
   owner_id NUMBER GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1),
   firstname      varchar(20),
-  surename       varchar(20),
+  surname       varchar(20),
   address        varchar(50)
 );
 
@@ -93,3 +93,17 @@ INSERT INTO user_sdo_geom_metadata
 CREATE INDEX objects_idx
    ON objects(shape)
    INDEXTYPE IS MDSYS.SPATIAL_INDEX_V2;
+   
+/************* INSERTS *****************/
+/********* Insert owners ***************/
+INSERT INTO owners (firstname, surname, address) VALUES('Michal', 'Burgh', 'Vodova 44-50, 612 00 Brno-Královo Pole');
+INSERT INTO owners (firstname, surname, address) VALUES('Jan', 'Abib', 'Zemìdìlská 1686/30, 613 00 Brno-sever');
+INSERT INTO owners (firstname, surname, address) VALUES('Marek', 'Somer', 'Plynárenská 499/1, 602 00 Brno-støed');
+INSERT INTO owners (firstname, surname, address) VALUES('Filip', 'Kin', 'Øípská 1150/22, 627 00 Slatina');
+INSERT INTO owners (firstname, surname, address) VALUES('Honza', 'Noprs', 'Bìloruská 575/2, 625 00 Bohunice');
+INSERT INTO owners (firstname, surname, address) VALUES('Peter', 'Tuvxy', 'Jemelkova 703/42, 625 00 Brno-Starý Lískovec');
+INSERT INTO owners (firstname, surname, address) VALUES('Karel', 'Gott', 'Vintrovna 211/15, 664 41 Popùvky');
+INSERT INTO owners (firstname, surname, address) VALUES('Fiko', 'Pomecosipopit', 'Ostopovice 682, 664 49 Ostopovice');
+
+
+

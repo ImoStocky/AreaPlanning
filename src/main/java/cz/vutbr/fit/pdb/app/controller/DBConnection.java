@@ -1,4 +1,4 @@
-package cz.vutbr.fit.pdb.app.controler;
+package cz.vutbr.fit.pdb.app.controller;
 
 import oracle.jdbc.pool.OracleDataSource;
 import java.sql.SQLException;
@@ -12,14 +12,14 @@ public class DBConnection {
     private static OracleDataSource ods = null;
     public static Connection Conn = null;
 
-    public static Connection getInstance() throws SQLException {
+    public static Connection getInstance(String login, String password) throws SQLException {
         if (single == null) {
             DBConnection instance = new DBConnection();
             ods = new OracleDataSource();
             ods.setURL("jdbc:oracle:thin:@//gort.fit.vutbr.cz:1521/orclpdb");
 
-            ods.setUser(System.getProperty("login"));
-            ods.setPassword(System.getProperty("password"));
+            ods.setUser(login);
+            ods.setPassword(password);
 
             Conn = ods.getConnection();
             single = instance;

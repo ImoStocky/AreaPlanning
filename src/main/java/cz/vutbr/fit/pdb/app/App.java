@@ -2,7 +2,6 @@ package cz.vutbr.fit.pdb.app;
 
 import cz.vutbr.fit.pdb.app.controler.SpatialController;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
-import cz.vutbr.fit.pdb.app.view.SpatialView;
 
 import javafx.application.Application;
 import javafx.embed.swing.SwingNode;
