@@ -107,7 +107,8 @@ public class SDOFactory {
      * @return a rectangular shape centered over the point location with unit dimensions
      */
     public static Shape point2dToShape(Point2D point2D) {
-        return new Rectangle2D.Double(point2D.getX() - 0.5, point2D.getY() - 0.5, 1, 1);
+        float ptSize = 5;
+        return new Rectangle2D.Double(point2D.getX() -ptSize/2 , point2D.getY() -ptSize/2, ptSize, ptSize);
     }
 
     /**

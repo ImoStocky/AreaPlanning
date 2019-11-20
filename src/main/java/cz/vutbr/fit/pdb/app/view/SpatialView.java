@@ -22,7 +22,7 @@ import java.util.*;
 import java.util.List;
 
 
-public class SpatialView extends JPanel {
+public class SpatialView extends JPanel {//implements keyListener {
 
     //Should be rather setModel than making public
     public List<List<JGeometry>> shapes;
@@ -31,6 +31,7 @@ public class SpatialView extends JPanel {
     public SpatialView(int xdim, int ydim) {
         super(true);
         super.setPreferredSize(new Dimension(xdim  , ydim));
+        setFocusable(true);
 
         shapes = new LinkedList<List<JGeometry>>();
         control = new LinkedList<JGeometry>(); // Control shapes overlay
@@ -57,7 +58,7 @@ public class SpatialView extends JPanel {
             paintShapes(graphics2D, layer, Color.GRAY);
         }
 
-        paintControl(graphics2D, control, Color.ORANGE, false);
+        paintControl(graphics2D, control, Color.ORANGE, true);
     }
 
     private void paintShapes(Graphics2D graphics2D, List<JGeometry> shapes, Color c) {
@@ -77,25 +78,26 @@ public class SpatialView extends JPanel {
         }
     }
     private void paintControl(Graphics2D graphics2D, List<JGeometry> shapes, Color c, boolean fill) {
+        Color fillCol = new Color(c.darker().getRed(),c.darker().getGreen(),c.darker().getBlue(),100);
         if (!shapes.isEmpty()) {
             try {
                 for (JGeometry shape : shapes) {
 
                     Shape tmp = SDOFactory.jGeometryToShape(shape);
                     // draw an interior of the shape
-                    graphics2D.setPaint(c.brighter());
-                    graphics2D.setStroke((new BasicStroke(
+                    graphics2D.setPaint(c);
+                    /*graphics2D.setStroke((new BasicStroke(
                             1f,
                             BasicStroke.CAP_ROUND,
                             BasicStroke.JOIN_ROUND,
                             1f,
                             new float[] {2f},
-                            0f)));
+                            0f)));*/
 
                     graphics2D.draw(tmp);
                     // draw a boundary of the shape
                     if (fill) {
-                        graphics2D.setPaint(c);
+                        graphics2D.setPaint(fillCol);
                         graphics2D.fill(tmp);
                     }
                 }

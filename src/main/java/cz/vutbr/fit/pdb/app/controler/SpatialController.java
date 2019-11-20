@@ -5,7 +5,6 @@ import cz.vutbr.fit.pdb.app.view.SpatialView;
 import oracle.spatial.geometry.JGeometry;
 
 import javax.swing.*;
-import java.awt.*;
 import java.awt.event.*;
 import java.awt.geom.Point2D;
 import java.io.BufferedReader;
@@ -18,21 +17,22 @@ public class SpatialController {
 
     SpatialView panel;
 
+    List<JGeometry> temp;
     List<JGeometry> shapes; //This is actual state, when model is set, list is reset
     List<List<JGeometry>> model;
 
-    final List<Point2D> input;
+    List<Point2D> input;
     int marked;
+
+    JGeometry editTarget;
 
     public SDOFactory.shapes newType;
     //To define action transitions - behaviour will be described by some kind of graph ?j
     enum ActionMode {
-        VIEW, SELECT, EDIT, NEW, DELETE, MOVE
+        VIEW, SELECT, EDIT, EDIT_MOVE, NEW, DELETE, MOVE
     }
 
-    ActionMode mode = ActionMode.VIEW;
-
-
+    ActionMode mode;
 
     public SpatialController() {
         panel = new SpatialView(500,500);
@@ -42,19 +42,50 @@ public class SpatialController {
 
         setModel(new ArrayList<JGeometry>());
         cancelMarked();
+
+        temp = new LinkedList<JGeometry>();
+        editTarget = null;
+        mode = ActionMode.VIEW;
+        setNewType(SDOFactory.shapes.CIRCLE);
     }
 
     public int selectShape(Point2D click, List<JGeometry> shapes) {
         int idx = -1; //Not found or none
+        int tolerance = 5;
         ArrayList input = new ArrayList();
         input.add(click);
         JGeometry pt = SDOFactory.pointsTojGeometry(input, SDOFactory.shapes.POINT);
         for (JGeometry obj : shapes) {
             idx += 1;
             try {
-                if (pt.isInside(obj, 1, "False")) {
-                    setMarked(idx);
-                    return idx;
+                switch (obj.getType()) {
+                    case JGeometry.GTYPE_COLLECTION:
+                    case JGeometry.GTYPE_POINT: {
+                        Point2D component = obj.getJavaPoint();
+                        if (Point2D.distance(component.getX(), component.getY(), click.getX(), click.getY()) < tolerance) {
+                            return idx;
+                        }
+                        break;
+                    }
+                    case JGeometry.GTYPE_MULTIPOINT: {
+                        Point2D[] objPoints = obj.getJavaPoints();
+                        for (Point2D component : objPoints)
+                            if (Point2D.distance(component.getX(), component.getY(), click.getX(), click.getY()) < tolerance) {
+                                return idx;
+                            }
+                        break;
+                    }
+                    case JGeometry.GTYPE_MULTICURVE:
+                    case JGeometry.GTYPE_CURVE:
+                        if (obj.distance(pt, 0.1) < tolerance) {
+                            return idx;
+                        }
+                        break;
+                    default:
+                        if (pt.isInside(obj, 0.1, "False")) {
+                            setMarked(idx);
+                            return idx;
+                        }
                 }
             } catch (Exception e) {
                 e.printStackTrace();
@@ -69,17 +100,17 @@ public class SpatialController {
     private List<JGeometry> explodeShape(JGeometry shape) {
         //toEdit = new Pair(editing, shapes.get(editing));
         List editLayer = new LinkedList<JGeometry>();
-        Point2D[] pts = shape.getJavaPoints();
+        double[] pts = shape.getOrdinatesArray();
         List tmp = new ArrayList<Point2D>();
-        for (Point2D pt:pts) {
+        for (int idx = 0; idx < pts.length-1; idx+=2) {
             tmp.clear();
-            tmp.add(pt);
+            tmp.add(new Point2D.Double(pts[idx],pts[idx+1]));
             editLayer.add(SDOFactory.pointsTojGeometry(tmp, SDOFactory.shapes.POINT));
         }
         return editLayer;
     }
 
-    private JGeometry assembelShape(List<JGeometry> shapes) {
+    private JGeometry assembleShape(List<JGeometry> shapes) {
         List tmp = new ArrayList<Point2D>();
         for (JGeometry pt:shapes) {
             tmp.add(pt.getJavaPoint());
@@ -104,7 +135,7 @@ public class SpatialController {
                     if(e.getClickCount()>1 && !e.isConsumed()) {
                         //Double click
                         //fire action
-                        //e.consume();
+                        e.consume();
                         return;
                     }
                     if (e.getButton() == MouseEvent.BUTTON3) {
@@ -130,6 +161,13 @@ public class SpatialController {
                         input.clear();
                         setActionMode(ActionMode.VIEW);
                     }
+                    if (mode == ActionMode.EDIT_MOVE) {
+                        input.clear();
+                        setActionMode(ActionMode.EDIT);
+                    }
+                }
+                public void mouseEntered(MouseEvent e) {
+                    panel.grabFocus();
                 }
             }
         );
@@ -139,41 +177,67 @@ public class SpatialController {
             public void mouseDragged(MouseEvent e) {
                 //super.mouseDragged(e);
                 //Point2D dPoint = new Point.Double(e.getX(), e.getY());
-                if (mode==ActionMode.VIEW) {
-                    mode = ActionMode.MOVE;
-                    input.add(e.getPoint());
-                    if (input.size() > 1) {
-                        //Do not consume input
+                switch (mode) {
+                    case VIEW:
+                    case MOVE:
+                        setActionMode(ActionMode.MOVE);
+                        input.add(e.getPoint());
                         ActionMove();
-                    }
+                        panel.repaint();
+                        break;
+
+                    case EDIT:
+                    case EDIT_MOVE:
+                        setActionMode(ActionMode.EDIT_MOVE);
+                        input.add(e.getPoint());
+                        ActionMove();
+                        panel.repaint();
+                        break;
                 }
-                panel.repaint();
             }
         });
 
         panel.addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentResized(ComponentEvent e) {
-                super.componentResized(e);
-            }
+            @Override public void componentResized(ComponentEvent e) { super.componentResized(e); }
         });
 
         panel.addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {
-
-            }
-
+            @Override public void keyTyped(KeyEvent e) { }
             @Override
             public void keyPressed(KeyEvent e) {
+                //super.keyPressed(e);
                 if (e.isControlDown()){
                     //While selecting use right buffer
                 }
+                switch (e.getKeyChar()) {
+                    case 'n':
+                        setActionMode(ActionMode.NEW);
+                        break;
+                    case 's':
+                        setActionMode(ActionMode.SELECT);
+                        break;
+                    case 'e':
+                        setActionMode(ActionMode.EDIT);
+                        ActionEditBegin();
+                        break;
+                    case 'd':
+                        setActionMode(ActionMode.DELETE);
+                        break;
+                    default:
+                        int kcode=e.getKeyCode();
+                        if (kcode==KeyEvent.VK_ESCAPE) {
+                            ActionAbort();
+                        } else if (kcode==KeyEvent.VK_ENTER) {
+                            if (e.isControlDown()) {
+                                ActionCommit();
+                            }
+                            FireAction();
+                        }
+                }
+                panel.repaint();
             }
 
-            @Override
-            public void keyReleased(KeyEvent e) {
-            }
+            @Override public void keyReleased(KeyEvent e) { }
         });
     }
 
@@ -242,24 +306,49 @@ public class SpatialController {
     }
 
     public void ActionSelect() {
-        JGeometry shp = SDOFactory.pointsTojGeometry(input, newType);
+        setActionMode(ActionMode.SELECT);
+
+        if (input.size()>2) {
+            JGeometry shp = SDOFactory.pointsTojGeometry(input, newType);
+            //Invoke select
+            cancelMarked();
+            //setModel(from new result);
+        }
     }
 
-    public void ActionNew() { //TODO: handle reflection back to model if should be
-        JGeometry shp = SDOFactory.pointsTojGeometry(input, newType);
-        shapes.add(shp);
-        input.clear();
+    public void ActionNew() {
+        setActionMode(ActionMode.NEW);
+
+        if (input.size()>0) {
+            try {
+                JGeometry shp = SDOFactory.pointsTojGeometry(input, newType);
+
+                //TODO: interface, invoke insert query
+                shapes.add(shp);
+                setMarked(shapes.indexOf(shp));
+
+
+            } catch (Exception e) {
+
+            }
+        }
     }
 
     public void ActionDelete() {
         //run query to delete
         //Delete selection
-        shapes.remove(marked);
+        if (getMarked()!=null) {
+            //TODO: interface - invoke Delete query
+            shapes.remove(marked);
+            cancelMarked();
+        }
     }
 
     public void ActionMove() {
+
         JGeometry shape = getMarked();
-        if (shape!=null) {
+        if (shape!=null && input.size()>1) {
+
             JGeometry dShape = translate(shape, input.get(input.size()-1).getX()-input.get(0).getX(),
                     input.get(input.size()-1).getY()-input.get(0).getY());
             shapes.set(marked, dShape);
@@ -276,30 +365,71 @@ public class SpatialController {
         }
     }
 
-    public void ActonEdit() {
+    public void ActionEditBegin() {
 
+        if (getMarked()!=null) {
+            editTarget = getMarked();
+            cancelMarked();
+            temp = shapes;
+            shapes = explodeShape(editTarget);
+            panel.shapes.add(shapes);
+        }
     }
+
+    public void ActionEdit() {
+        if (editTarget!=null) {
+            JGeometry tmp = assembleShape(shapes);
+            panel.shapes.remove(shapes);
+            shapes = temp;
+
+            shapes.set(shapes.indexOf(editTarget), tmp);
+            editTarget = null;
+            //TODO: interface - update query
+        }
+    }
+
     public void ActionAbort() {
+        input.clear();
 
+        if (mode == ActionMode.EDIT) {
+            panel.shapes.remove(shapes);
+            shapes=temp;
+        }
+
+        cancelMarked();
+        setActionMode(ActionMode.VIEW);
+        //TODO reset shapes from last frame - query for present state of DB
     }
+
     public void ActionCommit() {
-        //Merge layers update the model in DB
+        input.clear();
+        //Do something
+        //TODO: invoke list of queries that were prepared
+        cancelMarked();
+        setActionMode(ActionMode.VIEW);
     }
 
     public void FireAction() {
+        boolean success = true;
         switch (mode){
-            case SELECT: {
-
-            }
-            case NEW: {
-
-            }
-            case EDIT: {
-
-            }
-            case DELETE: {
-
-            }
+            case SELECT:
+               ActionSelect();
+               break;
+            case NEW:
+                ActionNew();
+                break;
+            case EDIT:
+                ActionEdit();
+                break;
+            case DELETE:
+                ActionDelete();
+                break;
+        }
+        if (success) {
+            setActionMode(ActionMode.VIEW);
+            cancelMarked();
+            input.clear();
+            drawInput();
         }
     }
 
@@ -314,6 +444,7 @@ public class SpatialController {
             panel.control.add(shapes.get(marked));
         }
     }
+
     public JGeometry getMarked() {
         if (marked < 0) {
         //    throw ArrayIndexOutOfBoundsException
@@ -321,14 +452,28 @@ public class SpatialController {
         }
         return shapes.get(marked);
     }
+
     public void cancelMarked() {
         panel.control.clear();
         this.marked = -1;
     }
+
     public void drawInput() {
-        if (input.size()>1) {
-            panel.control.clear();
-            panel.control.add(SDOFactory.pointsTojGeometry(input, SDOFactory.shapes.POLYGON));
+        if (mode == ActionMode.NEW) {
+            drawInput(newType);
         }
+        drawInput(SDOFactory.shapes.POLYGON);
+    }
+
+    public void drawInput(SDOFactory.shapes type) {
+
+        panel.control.clear();
+        if (input.size()>1) {
+            panel.control.add(SDOFactory.pointsTojGeometry(input, type));
+        }
+    }
+
+    public void setNewType(SDOFactory.shapes type) {
+        newType = type;
     }
 }
