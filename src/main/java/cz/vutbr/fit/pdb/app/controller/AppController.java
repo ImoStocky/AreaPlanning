@@ -1,5 +1,6 @@
 package cz.vutbr.fit.pdb.app.controller;
 
+import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
 import javafx.embed.swing.SwingNode;
 import javafx.fxml.FXML;
@@ -15,6 +16,8 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.io.IOException;
 import java.net.URL;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ResourceBundle;
 
 public class AppController implements Initializable {
@@ -29,13 +32,27 @@ public class AppController implements Initializable {
         swingNode.setContent(SDOPanelCtl.getView());
         mapPane.getChildren().add(swingNode); // Adding swing node
 
-        //TODO: drive behavior
+        Connection dbc = null;
         try {
-            SDOPanelCtl.loadShapesFromFile("dbsource/points.csv");
+            dbc = DBConnection.getInstance(System.getProperty("login"), System.getProperty("password"));
+        } catch (SQLException e) {
+            System.out.print(e.getMessage());
+        }
+        //TODO: drive behavior
+
+        //try {
+        //SDOPanelCtl.loadShapesFromFile("dbsource/points.csv");
+        //} catch (IOException e) {
+        //    e.printStackTrace();
+        //}
+
+        try {
+
+            SDOPanelCtl.setModel(ObjectEntity.loadShapesFromDb(dbc));
             SDOPanelCtl.getView().repaint();
-        } catch (
-                IOException e) {
-            e.printStackTrace();
+
+        } catch (NullPointerException | SQLException e) {
+            System.out.print(e.getMessage());
         }
     }
 
