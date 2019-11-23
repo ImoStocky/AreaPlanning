@@ -93,17 +93,163 @@ INSERT INTO user_sdo_geom_metadata
 CREATE INDEX objects_idx
    ON objects(shape)
    INDEXTYPE IS MDSYS.SPATIAL_INDEX_V2;
-   
+
+
+CREATE OR REPLACE FUNCTION future
+    RETURN timestamp DETERMINISTIC
+AS
+BEGIN
+    RETURN timestamp '9999-12-31 23:59:59';
+END future;
+
+CREATE OR REPLACE FUNCTION now
+    RETURN timestamp
+AS
+BEGIN
+    RETURN CURRENT_TIMESTAMP;
+END now;
+
+CREATE SEQUENCE seq_oid
+    MINVALUE 1
+    START WITH 1
+    INCREMENT BY 1
+    CACHE 10;
+
+CREATE OR REPLACE FUNCTION validtime(vfrom in timestamp, vto in timestamp, tm in TIMESTAMP)
+    RETURN number
+AS
+BEGIN
+    if ((tm >= vfrom) and (tm < vto)) then
+        return 1;
+    else
+        return 0;
+    end if;
+END validtime;
+
+/*
+CREATE OR REPLACE FUNCTION get_oid
+    RETURN int
+AS
+BEGIN
+    declare id int;
+    select x from seq.oid returning x into;
+    RETURN id;
+END get_oid;
+
 /************* INSERTS *****************/
 /********* Insert owners ***************/
-INSERT INTO owners (firstname, surname, address) VALUES('Michal', 'Burgh', 'Vodova 44-50, 612 00 Brno-Královo Pole');
-INSERT INTO owners (firstname, surname, address) VALUES('Jan', 'Abib', 'Zemìdìlská 1686/30, 613 00 Brno-sever');
-INSERT INTO owners (firstname, surname, address) VALUES('Marek', 'Somer', 'Plynárenská 499/1, 602 00 Brno-støed');
-INSERT INTO owners (firstname, surname, address) VALUES('Filip', 'Kin', 'Øípská 1150/22, 627 00 Slatina');
-INSERT INTO owners (firstname, surname, address) VALUES('Honza', 'Noprs', 'Bìloruská 575/2, 625 00 Bohunice');
-INSERT INTO owners (firstname, surname, address) VALUES('Peter', 'Tuvxy', 'Jemelkova 703/42, 625 00 Brno-Starý Lískovec');
-INSERT INTO owners (firstname, surname, address) VALUES('Karel', 'Gott', 'Vintrovna 211/15, 664 41 Popùvky');
+begin;
+INSERT INTO owners (firstname, surname, address) VALUES('Michal', 'Burgh', 'Vodova 44-50, 612 00 Brno-Krï¿½lovo Pole');
+INSERT INTO owners (firstname, surname, address) VALUES('Jan', 'Abib', 'Zemï¿½dï¿½lskï¿½ 1686/30, 613 00 Brno-sever');
+INSERT INTO owners (firstname, surname, address) VALUES('Marek', 'Somer', 'Plynï¿½renskï¿½ 499/1, 602 00 Brno-stï¿½ed');
+INSERT INTO owners (firstname, surname, address) VALUES('Filip', 'Kin', 'ï¿½ï¿½pskï¿½ 1150/22, 627 00 Slatina');
+INSERT INTO owners (firstname, surname, address) VALUES('Honza', 'Noprs', 'Bï¿½loruskï¿½ 575/2, 625 00 Bohunice');
+INSERT INTO owners (firstname, surname, address) VALUES('Peter', 'Tuvxy', 'Jemelkova 703/42, 625 00 Brno-Starï¿½ Lï¿½skovec');
+INSERT INTO owners (firstname, surname, address) VALUES('Karel', 'Gott', 'Vintrovna 211/15, 664 41 Popï¿½vky');
 INSERT INTO owners (firstname, surname, address) VALUES('Fiko', 'Pomecosipopit', 'Ostopovice 682, 664 49 Ostopovice');
 
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(16.33,41.64, 26.40,41.64, 33.17,54.42, 33.69,55.40, 16.33,55.40, 16.33,41.64)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1992-05-04 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(71.04,39.97, 92.36,39.97, 91.39,52.74, 86.42,52.74, 71.04,39.97)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1992-05-04 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(126.78,39.59, 151.43,39.59, 160.70,44.08, 156.41,52.35, 142.16,52.35, 126.78,39.59)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1992-05-04 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(228.55,39.96, 253.20,39.96, 253.20,52.71, 243.91,52.71, 228.55,39.96)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1992-05-04 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(19.46,66.83, 36.82,66.83, 37.41,67.93, 44.11,80.59, 19.46,80.59, 19.46,66.83)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1992-11-10 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(154.49,82.91, 158.90,70.24, 167.66,70.24, 166.48,79.65, 162.55,82.91, 154.49,82.91)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1992-11-10 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(59.62,80.19, 52.91,67.53, 74.87,67.53, 59.62,80.19)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1992-11-10 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(85.68,69.64, 90.63,69.64, 89.66,82.30, 70.44,82.30, 85.68,69.64)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1992-11-10 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(197.40,69.59, 222.05,69.59, 206.80,82.26, 189.77,82.26, 190.00,75.74, 197.40,69.59)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1992-11-10 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(70.40,52.74, 47.21,52.75, 40.44,39.97, 55.02,39.97, 70.40,52.74)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1994-01-03 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(136.46,69.63, 146.06,69.63, 141.66,82.30, 121.21,82.30, 136.46,69.63)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1994-01-03 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(243.78,69.62, 253.18,69.62, 253.18,82.29, 228.53,82.29, 243.78,69.62)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1994-01-03 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(181.86,57.17, 182.06,51.34, 189.08,57.16, 181.86,57.17)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1994-01-03 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(181.34,71.49, 181.55,65.34, 188.74,65.34, 181.34,71.49)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1994-01-03 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(190.84,47.01, 191.08,40.07, 207.13,40.07, 222.49,52.83, 197.85,52.83, 190.84,47.01)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1994-03-11 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(109.46,82.30, 109.37,69.63, 124.98,69.63, 109.73,82.30, 109.46,82.30)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1994-03-11 08:00:00',
+                                                                        future() );
+INSERT INTO objects (shape, oid,  object_type, vfrom, vto) values (
+                                                                        SDO_GEOMETRY(2003, NULL, NULL, SDO_ELEM_INFO_ARRAY(1, 1003, 1), SDO_ORDINATE_ARRAY(109.33,52.74, 109.23,39.97, 109.70,39.97, 125.08,52.73, 109.33,52.74)),
+                                                                        seq_oid.nextval,
+                                                                        'land',
+                                                                        timestamp '1994-03-11 08:00:00',
+                                                                        future() );
 
+commit;
 

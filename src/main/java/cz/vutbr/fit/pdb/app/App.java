@@ -1,6 +1,8 @@
 package cz.vutbr.fit.pdb.app;
 
+import cz.vutbr.fit.pdb.app.controller.DBConnection;
 import cz.vutbr.fit.pdb.app.controller.SpatialController;
+import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
 
 import javafx.application.Application;
@@ -11,6 +13,8 @@ import javafx.stage.Stage;
 import javax.swing.*;
 import java.awt.geom.Point2D;
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 public class App extends Application {
@@ -28,16 +32,22 @@ public class App extends Application {
 
         stage.setScene(new Scene(pane, 500, 500));
         stage.show();
-
-        //TODO: drive behavior
+        Connection dbc = null;
         try {
-            SDOPanelCtl.loadShapesFromFile("dbsource/points.csv");
-            ArrayList pt = new ArrayList<Point2D>();
-            pt.add(new Point2D.Double(10,10));
-            SDOPanelCtl.add(pt, SDOFactory.sdoShape.POINT);
+            dbc = DBConnection.getInstance(System.getProperty("login"), System.getProperty("password"));
+        } catch (SQLException e) {
+            System.out.print(e.getMessage());
+        }
+            //TODO: drive behavior
+        try {
+                //SDOPanelCtl.loadShapesFromFile("dbsource/points.csv");
+            SDOPanelCtl.setModel(ObjectEntity.loadShapesFromDb(dbc));
             SDOPanelCtl.getView().repaint();
-        } catch (IOException e) {
-            e.printStackTrace();
+            //} catch (IOException e) {
+            //    e.printStackTrace();
+            //}
+        } catch (NullPointerException | SQLException e) {
+            System.out.print(e.getMessage());
         }
     }
 
