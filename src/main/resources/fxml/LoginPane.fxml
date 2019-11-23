@@ -15,23 +15,32 @@
 
         <padding><Insets bottom="10" left="25" right="25" top="25" /></padding>
         <Text text="Welcome" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="0" />
-        <Label text="User Name:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-        <TextField fx:id="loginField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-        <Label text="Password:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-        <PasswordField fx:id="passwordField" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-        <HBox alignment="bottom_right" spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="4">
+        <Label text="User Name:" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+        <TextField fx:id="loginField" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+        <Label text="Password:" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+        <PasswordField fx:id="passwordField" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+        <HBox alignment="bottom_right" spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="7">
             <Button onAction="#handleSubmitButtonAction" text="Sign In" />
         </HBox>
 
-        <Text fx:id="actiontarget" wrappingWidth="415.0" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.rowIndex="6" />
+        <Text fx:id="actiontarget" wrappingWidth="415.0" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.rowIndex="9" />
+   <Label text="Host:" GridPane.rowIndex="1" />
+   <TextField fx:id="hostField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+   <Label text="Port:" GridPane.rowIndex="2" />
+   <TextField fx:id="portField" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+   <Label text="Service name:" GridPane.rowIndex="3" />
+   <TextField fx:id="serviceNameField" GridPane.columnIndex="1" GridPane.rowIndex="3" />
    <columnConstraints>
       <ColumnConstraints maxWidth="66.0" minWidth="46.0" prefWidth="65.0" />
       <ColumnConstraints maxWidth="165.0" minWidth="145.0" prefWidth="146.0" />
    </columnConstraints>
    <rowConstraints>
       <RowConstraints />
-      <RowConstraints />
-      <RowConstraints />
+      <RowConstraints minHeight="10.0" prefHeight="25.0" />
+      <RowConstraints maxHeight="-Infinity" minHeight="10.0" prefHeight="25.0" />
+      <RowConstraints minHeight="10.0" prefHeight="25.0" />
+      <RowConstraints prefHeight="25.0" />
+      <RowConstraints prefHeight="25.0" />
       <RowConstraints />
       <RowConstraints />
       <RowConstraints />

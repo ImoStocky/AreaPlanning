@@ -24,8 +24,19 @@ public class LoginController {
 
     @FXML private PasswordField passwordField;
 
+    @FXML private TextField serviceNameField;
+
+    @FXML private TextField hostField;
+
+    @FXML private TextField portField;
+
     @FXML protected void handleSubmitButtonAction(ActionEvent event) {
-        try(Connection conn = DBConnection.getInstance(loginField.getText(), passwordField.getText())){
+        try(Connection conn = DBConnection.getInstance(
+                loginField.getText(),
+                passwordField.getText(),
+                serviceNameField.getText(),
+                hostField.getText(),
+                portField.getText())){
             this.connection = conn;
             this.isLoggedIn = true;
 
