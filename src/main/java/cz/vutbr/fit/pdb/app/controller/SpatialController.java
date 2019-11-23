@@ -1,5 +1,6 @@
 package cz.vutbr.fit.pdb.app.controller;
 
+import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
 import oracle.spatial.geometry.JGeometry;
@@ -10,6 +11,7 @@ import java.awt.geom.Point2D;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.*;
 import java.util.List;
 
@@ -17,14 +19,14 @@ public class SpatialController {
 
     SpatialView panel;
 
-    List<JGeometry> temp;
-    List<JGeometry> shapes; //This is actual state, when model is set, list is reset
-    List<List<JGeometry>> model;
+    List<ObjectEntity> temp;
+    List<ObjectEntity> shapes; //This is actual state, when model is set, list is reset
+    List<List<ObjectEntity>> model;
 
     List<Point2D> input;
     int marked;
 
-    JGeometry editTarget;
+    ObjectEntity editTarget;
     int editType;
 
     public SDOFactory.sdoShape newType;
@@ -41,23 +43,24 @@ public class SpatialController {
 
         initListeners();
 
-        setModel(new ArrayList<JGeometry>());
+        setModel(new ArrayList<ObjectEntity>());
         cancelMarked();
 
-        temp = new LinkedList<JGeometry>();
+        temp = new LinkedList<ObjectEntity>();
         editTarget = null;
         mode = ActionMode.VIEW;
         setNewType(SDOFactory.sdoShape.CIRCLE);
     }
 
-    public int selectShape(Point2D click, List<JGeometry> shapes) {
+    public int selectShape(Point2D click, List<ObjectEntity> shapes) {
         int idx = -1; //Not found or none
         int tolerance = 5;
         ArrayList input = new ArrayList();
         input.add(click);
         JGeometry pt = SDOFactory.pointsTojGeometry(input, SDOFactory.sdoShape.POINT);
-        for (JGeometry obj : shapes) {
+        for (ObjectEntity objC : shapes) {
             idx += 1;
+            JGeometry obj = objC.getShape();
             try {
                 switch (obj.getType()) {
                     case JGeometry.GTYPE_COLLECTION:
@@ -98,32 +101,34 @@ public class SpatialController {
 
 
 //should probably be inside sdo factory of shape specific object as methods
-    private List<JGeometry> explodeShape(JGeometry shape) {
+    private List<ObjectEntity> explodeShape(ObjectEntity shape) {
         //toEdit = new Pair(editing, shapes.get(editing));
-        List editLayer = new LinkedList<JGeometry>();
-        double[] pts = shape.getOrdinatesArray();
+        List editLayer = new LinkedList<ObjectEntity>();
+        double[] pts = shape.getShape().getOrdinatesArray(); //TODO:Bad thing to do?
         List tmp = new ArrayList<Point2D>();
         for (int idx = 0; idx < pts.length-1; idx+=2) {
             tmp.clear();
             tmp.add(new Point2D.Double(pts[idx],pts[idx+1]));
-            editLayer.add(SDOFactory.pointsTojGeometry(tmp, SDOFactory.sdoShape.POINT));
+            editLayer.add(new ObjectEntity(SDOFactory.pointsTojGeometry(tmp, SDOFactory.sdoShape.POINT)));
         }
         return editLayer;
     }
 
-    private JGeometry assembleShape(List<JGeometry> shapes, int JGType) {
+    private ObjectEntity assembleShape(List<ObjectEntity> shapes, int JGType) {
         List tmp = new ArrayList<Point2D>();
-        for (JGeometry pt:shapes) {
-            tmp.add(pt.getJavaPoint());
+        for (ObjectEntity pt:shapes) {
+            if (pt.getShape().getType() == JGeometry.GTYPE_POINT) {
+                tmp.add(pt.getShape().getJavaPoint());
+            }
         }
         //TODO: make better mapping of JGType to sdoShapes or make new translation functio which can handle \
         // all the things that JGeometry to shape can convet
         JGeometry obj = SDOFactory.pointsTojGeometry(tmp, SDOFactory.whatShape(JGType));
-        return obj;
+        return new ObjectEntity(obj);
     }
 
     public void add(List<Point2D> pt, SDOFactory.sdoShape type) {
-        shapes.add(SDOFactory.pointsTojGeometry(pt, type));
+        shapes.add(new ObjectEntity(SDOFactory.pointsTojGeometry(pt, type)));
     }
 
     private MouseAdapter spatialMouseAd;
@@ -249,72 +254,17 @@ public class SpatialController {
     }
 
 
-    //For testing purposes
-    public List<JGeometry> loadShapesFromFile(String str) throws IOException {
-
-        //List shapes = new ArrayList<JGeometry>();
-
-        FileReader input = new FileReader(getClass().getClassLoader().getResource(str).getFile());
-        BufferedReader br = new BufferedReader(input);
-
-        String line = br.readLine();
-        shapes.clear();
-
-        while (line != null) {
-            Scanner in = new Scanner(line).useDelimiter(",\\s+").useLocale(Locale.ENGLISH);
-
-            List pts = new ArrayList<Point2D>();
-            int type = in.nextInt();
-            while (in.hasNextFloat()) {
-                double x = in.nextDouble();
-                double y = in.nextDouble();
-                pts.add(new Point2D.Double(x, y));
-            }
-            SDOFactory.sdoShape stype;
-            switch(type){
-                default:
-                case 0:
-                    stype= SDOFactory.sdoShape.POLYGON;
-                    break;
-                case 1:
-                    stype= SDOFactory.sdoShape.LINES;
-                    break;
-            }
-            shapes.add(SDOFactory.pointsTojGeometry(pts, stype));
-            line = br.readLine();
-        }
-        br.close();
-
-        return shapes;
-    }
-
     public JPanel getView() {
         return panel;
     }
 
-    //Placed randomly for now
-    public static JGeometry translate(JGeometry region, double x, double y) {
-        try {
-            return region.affineTransforms(
-                    true, x, y, 0,
-                    false, null, 0, 0, 0,
-                    false, null, null, 0, 0,
-                    false, 0, 0, 0, 0, 0, 0,
-                    false, null, null, 0,
-                    false, null, null);
-        } catch (java.lang.Exception eq) {
-            System.out.println("region failed to transform" + eq.getMessage());
-        }
-        return region; //dunno what to return
-    }
-
-    public void setModel(List<JGeometry> shapes) {
+    public void setModel(List<ObjectEntity> shapes) {
         if (this.input!=null)
             this.input.clear();
         if (this.model!=null)
             this.model.clear();
         else {
-            this.model = new LinkedList<List<JGeometry>>();
+            this.model = new LinkedList<List<ObjectEntity>>();
             this.panel.shapes = this.model;
         }
 
@@ -329,7 +279,7 @@ public class SpatialController {
 
         if (input.size()>2) {
             JGeometry shp = SDOFactory.pointsTojGeometry(input, newType);
-            //Invoke select
+            //TODO:Invoke select
             cancelMarked();
             //setModel(from new result);
         }
@@ -343,9 +293,13 @@ public class SpatialController {
                 JGeometry shp = SDOFactory.pointsTojGeometry(input, SDOFactory.sdoShape.POLYGON);
 
                 //TODO: interface, invoke insert query
-                shapes.add(shp);
-                setMarked(shapes.indexOf(shp));
+                ObjectEntity tmp = new ObjectEntity(shp);
+                shapes.add(tmp);
+                setMarked(shapes.indexOf(tmp));
 
+                getMarked().saveToDb(ObjectEntity.dbc);
+
+            } catch (SQLException e) {
 
             } catch (Exception e) {
 
@@ -358,19 +312,24 @@ public class SpatialController {
         //Delete selection
         if (getMarked()!=null) {
             //TODO: interface - invoke Delete query
-            shapes.remove(marked);
-            cancelMarked();
+            try {
+                shapes.get(marked).deleteInDb(ObjectEntity.dbc);//.deteInDb();
+                shapes.remove(marked);
+                cancelMarked();
+            } catch (Exception e) {
+
+            }
         }
     }
 
     public void ActionMove() {
 
-        JGeometry shape = getMarked();
+        ObjectEntity shape = getMarked();
         if (shape!=null && input.size()>1) {
 
-            JGeometry dShape = translate(shape, input.get(input.size()-1).getX()-input.get(0).getX(),
+            shape.translate(input.get(input.size()-1).getX()-input.get(0).getX(),
                     input.get(input.size()-1).getY()-input.get(0).getY());
-            shapes.set(marked, dShape);
+            //shapes.set(marked, dShape);
             setMarked(marked);
 
             Point2D tmp = input.get(input.size()-1);
@@ -384,12 +343,13 @@ public class SpatialController {
         }
     }
 
+
     public void ActionEditBegin() {
         if (mode==ActionMode.EDIT_BEGIN) {
             if (getMarked()!=null) {
                 setActionMode(ActionMode.EDIT);
                 editTarget = getMarked();
-                editType = editTarget.getType();
+                editType = editTarget.getShape().getType();
                 cancelMarked();
                 temp = shapes;
                 shapes = explodeShape(editTarget);
@@ -402,11 +362,19 @@ public class SpatialController {
 
     public void ActionEdit() {
         if (editTarget!=null) {
-            JGeometry tmp = assembleShape(shapes, editType);
+            ObjectEntity tmp = assembleShape(shapes, editType);
+            editTarget.setShape(tmp.getShape());
             panel.shapes.remove(shapes);
             shapes = temp;
 
             shapes.set(shapes.indexOf(editTarget), tmp);
+
+            try {
+                editTarget.saveToDb(ObjectEntity.dbc);
+            } catch (SQLException e) {
+
+            }
+
             editTarget = null;
             //TODO: interface - update query
         }
@@ -428,6 +396,13 @@ public class SpatialController {
     public void ActionCommit() {
         input.clear();
         //Do something
+        try {
+            for (ObjectEntity e : shapes) {
+                e.saveToDb(ObjectEntity.dbc);
+            }
+        } catch (SQLException e) {
+
+        }
         //TODO: invoke list of queries that were prepared
         cancelMarked();
         setActionMode(ActionMode.VIEW);
@@ -472,11 +447,11 @@ public class SpatialController {
         this.marked = marked;
         panel.control.clear();
         if (marked>-1) {
-            panel.control.add(shapes.get(marked));
+            panel.control.add(shapes.get(marked).getShape());
         }
     }
 
-    public JGeometry getMarked() {
+    public ObjectEntity getMarked() {
         if (marked < 0) {
         //    throw ArrayIndexOutOfBoundsException
             return null;
@@ -507,4 +482,44 @@ public class SpatialController {
     public void setNewType(SDOFactory.sdoShape type) {
         newType = type;
     }
+
+    //For testing purposes
+    public List<ObjectEntity> loadShapesFromFile(String str) throws IOException {
+
+        List shapes = new ArrayList<ObjectEntity>();
+
+        FileReader input = new FileReader(getClass().getClassLoader().getResource(str).getFile());
+        BufferedReader br = new BufferedReader(input);
+
+        String line = br.readLine();
+
+        while (line != null) {
+            Scanner in = new Scanner(line).useDelimiter(",\\s+").useLocale(Locale.ENGLISH);
+
+            List pts = new ArrayList<Point2D>();
+            int type = in.nextInt();
+            while (in.hasNextFloat()) {
+                double x = in.nextDouble();
+                double y = in.nextDouble();
+                pts.add(new Point2D.Double(x, y));
+            }
+            SDOFactory.sdoShape stype;
+            switch(type){
+                default:
+                case 0:
+                    stype= SDOFactory.sdoShape.POLYGON;
+                    break;
+                case 1:
+                    stype= SDOFactory.sdoShape.LINES;
+                    break;
+            }
+            shapes.add(new ObjectEntity(SDOFactory.pointsTojGeometry(pts, stype)));
+            line = br.readLine();
+        }
+        br.close();
+
+        return shapes;
+    }
+
+
 }

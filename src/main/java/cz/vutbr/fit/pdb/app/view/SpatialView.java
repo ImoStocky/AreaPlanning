@@ -1,6 +1,7 @@
 package cz.vutbr.fit.pdb.app.view;
 
 import cz.vutbr.fit.pdb.app.App;
+import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import javafx.util.Pair;
 import oracle.jdbc.pool.OracleDataSource;
@@ -25,7 +26,7 @@ import java.util.List;
 public class SpatialView extends JPanel {//implements keyListener {
 
     //Should be rather setModel than making public
-    public List<List<JGeometry>> shapes;
+    public List<List<ObjectEntity>> shapes;
     public List<JGeometry> control; //Multiple objects - visually depicted
 
     public SpatialView(int xdim, int ydim) {
@@ -33,7 +34,7 @@ public class SpatialView extends JPanel {//implements keyListener {
         super.setPreferredSize(new Dimension(xdim  , ydim));
         setFocusable(true);
 
-        shapes = new LinkedList<List<JGeometry>>();
+        shapes = new LinkedList<List<ObjectEntity>>();
         control = new LinkedList<JGeometry>(); // Control shapes overlay
     }
 
@@ -61,17 +62,17 @@ public class SpatialView extends JPanel {//implements keyListener {
         paintControl(graphics2D, control, Color.ORANGE, true);
     }
 
-    private void paintShapes(Graphics2D graphics2D, List<JGeometry> shapes, Color c) {
+    private void paintShapes(Graphics2D graphics2D, List<ObjectEntity> shapes, Color c) {
         if (!shapes.isEmpty()) {
             try {
-                for (JGeometry shape : shapes) {
+                for (ObjectEntity shape : shapes) {
 
-                    Shape tmp = SDOFactory.jGeometryToShape(shape);
+                    Shape tmp = SDOFactory.jGeometryToShape(shape.getShape());
                     // draw an interior of the shape
-                    graphics2D.setPaint(c);
+                    graphics2D.setPaint(shape.getDrawStyle()[1]);
                     graphics2D.fill(tmp);
                     // draw a boundary of the shape
-                    graphics2D.setPaint(c.darker());
+                    graphics2D.setPaint(shape.getDrawStyle()[0]);
                     graphics2D.draw(tmp);
                 }
             } catch (Exception e) {;}

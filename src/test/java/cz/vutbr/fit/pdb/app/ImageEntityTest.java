@@ -11,8 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 import static org.junit.Assert.assertThat;
 import static org.hamcrest.CoreMatchers.instanceOf;
-import java.sql.Connection;
-import java.util.ArrayList;
+
 import java.util.List;
 
 /**
@@ -51,16 +50,16 @@ public class ImageEntityTest
             }
             // set images
             for (ImageEntity image : images) {
-                image.saveImageToDbFromFile(conn, "./car" + image.getImage_id() + ".gif");
+                image.saveImageToDbFromFile(conn, "./car" + image.getId() + ".gif");
             }
             // get pictures
             for (ImageEntity image : images) {
-                image.loadImageFromDbToFile(conn, "./car" + image.getImage_id() + "-out.gif");
+                image.loadImageFromDbToFile(conn, "./car" + image.getId() + "-out.gif");
             }
             // similarity search
             final ImageEntity firstImage = images.get(0);
             final ImageEntity similarImage = firstImage.findTheMostSimilar(conn, 0.3, 0.3, 0.1, 0.3);
-            System.out.println("The most similar to " + firstImage.getImage_id() + " is " + similarImage.getImage_id());
+            System.out.println("The most similar to " + firstImage.getId() + " is " + similarImage.getId());
         }
     }
 }

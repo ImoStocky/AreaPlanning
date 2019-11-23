@@ -35,12 +35,13 @@ public class App extends Application {
         Connection dbc = null;
         try {
             dbc = DBConnection.getInstance(System.getProperty("login"), System.getProperty("password"));
+            ObjectEntity.setDbc(dbc);
         } catch (SQLException e) {
             System.out.print(e.getMessage());
         }
             //TODO: drive behavior
         try {
-                //SDOPanelCtl.loadShapesFromFile("dbsource/points.csv");
+            //SDOPanelCtl.setModel(SDOPanelCtl.loadShapesFromFile("dbsource/points.csv"));
             SDOPanelCtl.setModel(ObjectEntity.loadShapesFromDb(dbc));
             SDOPanelCtl.getView().repaint();
             //} catch (IOException e) {

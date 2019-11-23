@@ -1,5 +1,4 @@
 package cz.vutbr.fit.pdb.app.model;
-import oracle.jdbc.pool.OracleDataSource;
 import java.sql.*;
 import oracle.jdbc.*;
 import oracle.ord.im.*;
@@ -17,30 +16,33 @@ public class ImageEntity extends Entity {
     private static final String SQL_SIMILAR_IMAGE = "SELECT dst.image_id, SI_ScoreByFtrList(new SI_FeatureList(src.image_ac,?,src.image_ch,?,src.image_pc,?,src.image_tx,?),dst.image_si) AS similarity FROM images src, images dst WHERE (src.image_id = ?) AND (src.image_id <> dst.image_id) ORDER BY similarity ASC";
     private static final String SQL_SELECT_ANY = "SELECT image_id FROM images WHERE image_id = ?";
 
-    private int image_id;
+    protected static final String TABLE_NAME = "images"; //take as example
+    protected static final String ID_FIELD = "image_id";
+
     private OrdImage image;
     private String title;
     private Timestamp taken;
     private int object_fk;
 
     public ImageEntity(int image_id, String title, Timestamp taken, int object_fk) {
-        this.image_id = image_id;
+        this.id = image_id;
         this.title = title;
         this.taken = taken;
         this.object_fk = object_fk;
     }
 
     public ImageEntity(Connection connection, int image_id) throws NotFoundException, SQLException  {
-        this.image_id = image_id;
+        this.id = image_id;
         this.loadFromDb(connection);
     }
 
-    public int getImage_id() {
-        return image_id;
+    @Override
+    public int getId() {
+        return id;
     }
 
-    public void setImage_id(int image_id) {
-        this.image_id = image_id;
+    public void setId(int id) {
+        this.id = id;
     }
 
     public OrdImage getImage() {
@@ -84,7 +86,7 @@ public class ImageEntity extends Entity {
      */
     public void loadFromDb(Connection connection) throws SQLException, NotFoundException {
         try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_DATA)) {
-            preparedStatement.setInt(1, image_id);
+            preparedStatement.setInt(1, id);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
                     this.title = resultSet.getString(1);
@@ -106,12 +108,12 @@ public class ImageEntity extends Entity {
      */
     public void saveToDb(Connection connection) throws SQLException {
         try {
-            if ( this.isInDb(connection, this.image_id, SQL_SELECT_ANY )) {
+            if (this.Exists()) {
                 try (PreparedStatement preparedStatementUpdate = connection.prepareStatement(SQL_UPDATE_DATA)) {
                     preparedStatementUpdate.setString(1, title);
                     preparedStatementUpdate.setTimestamp(2, taken);
                     preparedStatementUpdate.setInt(3, object_fk);
-                    preparedStatementUpdate.setInt(4, image_id);
+                    preparedStatementUpdate.setInt(4, id);
                     // try the update id the insert failed
                     preparedStatementUpdate.executeUpdate();
                 }
@@ -129,7 +131,7 @@ public class ImageEntity extends Entity {
                 }
                 try (ResultSet generatedKeys = preparedStatementInsert.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
-                        this.setImage_id(generatedKeys.getInt(1));
+                        this.setId(generatedKeys.getInt(1));
                     }
                     else {
                         throw new SQLException("Saving of image failed, no ID obtained.");
@@ -150,7 +152,7 @@ public class ImageEntity extends Entity {
      */
     public void loadImageFromDbToFile(Connection connection, String filename) throws SQLException, NotFoundException, IOException {
         try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_IMAGE)) {
-            preparedStatement.setInt(1, image_id);
+            preparedStatement.setInt(1, id);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
                     final OracleResultSet oracleResultSet = (OracleResultSet) resultSet;
@@ -165,7 +167,7 @@ public class ImageEntity extends Entity {
 
     private OrdImage selectOrdImageForUpdate(Connection connection) throws SQLException, NotFoundException {
         try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_IMAGE_FOR_UPDATE)) {
-            preparedStatement.setInt(1, image_id);
+            preparedStatement.setInt(1, id);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
                     final OracleResultSet oracleResultSet = (OracleResultSet) resultSet;
@@ -179,11 +181,11 @@ public class ImageEntity extends Entity {
 
     private void recreateStillImageData(Connection connection) throws SQLException {
         try (PreparedStatement preparedStatementSi = connection.prepareStatement(SQL_UPDATE_STILLIMAGE)) {
-            preparedStatementSi.setInt(1, image_id);
+            preparedStatementSi.setInt(1, id);
             preparedStatementSi.executeUpdate();
         }
         try (PreparedStatement preparedStatementSiMeta = connection.prepareStatement(SQL_UPDATE_STILLIMAGE_META)) {
-            preparedStatementSiMeta.setInt(1, image_id);
+            preparedStatementSiMeta.setInt(1, id);
             preparedStatementSiMeta.executeUpdate();
         }
     }
@@ -218,7 +220,7 @@ public class ImageEntity extends Entity {
                     }
                     try (ResultSet generatedKeys = preparedStatementInsert.getGeneratedKeys()) {
                         if (generatedKeys.next()) {
-                            this.setImage_id(generatedKeys.getInt(1));
+                            this.setId(generatedKeys.getInt(1));
                         }
                         else {
                             throw new SQLException(ERR_SAVE);
@@ -233,7 +235,7 @@ public class ImageEntity extends Entity {
             try (PreparedStatement preparedStatementUpdate = connection.prepareStatement(SQL_UPDATE_IMAGE)) {
                 final OraclePreparedStatement oraclePreparedStatement = (OraclePreparedStatement) preparedStatementUpdate;
                 oraclePreparedStatement.setORAData(1, ordImage);
-                preparedStatementUpdate.setInt(2, image_id);
+                preparedStatementUpdate.setInt(2, id);
                 preparedStatementUpdate.executeUpdate();
             }
             recreateStillImageData(connection);
@@ -260,7 +262,7 @@ public class ImageEntity extends Entity {
             preparedStatement.setDouble(2, weightCH);
             preparedStatement.setDouble(3, weightPC);
             preparedStatement.setDouble(4, weightTX);
-            preparedStatement.setInt(5, image_id);
+            preparedStatement.setInt(5, id);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
                     final int image_id = resultSet.getInt(1);
