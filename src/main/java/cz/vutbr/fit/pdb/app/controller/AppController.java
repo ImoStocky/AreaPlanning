@@ -48,10 +48,10 @@ public class AppController implements Initializable {
 
         try {
 
-            SDOPanelCtl.setModel(ObjectEntity.loadShapesFromDb(dbc));
+            SDOPanelCtl.setModel(new ObjectEntity(null).select());
             SDOPanelCtl.getView().repaint();
 
-        } catch (NullPointerException | SQLException e) {
+        } catch (Exception e) {
             System.out.print(e.getMessage());
         }
     }

@@ -69,8 +69,16 @@ public class SpatialView extends JPanel {//implements keyListener {
 
                     Shape tmp = SDOFactory.jGeometryToShape(shape.getShape());
                     // draw an interior of the shape
-                    graphics2D.setPaint(shape.getDrawStyle()[1]);
-                    graphics2D.fill(tmp);
+                    switch(SDOFactory.whatShape(shape.getShape().getType())) {
+                        case POLYGON:
+                        case MPOLYGON:
+                        case RECT:
+                        case CIRCLE:
+                            graphics2D.setPaint(shape.getDrawStyle()[1]);
+                            graphics2D.fill(tmp);
+                        default:
+                            ;
+                    }
                     // draw a boundary of the shape
                     graphics2D.setPaint(shape.getDrawStyle()[0]);
                     graphics2D.draw(tmp);
@@ -78,6 +86,7 @@ public class SpatialView extends JPanel {//implements keyListener {
             } catch (Exception e) {;}
         }
     }
+
     private void paintControl(Graphics2D graphics2D, List<JGeometry> shapes, Color c, boolean fill) {
         Color fillCol = new Color(c.darker().getRed(),c.darker().getGreen(),c.darker().getBlue(),100);
         if (!shapes.isEmpty()) {

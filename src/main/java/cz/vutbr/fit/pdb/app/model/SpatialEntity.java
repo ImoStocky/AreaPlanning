@@ -14,7 +14,7 @@ public abstract class SpatialEntity extends TemporalEntity {
         this.shape = shape;
     }
 
-    public static JGeometry transform(JGeometry region, double x, double y) {
+    public static JGeometry translate(JGeometry region, double x, double y) {
         try {
             return region.affineTransforms(
                     true, x, y, 0,
@@ -29,8 +29,8 @@ public abstract class SpatialEntity extends TemporalEntity {
         return region;
     }
 
-    public JGeometry transform(double x, double y) {
-        this.shape = transform(this.shape, x, y);
+    public JGeometry translate(double x, double y) {
+        this.shape = translate(this.shape, x, y);
         setDirty(true);
         return this.shape;
     }

@@ -1,5 +1,6 @@
 package cz.vutbr.fit.pdb.app.controller;
 
+import cz.vutbr.fit.pdb.app.model.Entity;
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
@@ -17,6 +18,7 @@ import java.util.List;
 
 public class SpatialController {
 
+    PersistenceManager pm;
     SpatialView panel;
 
     List<ObjectEntity> temp;
@@ -50,6 +52,8 @@ public class SpatialController {
         editTarget = null;
         mode = ActionMode.VIEW;
         setNewType(SDOFactory.sdoShape.CIRCLE);
+
+        pm = new PersistenceManager();
     }
 
     public int selectShape(Point2D click, List<ObjectEntity> shapes) {
@@ -290,18 +294,16 @@ public class SpatialController {
 
         if (input.size()>0) {
             try {
-                JGeometry shp = SDOFactory.pointsTojGeometry(input, SDOFactory.sdoShape.POLYGON);
+                JGeometry shp = SDOFactory.pointsTojGeometry(input, newType);
 
-                //TODO: interface, invoke insert query
+                //TODO: interface, invoke insert query or ? prepare for batch update
                 ObjectEntity tmp = new ObjectEntity(shp);
                 shapes.add(tmp);
                 setMarked(shapes.indexOf(tmp));
 
-                getMarked().saveToDb(ObjectEntity.dbc);
+                getMarked().insert();
 
-            } catch (SQLException e) {
-
-            } catch (Exception e) {
+            }  catch (Exception e) {
 
             }
         }
@@ -313,7 +315,7 @@ public class SpatialController {
         if (getMarked()!=null) {
             //TODO: interface - invoke Delete query
             try {
-                shapes.get(marked).deleteInDb(ObjectEntity.dbc);//.deteInDb();
+                shapes.get(marked).delete();//.deteInDb();
                 shapes.remove(marked);
                 cancelMarked();
             } catch (Exception e) {
@@ -369,14 +371,9 @@ public class SpatialController {
 
             shapes.set(shapes.indexOf(editTarget), tmp);
 
-            try {
-                editTarget.saveToDb(ObjectEntity.dbc);
-            } catch (SQLException e) {
-
-            }
-
-            editTarget = null;
             //TODO: interface - update query
+            editTarget.update();
+            editTarget = null;
         }
     }
 
@@ -395,17 +392,22 @@ public class SpatialController {
 
     public void ActionCommit() {
         input.clear();
-        //Do something
-        try {
-            for (ObjectEntity e : shapes) {
-                e.saveToDb(ObjectEntity.dbc);
-            }
-        } catch (SQLException e) {
-
-        }
+        //Do something like, invoke persistence manager to push all object to DB
         //TODO: invoke list of queries that were prepared
         cancelMarked();
+
+        List<ObjectEntity> tmp = new LinkedList<>(shapes);
+        setModel((List<ObjectEntity>) pm.push(tmp));
+
+
         setActionMode(ActionMode.VIEW);
+    }
+
+    public void ActionAbortChanges() {
+        input.clear();
+        ActionAbort();
+        setModel((List<ObjectEntity>) pm.pull((Entity) new ObjectEntity(null)));
+        //Invoke persistence managet to pull new objects from DB
     }
 
     public void FireAction() {
@@ -481,44 +483,6 @@ public class SpatialController {
 
     public void setNewType(SDOFactory.sdoShape type) {
         newType = type;
-    }
-
-    //For testing purposes
-    public List<ObjectEntity> loadShapesFromFile(String str) throws IOException {
-
-        List shapes = new ArrayList<ObjectEntity>();
-
-        FileReader input = new FileReader(getClass().getClassLoader().getResource(str).getFile());
-        BufferedReader br = new BufferedReader(input);
-
-        String line = br.readLine();
-
-        while (line != null) {
-            Scanner in = new Scanner(line).useDelimiter(",\\s+").useLocale(Locale.ENGLISH);
-
-            List pts = new ArrayList<Point2D>();
-            int type = in.nextInt();
-            while (in.hasNextFloat()) {
-                double x = in.nextDouble();
-                double y = in.nextDouble();
-                pts.add(new Point2D.Double(x, y));
-            }
-            SDOFactory.sdoShape stype;
-            switch(type){
-                default:
-                case 0:
-                    stype= SDOFactory.sdoShape.POLYGON;
-                    break;
-                case 1:
-                    stype= SDOFactory.sdoShape.LINES;
-                    break;
-            }
-            shapes.add(new ObjectEntity(SDOFactory.pointsTojGeometry(pts, stype)));
-            line = br.readLine();
-        }
-        br.close();
-
-        return shapes;
     }
 
 

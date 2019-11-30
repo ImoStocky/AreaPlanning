@@ -10,7 +10,7 @@ import java.util.List;
 
 public class Owner extends Entity {
 
-    protected static final String TABLE_NAME = "owners"; //take as example
+    protected static final String TABLE_NAME = "owners";
     protected static final String ID_FIELD = "owner_id";
 
     private String firstname;
@@ -61,9 +61,27 @@ public class Owner extends Entity {
         this.address = address;
     }
 
+    static final String SQL_EXIST = "select distinct t."+ID_FIELD+" from "+TABLE_NAME+" t where t."+ID_FIELD+"= ?";
+    @Override
+    public boolean idExists(int id) throws NotFoundException {
+        try {
+            PreparedStatement ps = conn.prepareStatement(SQL_EXIST);
+            ps.setInt(1, id);
+
+            if (ps.executeQuery().next()) {
+                return true;
+            } else return false;
+        } catch (SQLException e) {
+            System.err.println("Exist query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
+        }
+        throw new NotFoundException();
+    }
+
+    static final String SQL_INSERT = "INSERT INTO owners (firstname, surname, address) VALUES (?,?,?)";
     @Override
     public int insert() {
-        final String SQL_INSERT = "INSERT INTO owners (firstname, surname, address) VALUES (?,?,?)";
         final String[] genKeyCols = new String[]{"owner_id"};
         try {
             PreparedStatement ps = conn.prepareStatement(SQL_INSERT, genKeyCols);
@@ -75,17 +93,19 @@ public class Owner extends Entity {
             ResultSet generatedKeys = ps.getGeneratedKeys();
             if (generatedKeys.next()) {
                 this.setId(generatedKeys.getInt(1));
-            } else {
-                throw new SQLException("Saving of image failed, no ID obtained.");
+                return getId();
             }
         } catch (SQLException e) {
-
+            System.err.println("Insert query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
         }
-        return this.id;
+        return -1;
     }
+
+    static final String SQL_UPDATE = "UPDATE owners SET firstname=?, surname=?, address=? WHERE owner_id=?";
     @Override
     public int update() {
-        final String SQL_UPDATE = "UPDATE owners SET firstname=?, surname=?, address=? WHERE owner_id=?";
         try {
             PreparedStatement ps = conn.prepareStatement(SQL_UPDATE);
             ps.setString(1, firstname);
@@ -93,40 +113,49 @@ public class Owner extends Entity {
             ps.setString(3, address);
             ps.setInt(4, id);
             ps.executeUpdate();
-        } catch (SQLException e) {
 
+            setDirty(false);
+            return getId();
+        } catch (SQLException e) {
+            System.err.println("Update query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
         }
         return this.id;
     }
+
+    static final String SQL_DELETE = "DELETE FROM owners WHERE owner_id=?";
     @Override
     public void delete() {
-        final String SQL_DELETE = "DELETE FROM owners WHERE owner_id=?";
         try {
             PreparedStatement ps = conn.prepareStatement(SQL_DELETE);
             ps.setInt(1, id);
             ps.executeUpdate();
 
         } catch (SQLException e) {
-
+            System.err.println("Delete query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
         }
     }
+
+    static final String SQL_SELECT = "SELECT o.firstname, o.surname, o.address, o.owner_id FROM owners o";
     @Override
-    public List<Owner> select() throws NotFoundException {
-        final String SQL_SELECT = "SELECT o.firstname, o.surname, o.address, o.owner_id FROM owners o";
+    public List<Owner> select() {
         List<Owner> lst = new LinkedList<Owner>();
         try {
             PreparedStatement ps = conn.prepareStatement(SQL_SELECT);
             ResultSet rs = ps.executeQuery();
 
-            if (!rs.first()) {
-                throw new NotFoundException();
-            }
             while (rs.next()) {
                 Owner obj = new Owner(rs.getInt(4), rs.getString(1), rs.getString(2), rs.getString(3));
                 //obj.setDirty(false);
                 lst.add(obj);
             }
         } catch (SQLException e) {
+            System.err.println("Select * query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
         }
         return lst;
     }

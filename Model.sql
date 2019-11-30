@@ -57,6 +57,8 @@ create TABLE images (
 -- OBJECTS
 ALTER TABLE objects ADD CONSTRAINT PK_objects PRIMARY KEY (object_id);
 ALTER TABLE objects ADD CONSTRAINT CHECK_entity_type CHECK ( object_type IN ('land','house','path','trees','water area','river') );
+ALTER TABLE objects add constraint check(vfrom < vto); -- we need to check that one oid has non overlapping intervals!
+alter table objects add constraint UK_objects_interval unique (oid, vfrom, vto);
 
 -- OWNERS
 ALTER TABLE owners ADD CONSTRAINT PK_owners PRIMARY KEY (owner_id);
@@ -69,6 +71,8 @@ ALTER TABLE images ADD CONSTRAINT FK_images_objects FOREIGN KEY (object_fk) REFE
 ALTER TABLE ownership ADD CONSTRAINT PK_ownership PRIMARY KEY (ownership_id);
 ALTER TABLE ownership ADD CONSTRAINT FK_ownership_owners FOREIGN KEY (owner_fk) REFERENCES owners;
 ALTER TABLE ownership ADD CONSTRAINT FK_ownership_objects FOREIGN KEY (oid_fk) REFERENCES objects;
+ALTER TABLE ownership add constraint check(vfrom < vto); -- we need to check that one oid has non overlapping intervals!
+alter table ownership add constraint UK_ownership_interval unique (oid_fk, vfrom, vto);
 
 /************ Spatial Reference System ************/
 DELETE FROM user_sdo_geom_metadata WHERE

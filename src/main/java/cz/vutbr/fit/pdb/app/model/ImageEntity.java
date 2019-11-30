@@ -3,6 +3,8 @@ import java.sql.*;
 import oracle.jdbc.*;
 import oracle.ord.im.*;
 import java.io.IOException;
+import java.util.LinkedList;
+import java.util.List;
 
 public class ImageEntity extends Entity {
     private static final String SQL_SELECT_DATA = "SELECT title, taken, object_fk FROM images WHERE image_id = ?";
@@ -24,6 +26,23 @@ public class ImageEntity extends Entity {
     private Timestamp taken;
     private int object_fk;
 
+    public ImageEntity(OrdImage image, String title, Timestamp taken, int object_fk) {
+        this.id = -1;
+        this.image = null;
+        this.title = title;
+        this.taken = taken;
+        this.object_fk = object_fk;
+        setNew(true);
+    }
+
+    public ImageEntity(int image_id, OrdImage image, String title, Timestamp taken, int object_fk) {
+        this.id = image_id;
+        this.title = title;
+        this.taken = taken;
+        this.object_fk = object_fk;
+        setDirty(false);
+    }
+
     public ImageEntity(int image_id, String title, Timestamp taken, int object_fk) {
         this.id = image_id;
         this.title = title;
@@ -31,25 +50,19 @@ public class ImageEntity extends Entity {
         this.object_fk = object_fk;
     }
 
+
     public ImageEntity(Connection connection, int image_id) throws NotFoundException, SQLException  {
         this.id = image_id;
         this.loadFromDb(connection);
     }
 
-    @Override
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
 
     public OrdImage getImage() {
         return image;
     }
 
     public void setImage(OrdImage image) {
+        setDirty(true);
         this.image = image;
     }
 
@@ -58,6 +71,7 @@ public class ImageEntity extends Entity {
     }
 
     public void setTitle(String title) {
+        setDirty(true);
         this.title = title;
     }
 
@@ -66,6 +80,7 @@ public class ImageEntity extends Entity {
     }
 
     public void setTaken(Timestamp taken) {
+        setDirty(true);
         this.taken = taken;
     }
 
@@ -74,8 +89,10 @@ public class ImageEntity extends Entity {
     }
 
     public void setObject_fk(int object_fk) {
+        setDirty(true);
         this.object_fk = object_fk;
     }
+
 
     /**
      * Load properties of the Image based on its id from a database.
@@ -98,7 +115,6 @@ public class ImageEntity extends Entity {
             }
         }
     }
-
 
     /**
      * Save properties of the Image to a database.
@@ -158,6 +174,8 @@ public class ImageEntity extends Entity {
                     final OracleResultSet oracleResultSet = (OracleResultSet) resultSet;
                     final OrdImage ordImage = (OrdImage) oracleResultSet.getORAData(1, OrdImage.getORADataFactory());
                     ordImage.getDataInFile(filename);
+
+                    image = ordImage;
                 } else {
                     throw new NotFoundException();
                 }
@@ -207,7 +225,7 @@ public class ImageEntity extends Entity {
             try {
                 // at first, try to get the image from an existing row
                 ordImage = selectOrdImageForUpdate(connection);
-            } catch (SQLException | NotFoundException ex) {
+            } catch (SQLException ex) {
                 String[] generatedKeyColumns = new String[]{"image_id"};
                 try (PreparedStatement preparedStatementInsert = connection.prepareStatement(SQL_INSERT_NEW, generatedKeyColumns)) {
                     preparedStatementInsert.setString(1, title);
@@ -274,6 +292,56 @@ public class ImageEntity extends Entity {
         }
     }
 
+    final static String SQL_EXISTS = "select distinct t."+ID_FIELD+" from "+TABLE_NAME+" t where t."+ID_FIELD+"= ?";
+    @Override
+    public boolean idExists(int id) throws NotFoundException {
+        try {
+            PreparedStatement ps = conn.prepareStatement(SQL_EXIST);
+            ps.setInt(1, id);
 
+            if (ps.executeQuery().next()) {
+                return true;
+            } else return false;
+        } catch (SQLException e) {
+            System.err.println("Exist query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
+        }
+        throw new NotFoundException();
+    }
 
+    @Override
+    public int insert() {
+        return 0;
+    }
+
+    @Override
+    public int update() {
+        return 0;
+    }
+
+    @Override
+    public void delete() {
+        return;
+    }
+
+    final static String SQL_SELECT = "SELECT o.IMAGE_ID, o.image, o.title, o.taken, o.object_fk FROM images o";
+    @Override
+    public List<ImageEntity> select() {
+        List<ImageEntity> lst = new LinkedList<ImageEntity>();
+        try (PreparedStatement ps = conn.prepareStatement(SQL_SELECT)) {
+            try (OracleResultSet rs = (OracleResultSet) ps.executeQuery()) {
+                ImageEntity iE = null;
+                while (rs.next()) {
+                    iE = new ImageEntity(rs.getInt(1), (OrdImage) rs.getORAData(2, OrdImage.getORADataFactory()), rs.getString(3), rs.getTimestamp(4), rs.getInt(5));
+                    lst.add(iE);
+                }
+            } catch (SQLException e) {
+
+            }
+        } catch (SQLException e) {
+
+        }
+        return lst;
+    }
 }
