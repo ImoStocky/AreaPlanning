@@ -12,11 +12,13 @@ public class DBConnection {
     private static OracleDataSource ods = null;
     public static Connection Conn = null;
 
-    public static Connection getInstance(String login, String password) throws SQLException {
+    public static Connection getInstance(String login, String password, String serviceName, String hostName, String port) throws SQLException {
         if (single == null) {
             DBConnection instance = new DBConnection();
             ods = new OracleDataSource();
-            ods.setURL("jdbc:oracle:thin:@//gort.fit.vutbr.cz:1521/orclpdb");
+            //jdbc:oracle:thin:@//gort.fit.vutbr.cz:1521/orclpdb
+            String connectionUrl = "jdbc:oracle:thin:@//"+ hostName + ":" + port + "/"+ serviceName;
+            ods.setURL(connectionUrl);
 
             ods.setUser(login);
             ods.setPassword(password);
