@@ -41,7 +41,7 @@ public class App extends Application {
         stage.show();
         Connection dbc = null;
         try {
-            dbc = DBConnection.getInstance(System.getProperty("login"), System.getProperty("password"));
+            dbc = DBConnection.getInstance();
             Entity.setConnection(dbc);
         } catch (SQLException e) {
             System.out.print(e.getMessage());

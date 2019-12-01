@@ -163,6 +163,11 @@ public class SpatialController {
                             drawInput();
                         } else {
                             setMarked(selectShape(input.get(0), shapes));
+                            try {
+                                System.out.printf("Object %d selected.\n", getMarked().getId());
+                            } catch (Exception ex) {
+                                System.err.println(ex.getMessage());
+                            }
                         }
                     }
                     panel.repaint();
@@ -242,7 +247,7 @@ public class SpatialController {
                     default:
                         int kcode=e.getKeyCode();
                         if (kcode==KeyEvent.VK_ESCAPE) {
-                            ActionAbort();
+                            ActionAbortChanges();
                         } else if (kcode==KeyEvent.VK_ENTER) {
                             if (e.isControlDown()) {
                                 ActionCommit();

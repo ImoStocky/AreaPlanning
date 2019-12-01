@@ -11,6 +11,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.geom.Arc2D;
 import java.awt.geom.Point2D;
 import java.io.*;
 import java.net.URI;
@@ -69,7 +70,7 @@ public class SpatialView extends JPanel {//implements keyListener {
 
                     Shape tmp = SDOFactory.jGeometryToShape(shape.getShape());
                     // draw an interior of the shape
-                    switch(SDOFactory.whatShape(shape.getShape().getType())) {
+                    switch (SDOFactory.whatShape(shape.getShape().getType())) {
                         case POLYGON:
                         case MPOLYGON:
                         case RECT:
@@ -82,6 +83,13 @@ public class SpatialView extends JPanel {//implements keyListener {
                     // draw a boundary of the shape
                     graphics2D.setPaint(shape.getDrawStyle()[0]);
                     graphics2D.draw(tmp);
+                }
+
+                for (ObjectEntity shape : shapes) {
+                    Shape tmp = SDOFactory.jGeometryToShape(shape.getShape());
+                    graphics2D.setPaint(shape.getDrawStyle()[1]);
+                    if (shape.getTitle() != null)
+                        graphics2D.drawString(shape.getTitle(), (float) tmp.getBounds2D().getMinX(), (float) tmp.getBounds2D().getMinY()-5);
                 }
             } catch (Exception e) {;}
         }
@@ -107,8 +115,16 @@ public class SpatialView extends JPanel {//implements keyListener {
                     graphics2D.draw(tmp);
                     // draw a boundary of the shape
                     if (fill) {
-                        graphics2D.setPaint(fillCol);
-                        graphics2D.fill(tmp);
+                        switch(SDOFactory.whatShape(shape.getType())) {
+                            case POLYGON:
+                            case MPOLYGON:
+                            case RECT:
+                            case CIRCLE:
+                                graphics2D.setPaint(fillCol);
+                                graphics2D.fill(tmp);
+                            default:
+                                ;
+                        }
                     }
                 }
             } catch (Exception e) {;}

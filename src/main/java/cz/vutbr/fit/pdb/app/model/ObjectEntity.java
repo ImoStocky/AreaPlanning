@@ -40,7 +40,7 @@ public class ObjectEntity extends SpatialEntity {
                     return PATH;
                 case "trees":
                     return TREES;
-                case "water_area":
+                case "water area":
                     return WATER_AREA;
                 case "river":
                     return RIVER;
