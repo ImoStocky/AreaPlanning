@@ -1,8 +1,17 @@
 package cz.vutbr.fit.pdb.app.model;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.embed.swing.SwingFXUtils;
+import javafx.scene.image.Image;
 import oracle.jdbc.pool.OracleDataSource;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.sql.*;
 import oracle.jdbc.*;
 import oracle.ord.im.*;
+
+import javax.imageio.ImageIO;
 import java.io.IOException;
 
 public class ImageEntity extends Entity {
@@ -22,17 +31,34 @@ public class ImageEntity extends Entity {
     private String title;
     private Timestamp taken;
     private int object_fk;
-
+    private ObjectProperty<Image> imageProperty;
     public ImageEntity(int image_id, String title, Timestamp taken, int object_fk) {
         this.image_id = image_id;
         this.title = title;
         this.taken = taken;
         this.object_fk = object_fk;
+        this.imageProperty  = new SimpleObjectProperty<>();
     }
 
     public ImageEntity(Connection connection, int image_id) throws NotFoundException, SQLException  {
         this.image_id = image_id;
         this.loadFromDb(connection);
+    }
+
+    public Image getImageProperty() {
+        return imageProperty.get();
+    }
+
+    public ObjectProperty<Image> getImagePropertyAsProperty() {
+        return imageProperty;
+    }
+
+    public ObjectProperty<Image> imagePropertyProperty() {
+        return imageProperty;
+    }
+
+    public void setImageProperty(Image imageProperty) {
+        this.imageProperty.set(imageProperty);
     }
 
     public int getImage_id() {
@@ -163,7 +189,25 @@ public class ImageEntity extends Entity {
         }
     }
 
-    private OrdImage selectOrdImageForUpdate(Connection connection) throws SQLException, NotFoundException {
+    public Image loadImageFromDb(Connection connection) throws SQLException, NotFoundException, IOException {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_IMAGE)) {
+            preparedStatement.setInt(1, image_id);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    final OracleResultSet oracleResultSet = (OracleResultSet) resultSet;
+                    final OrdImage ordImage = (OrdImage) oracleResultSet.getORAData(1, OrdImage.getORADataFactory());
+                    BufferedImage bufferedImg = ImageIO.read(new ByteArrayInputStream(ordImage.getDataInByteArray()));
+                    Image image = SwingFXUtils.toFXImage(bufferedImg, null);
+                    this.image = ordImage;
+                    return image;
+                } else {
+                    throw new NotFoundException();
+                }
+            }
+        }
+    }
+
+    public OrdImage selectOrdImageForUpdate(Connection connection) throws SQLException, NotFoundException {
         try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_IMAGE_FOR_UPDATE)) {
             preparedStatement.setInt(1, image_id);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
@@ -241,7 +285,30 @@ public class ImageEntity extends Entity {
             connection.setAutoCommit(previousAutoCommit);
         }
     }
-
+    /**
+     * update imageproxy in a database.
+     *
+     * @param connection database connection
+     * @throws SQLException      SQL error
+     * @throws NotFoundException the product of this particular code is not in the database
+     * @throws IOException       I/O error
+     */
+    public void updateOrdImageInDb(Connection connection) throws SQLException, NotFoundException, IOException {
+        final boolean previousAutoCommit = connection.getAutoCommit();
+        connection.setAutoCommit(false);
+        try {
+            this.image.setProperties();
+            try (PreparedStatement preparedStatementUpdate = connection.prepareStatement(SQL_UPDATE_IMAGE)) {
+                final OraclePreparedStatement oraclePreparedStatement = (OraclePreparedStatement) preparedStatementUpdate;
+                oraclePreparedStatement.setORAData(1, this.image);
+                preparedStatementUpdate.setInt(2, image_id);
+                preparedStatementUpdate.executeUpdate();
+            }
+            recreateStillImageData(connection);
+        } finally {
+            connection.setAutoCommit(previousAutoCommit);
+        }
+    }
     /**
      * Find most similar Image to the current Image based on several criteria.
      *

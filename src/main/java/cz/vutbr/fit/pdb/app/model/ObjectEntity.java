@@ -1,6 +1,15 @@
 package cz.vutbr.fit.pdb.app.model;
 
+import javafx.embed.swing.SwingFXUtils;
+import javafx.scene.image.Image;
+import oracle.jdbc.OracleResultSet;
+import oracle.ord.im.OrdImage;
 import oracle.spatial.geometry.JGeometry;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.sql.Timestamp;
 import java.lang.Exception;
 import java.sql.Connection;
@@ -42,6 +51,8 @@ public class ObjectEntity extends Entity {
     // Nedovolujem editovat oid...
     private static final String SQL_UPDATE_TEMPORAL = "UPDATE objects SET shape=?, title=?, object_type=?, vfrom=?, vto=? where object_id=?";
 
+    private static final String SQL_SELECT_IMAGES = "SELECT image_id, title, taken FROM images WHERE object_fk = ?";
+
     private int object_id;
     private JGeometry shape;
     private String title;
@@ -52,11 +63,17 @@ public class ObjectEntity extends Entity {
 
     public enum ObjectType {
         LAND(0, "land"), HOUSE(1, "house"), PATH(2, "path"), TREES(3, "trees"), WATER_AREA(4, "water area"), RIVER(5, "river");
-        ObjectType(int v, String t) { val=v;  text=t; }
+
+        ObjectType(int v, String t) {
+            val = v;
+            text = t;
+        }
+
         public final int val;
         public final String text;
+
         public static final ObjectType getEnum(String t) {
-            switch (t){ //Stupid solution
+            switch (t) { //Stupid solution
                 case "land":
                     return LAND;
                 case "house":
@@ -115,9 +132,13 @@ public class ObjectEntity extends Entity {
         this.title = title;
     }
 
-    public ObjectType getObject_type() { return object_type; }
+    public ObjectType getObject_type() {
+        return object_type;
+    }
 
-    public void setObject_type(ObjectType object_type) { this.object_type = object_type; }
+    public void setObject_type(ObjectType object_type) {
+        this.object_type = object_type;
+    }
 
     public int getOid() {
         return oid;
@@ -142,7 +163,6 @@ public class ObjectEntity extends Entity {
     public void setVto(Timestamp vto) {
         this.vto = vto;
     }
-
 
 
     public static List loadShapesFromDb(Connection connection) throws SQLException {
@@ -198,8 +218,7 @@ public class ObjectEntity extends Entity {
                     preparedStatementUpdate.executeUpdate();
                 }
             }
-        }
-        catch (NotFoundException e ) {
+        } catch (NotFoundException e) {
             String[] generatedKeyColumns = new String[]{"object_id"};
             try (PreparedStatement preparedStatementInsert = connection.prepareStatement(SQL_INSERT_NEW, generatedKeyColumns)) {
                 preparedStatementInsert.setObject(1, JGeometry.storeJS(connection, shape));
@@ -209,14 +228,13 @@ public class ObjectEntity extends Entity {
                 preparedStatementInsert.setTimestamp(5, vfrom);
                 preparedStatementInsert.setTimestamp(6, vto);
                 int affectedRows = preparedStatementInsert.executeUpdate();
-                if(affectedRows == 0) {
+                if (affectedRows == 0) {
                     throw new SQLException(ERR_INSERT);
                 }
                 try (ResultSet generatedKeys = preparedStatementInsert.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
                         this.setObject_id(generatedKeys.getInt(1));
-                    }
-                    else {
+                    } else {
                         throw new SQLException(ERR_SAVE);
                     }
                 }
@@ -231,17 +249,45 @@ public class ObjectEntity extends Entity {
     public Color[] getDrawStyle() {
         ObjectType type = getObject_type();
         switch (type) {
-            case LAND: return  new Color[]{Color.green, Color.green.brighter()};
-            case HOUSE: return  new Color[]{Color.black, Color.black.brighter()};
-            case PATH: return  new Color[]{Color.darkGray, Color.darkGray};
-            case TREES: return  new Color[]{Color.green.darker(), Color.green};
-            case WATER_AREA: return  new Color[]{Color.blue, Color.blue.brighter()};
-            case RIVER: return  new Color[]{Color.blue.darker(), Color.blue};
-            default: return  new Color[]{Color.lightGray, Color.lightGray.brighter()};
+            case LAND:
+                return new Color[]{Color.green, Color.green.brighter()};
+            case HOUSE:
+                return new Color[]{Color.black, Color.black.brighter()};
+            case PATH:
+                return new Color[]{Color.darkGray, Color.darkGray};
+            case TREES:
+                return new Color[]{Color.green.darker(), Color.green};
+            case WATER_AREA:
+                return new Color[]{Color.blue, Color.blue.brighter()};
+            case RIVER:
+                return new Color[]{Color.blue.darker(), Color.blue};
+            default:
+                return new Color[]{Color.lightGray, Color.lightGray.brighter()};
         }
     }
 
     public static int compareByLayer(ObjectEntity o1, ObjectEntity o2) {
-        return (o1.object_type.val)-(o2.object_type.val);
+        return (o1.object_type.val) - (o2.object_type.val);
+    }
+
+    public List<ImageEntity> loadImagesForObject(Connection connection) throws SQLException, NotFoundException, IOException {
+
+        final List<ImageEntity> images = new ArrayList<>();
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_IMAGES)) {
+            preparedStatement.setInt(1, object_id);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                while (resultSet.next()) {
+                    int image_id = resultSet.getInt(1);
+                    String title = resultSet.getString(2);
+                    Timestamp taken = resultSet.getTimestamp(3);
+                    images.add(new ImageEntity(image_id, title, taken, object_id));
+                }
+                if (images.isEmpty()) {
+                    throw new NotFoundException();
+                }
+                return images;
+            }
+        }
     }
 }

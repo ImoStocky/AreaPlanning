@@ -33,8 +33,8 @@ public class App extends Application {
         stage.setScene(new Scene(pane, 500, 500));
         stage.show();
         Connection dbc = null;
-        try {
-            dbc = DBConnection.getInstance(System.getProperty("login"), System.getProperty("password"));
+        try {////jdbc:oracle:thin:@//gort.fit.vutbr.cz:1521/orclpdb
+            dbc = DBConnection.setConnection(System.getProperty("login"), System.getProperty("password"),"orclpdb", "gort.fit.vutbr.cz", "1521");
         } catch (SQLException e) {
             System.out.print(e.getMessage());
         }

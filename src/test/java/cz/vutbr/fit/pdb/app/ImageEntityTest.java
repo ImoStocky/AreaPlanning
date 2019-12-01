@@ -43,7 +43,7 @@ public class ImageEntityTest
             final List<ImageEntity> images = new ArrayList<>();
             // new products
             for (int i = 1; i <= 4; i++) {
-                images.add(new ImageEntity(i, "test_image" + i, new Timestamp(System.currentTimeMillis()), 4));
+                images.add(new ImageEntity(i, "house " + i, new Timestamp(System.currentTimeMillis()), 1));
             }
             // save to database
             for (ImageEntity image : images) {
@@ -51,11 +51,11 @@ public class ImageEntityTest
             }
             // set images
             for (ImageEntity image : images) {
-                image.saveImageToDbFromFile(conn, "./car" + image.getImage_id() + ".gif");
+                image.saveImageToDbFromFile(conn, "./images/house" + image.getImage_id() + ".jpg");
             }
             // get pictures
             for (ImageEntity image : images) {
-                image.loadImageFromDbToFile(conn, "./car" + image.getImage_id() + "-out.gif");
+                image.loadImageFromDbToFile(conn, "./images/house" + image.getImage_id() + "-out.jpg");
             }
             // similarity search
             final ImageEntity firstImage = images.get(0);

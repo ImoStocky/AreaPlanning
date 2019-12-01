@@ -19,9 +19,8 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.Pane?>
 
-<BorderPane fx:id="appPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="520.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.AppController">
+<BorderPane fx:id="appPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="542.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.AppController">
    <top>
       <MenuBar BorderPane.alignment="CENTER">
         <menus>
@@ -44,10 +43,10 @@
       </MenuBar>
    </top>
    <left>
-      <Pane fx:id="mapPane" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="500.0" BorderPane.alignment="CENTER" />
+
    </left>
    <right>
-      <TabPane prefHeight="495.0" prefWidth="439.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
+      <TabPane fx:id="rightTabPane" maxWidth="-Infinity" prefHeight="495.0" prefWidth="300.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
         <tabs>
           <Tab text="Information">
             <content>
@@ -101,20 +100,20 @@
                   </AnchorPane>
             </content>
           </Tab>
-            <Tab text="Multimedia">
+            <Tab fx:id="multimediaTab" text="Multimedia" onSelectionChanged="#getMultimediaForObject">
                 <content>
                     <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
                      <children>
-                        <Pagination layoutX="-5.0" layoutY="-1.0" prefHeight="310.0" prefWidth="305.0" />
-                        <ImageView fitHeight="224.0" fitWidth="269.0" layoutX="14.0" layoutY="9.0" pickOnBounds="true" preserveRatio="true" />
+                        <Pagination fx:id="imgPagination" layoutX="-5.0" layoutY="-1.0" prefHeight="310.0" prefWidth="305.0" />
+                        <ImageView fx:id="imageViewField" fitHeight="224.0" fitWidth="269.0" layoutX="14.0" layoutY="9.0" pickOnBounds="true" preserveRatio="true" />
                         <Label layoutX="24.0" layoutY="344.0" text="Title:" />
-                        <TextField layoutX="88.0" layoutY="340.0" prefHeight="25.0" prefWidth="190.0" />
+                        <TextField fx:id="imageTitleField" layoutX="88.0" layoutY="340.0" prefHeight="25.0" prefWidth="190.0" />
                         <Label layoutX="24.0" layoutY="376.0" text="Taken:" />
-                        <DatePicker layoutX="88.0" layoutY="372.0" prefHeight="25.0" prefWidth="189.0" />
-                        <Button layoutX="77.0" layoutY="420.0" mnemonicParsing="false" text="Rotate left" />
-                        <Button layoutX="240.0" layoutY="420.0" mnemonicParsing="false" text="Save" />
-                        <Button layoutX="20.0" layoutY="420.0" mnemonicParsing="false" text="Delete" textFill="#fc2929" />
-                        <Button layoutX="154.0" layoutY="420.0" mnemonicParsing="false" text="Rotate right" />
+                        <DatePicker fx:id="imageTakenField" layoutX="88.0" layoutY="372.0" prefHeight="25.0" prefWidth="189.0" />
+                        <Button fx:id="rotateLeftImgBtn" onAction="#rotateLeftImg" layoutX="77.0" layoutY="420.0" mnemonicParsing="false" text="Rotate left" />
+                        <Button fx:id="saveImgBtn" onAction="#saveImg" layoutX="240.0" layoutY="420.0" mnemonicParsing="false" text="Save" />
+                        <Button fx:id="deleteImgBtn" onAction="#deleteImg" layoutX="20.0" layoutY="420.0" mnemonicParsing="false" text="Delete" textFill="#fc2929" />
+                        <Button fx:id="rotateRightImgBtn" onAction="#rotateRightImg" layoutX="154.0" layoutY="420.0" mnemonicParsing="false" text="Rotate right" />
                      </children>
                     </AnchorPane>
                 </content>
@@ -151,4 +150,7 @@
         </tabs>
       </TabPane>
    </right>
+   <bottom>
+      <TextField fx:id="textOutputField" disable="true" maxWidth="-Infinity" prefHeight="25.0" prefWidth="500.0" BorderPane.alignment="BOTTOM_LEFT" />
+   </bottom>
 </BorderPane>

@@ -12,7 +12,7 @@ public class DBConnection {
     private static OracleDataSource ods = null;
     public static Connection Conn = null;
 
-    public static Connection getInstance(String login, String password, String serviceName, String hostName, String port) throws SQLException {
+    public static Connection setConnection(String login, String password, String serviceName, String hostName, String port) throws SQLException {
         if (single == null) {
             DBConnection instance = new DBConnection();
             ods = new OracleDataSource();
@@ -26,6 +26,9 @@ public class DBConnection {
             Conn = ods.getConnection();
             single = instance;
         }
+        return Conn;
+    }
+    public static Connection getInstance() {
         return Conn;
     }
 

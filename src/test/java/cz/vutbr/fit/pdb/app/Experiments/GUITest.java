@@ -1,6 +1,8 @@
 package cz.vutbr.fit.pdb.app.Experiments;
 
+import cz.vutbr.fit.pdb.app.App;
 import cz.vutbr.fit.pdb.app.controller.AppController;
+import cz.vutbr.fit.pdb.app.controller.LoginController;
 import cz.vutbr.fit.pdb.app.controller.SpatialController;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
 
@@ -46,11 +48,9 @@ public class GUITest extends Application {
             FXMLLoader loader = new FXMLLoader();
             loader.setLocation(getClass().getResource("/fxml/App.fxml"));
             rootLayout = (BorderPane) loader.load();
-
             // Show the scene containing the root layout.
             Scene scene = new Scene(rootLayout);
             primaryStage.setScene(scene);
-
             primaryStage.show();
         } catch ( IOException e) {
             e.printStackTrace();
@@ -66,8 +66,8 @@ public class GUITest extends Application {
             FXMLLoader loader = new FXMLLoader();
             loader.setLocation(getClass().getResource("/fxml/LoginPane.fxml"));
             GridPane loginPane = (GridPane) loader.load();
-
-            // Set person overview into the center of root layout.
+            rootLayout.setRight(null);
+            rootLayout.setBottom(null);
             rootLayout.setCenter(loginPane);
         } catch (IOException e) {
             e.printStackTrace();
