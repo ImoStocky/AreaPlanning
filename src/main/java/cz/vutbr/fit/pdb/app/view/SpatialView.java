@@ -87,7 +87,7 @@ public class SpatialView extends JPanel {//implements keyListener {
 
                 for (ObjectEntity shape : shapes) {
                     Shape tmp = SDOFactory.jGeometryToShape(shape.getShape());
-                    graphics2D.setPaint(shape.getDrawStyle()[1]);
+                    graphics2D.setPaint(shape.getDrawStyle()[0]);
                     if (shape.getTitle() != null)
                         graphics2D.drawString(shape.getTitle(), (float) tmp.getBounds2D().getMinX(), (float) tmp.getBounds2D().getMinY()-5);
                 }

@@ -115,10 +115,10 @@ public class ObjectEntity extends SpatialEntity {
         ObjectType type = getObject_type();
         switch (type) {
             case LAND: return  new Color[]{Color.GREEN.darker(), Color.GREEN};
-            case HOUSE: return  new Color[]{Color.black, Color.black.brighter()};
+            case HOUSE: return  new Color[]{Color.darkGray, Color.gray};
             case PATH: return  new Color[]{Color.darkGray, Color.darkGray};
             case TREES: return  new Color[]{Color.DARK_GRAY, Color.GREEN.darker().darker().darker()};
-            case WATER_AREA: return  new Color[]{Color.blue, Color.blue.brighter()};
+            case WATER_AREA: return  new Color[]{Color.cyan.darker(), Color.cyan};
             case RIVER: return  new Color[]{Color.blue.darker(), Color.blue};
             default: return  new Color[]{Color.lightGray, Color.lightGray.brighter()};
         }
@@ -442,5 +442,33 @@ public class ObjectEntity extends SpatialEntity {
         //return Collections.unmodifiableList(shapeList);
         return shapeList;
         //return shp;
+    }
+
+    public float nearest(ObjectEntity A, ObjectType type) {
+        return 0;
+    }
+
+    public float distance(ObjectEntity A, ObjectEntity B) {
+        return 0;
+    }
+
+    public float circumference(ObjectEntity A, ObjectEntity B) {
+        return 0;
+    }
+
+    public float sumArea(JGeometry selection, ObjectType type) {
+        return 0;
+    }
+
+    public List<ObjectEntity> interacts(ObjectType typeA, float reach) {
+        return null;
+    }
+
+    public List<ObjectEntity> contains(ObjectType typeA, ObjectType typeB) {
+        return null;
+    }
+
+    public List<ObjectEntity> notContains(ObjectType typeA, ObjectType typeB) {
+        return null;
     }
 }
