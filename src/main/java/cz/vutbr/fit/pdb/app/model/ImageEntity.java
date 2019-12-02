@@ -36,6 +36,7 @@ public class ImageEntity extends Entity {
     private Timestamp taken;
     private int object_fk;
     private ObjectProperty<Image> imageProperty;
+
     public ImageEntity(OrdImage image, String title, Timestamp taken, int object_fk) {
         this.id = -1;
         this.image = null;
@@ -46,8 +47,19 @@ public class ImageEntity extends Entity {
         setNew(true);
     }
 
+    public ImageEntity(int image_id, String title, Timestamp taken, int object_fk) {
+        this.id = image_id;
+        this.image = null;
+        this.imageProperty  = new SimpleObjectProperty<>();
+        this.title = title;
+        this.taken = taken;
+        this.object_fk = object_fk;
+        setDirty(false);
+    }
+
     public ImageEntity(int image_id, OrdImage image, String title, Timestamp taken, int object_fk) {
         this.id = image_id;
+        this.image = null;
         this.imageProperty  = new SimpleObjectProperty<>();
         this.title = title;
         this.taken = taken;
@@ -71,9 +83,6 @@ public class ImageEntity extends Entity {
         this.imageProperty.set(imageProperty);
     }
 
-    public int getImage_id() {
-        return image_id;
-    }
 
 
     public ImageEntity(Connection connection, int image_id) throws NotFoundException, SQLException  {
@@ -210,7 +219,7 @@ public class ImageEntity extends Entity {
 
     public Image loadImageFromDb(Connection connection) throws SQLException, NotFoundException, IOException {
         try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_IMAGE)) {
-            preparedStatement.setInt(1, image_id);
+            preparedStatement.setInt(1, id);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
                     final OracleResultSet oracleResultSet = (OracleResultSet) resultSet;
@@ -322,7 +331,7 @@ public class ImageEntity extends Entity {
             try (PreparedStatement preparedStatementUpdate = connection.prepareStatement(SQL_UPDATE_IMAGE)) {
                 final OraclePreparedStatement oraclePreparedStatement = (OraclePreparedStatement) preparedStatementUpdate;
                 oraclePreparedStatement.setORAData(1, this.image);
-                preparedStatementUpdate.setInt(2, image_id);
+                preparedStatementUpdate.setInt(2, id);
                 preparedStatementUpdate.executeUpdate();
             }
             recreateStillImageData(connection);
@@ -364,7 +373,7 @@ public class ImageEntity extends Entity {
 
     public int deleteFromDb(Connection connection) throws SQLException {
         try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_DELETE_IMAGE)) {
-            preparedStatement.setInt(1, image_id);
+            preparedStatement.setInt(1, id);
 
             int row = preparedStatement.executeUpdate();
             return row;
@@ -423,4 +432,6 @@ public class ImageEntity extends Entity {
         }
         return lst;
     }
+
+
 }

@@ -28,9 +28,6 @@ public class DBConnection {
         }
         return Conn;
     }
-    public static Connection getInstance() {
-        return Conn;
-    }
 
     public static Connection getInstance() throws SQLException {
         if (single == null ) {

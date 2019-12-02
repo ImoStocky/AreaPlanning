@@ -1,17 +1,10 @@
 package cz.vutbr.fit.pdb.app.controller;
 
-import com.sun.glass.ui.CommonDialogs;
-import com.sun.org.apache.xml.internal.security.algorithms.implementations.ECDSAUtils;
+//import com.sun.org.apache.xml.internal.security.algorithms.implementations.ECDSAUtils;
 import cz.vutbr.fit.pdb.app.model.Entity;
 import cz.vutbr.fit.pdb.app.model.ImageEntity;
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
-import javafx.beans.binding.Bindings;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
-import javafx.collections.FXCollections;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.embed.swing.SwingNode;
 import javafx.fxml.FXML;
@@ -19,24 +12,17 @@ import javafx.fxml.Initializable;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Pane;
-import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import oracle.ord.im.OrdImage;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ActionEvent;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -45,10 +31,8 @@ import java.net.URL;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class AppController implements Initializable {
@@ -71,7 +55,7 @@ public class AppController implements Initializable {
     private Connection connection;
     private boolean multimediaSelected = false;
     private ArrayList<String> imgExtensionList;
-
+    private SpatialController SDOPanelCtl;
 
     public void inializeSpatialObjects(Connection dbc) throws InitException {
         final SwingNode swingNode = new SwingNode();
@@ -112,7 +96,7 @@ public class AppController implements Initializable {
         if (multimediaTab.isSelected() && multimediaSelected == false) {
             multimediaSelected = true;
             //TODO: get actually selected object
-            ObjectEntity selectedObject = new ObjectEntity(1, null, null, null, 1, null, null);
+            ObjectEntity selectedObject = SDOPanelCtl.getMarked();
             try {
                 Connection conn = DBConnection.getInstance();
                 images = selectedObject.loadImagesForObject(conn);
@@ -152,17 +136,20 @@ public class AppController implements Initializable {
 
     public void saveImg()  {
         if (images != null) {
-            Connection conn = DBConnection.getInstance();
-            ImageEntity imageEntity = images.get(imgPagination.getCurrentPageIndex());
-            imageEntity.setTitle(imageTitleField.getText());
-            imageEntity.setTaken(Timestamp.valueOf(imageTakenField.getValue().atStartOfDay()));
             try {
-                imageEntity.saveToDb(conn);
-                imageEntity.updateOrdImageInDb(conn);
-                setTextOutputField("All changes saved successfully.");
-            }
-            catch (Exception e) {
-                setTextOutputField("Error: Saving image failed.");
+                Connection conn = DBConnection.getInstance();
+                ImageEntity imageEntity = images.get(imgPagination.getCurrentPageIndex());
+                imageEntity.setTitle(imageTitleField.getText());
+                imageEntity.setTaken(Timestamp.valueOf(imageTakenField.getValue().atStartOfDay()));
+                try {
+                    imageEntity.saveToDb(conn);
+                    imageEntity.updateOrdImageInDb(conn);
+                    setTextOutputField("All changes saved successfully.");
+                } catch (Exception e) {
+                    setTextOutputField("Error: Saving image failed.");
+                }
+            } catch (SQLException e) {
+                setTextOutputField("ERROR: Failed to connect to database.");
             }
         }
     }
@@ -215,7 +202,7 @@ public class AppController implements Initializable {
     @FXML
     public void insertNewImg() {
         //TODO: get actually selected object
-        ObjectEntity selectedObject = new ObjectEntity(1, null, null, null, 1, null, null);
+        ObjectEntity selectedObject = new ObjectEntity(null);
 
         final FileChooser fileChooser = new FileChooser();
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Image files",imgExtensionList));
@@ -223,10 +210,12 @@ public class AppController implements Initializable {
         if (file != null) {
             setTextOutputField("Uploaded image: " + file.getAbsolutePath());
             //add new imageEntity with id which don't exist in d
-            Connection connection = DBConnection.getInstance();
+
             try {
+                Connection connection = DBConnection.getInstance();
+
                 //TODO: SELECTED OBJECT!!
-                ImageEntity newImageEntity = new ImageEntity(-1, null, null , selectedObject.getObject_id());
+                ImageEntity newImageEntity = new ImageEntity(-1, null, null, null , selectedObject.getId());
                 newImageEntity.saveToDb(connection);
                 //TODO: insert slot for image then create ImageEntity and update by Save
                 BufferedImage bufferedImg = ImageIO.read(file.getAbsoluteFile());
@@ -258,7 +247,7 @@ public class AppController implements Initializable {
                         getFeatureVal(featureCH),
                         getFeatureVal(featurePC),
                         getFeatureVal(featureTX));
-                setTextOutputField("Most similar is image with id "+similarImage.getImage_id());
+                setTextOutputField("Most similar is image with id "+similarImage.getId());
 
                 ImageView imageView = new ImageView();
                 imageView.setImage(similarImage.getImageProperty());
@@ -293,7 +282,6 @@ public class AppController implements Initializable {
             }catch (Exception e){
                 setTextOutputField("Error occured while looking for most similar image!");
             }
-
         }
     }
 

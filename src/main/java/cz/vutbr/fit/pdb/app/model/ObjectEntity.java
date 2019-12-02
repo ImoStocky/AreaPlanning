@@ -2,6 +2,7 @@ package cz.vutbr.fit.pdb.app.model;
 
 import oracle.spatial.geometry.JGeometry;
 
+import java.io.IOException;
 import java.sql.Timestamp;
 import java.lang.Exception;
 import java.sql.Connection;
@@ -21,8 +22,6 @@ public class ObjectEntity extends SpatialEntity {
 
     protected static final String TABLE_NAME = "objects"; //take as example
     protected static final String ID_FIELD = "object_id";
-
-    private static final String SQL_SELECT_IMAGES = "SELECT image_id, title, taken FROM images WHERE object_fk = ?";
 
     private String title;
     private ObjectType object_type;
@@ -369,7 +368,7 @@ public class ObjectEntity extends SpatialEntity {
                 // try the update id the insert failed
                 ps.executeUpdate();
             }
-        } catch (SQLException e) {
+        } catch (SQLException | NotFoundException e) {
             System.err.println("Temporal delete query failed" + e.getMessage());
         } catch (Exception e) {
             System.err.println("Unexpected happened" + e.getMessage());
@@ -391,7 +390,7 @@ public class ObjectEntity extends SpatialEntity {
                 // try the update id the insert failed
                 ps.executeUpdate();
             }
-        } catch (SQLException e) {
+        } catch (SQLException | NotFoundException e) {
             System.err.println("Temporal delete query failed" + e.getMessage());
         } catch (Exception e) {
             System.err.println("Unexpected happened" + e.getMessage());
@@ -472,5 +471,28 @@ public class ObjectEntity extends SpatialEntity {
 
     public List<ObjectEntity> notContains(ObjectType typeA, ObjectType typeB) {
         return null;
+    }
+
+    private static final String SQL_SELECT_IMAGES = "SELECT image_id, title, taken FROM images WHERE object_fk = ?";
+
+    public List<ImageEntity> loadImagesForObject(Connection connection) throws SQLException, NotFoundException, IOException {
+
+        final List<ImageEntity> images = new LinkedList<>();
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_IMAGES)) {
+            preparedStatement.setInt(1, id);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                while (resultSet.next()) {
+                    int image_id = resultSet.getInt(1);
+                    String title = resultSet.getString(2);
+                    Timestamp taken = resultSet.getTimestamp(3);
+                    images.add(new ImageEntity(image_id, title, taken, id));
+                }
+                if (images.isEmpty()) {
+                    throw new NotFoundException();
+                }
+                return images;
+            }
+        }
     }
 }

@@ -78,7 +78,7 @@ public abstract class Entity {
     public abstract List select();
     //public abstract Entity select(int id);
 
-    class NotFoundException extends SQLException {
+    public class NotFoundException extends Exception {
     }
 
     public Timestamp now() throws SQLException {
