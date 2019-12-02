@@ -11,8 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 import static org.junit.Assert.assertThat;
 import static org.hamcrest.CoreMatchers.instanceOf;
-import java.sql.Connection;
-import java.util.ArrayList;
+
 import java.util.List;
 
 /**
@@ -60,7 +59,7 @@ public class ImageEntityTest
             // similarity search
             final ImageEntity firstImage = images.get(0);
             final ImageEntity similarImage = firstImage.findTheMostSimilar(conn, 0.3, 0.3, 0.1, 0.3);
-            System.out.println("The most similar to " + firstImage.getImage_id() + " is " + similarImage.getImage_id());
+            System.out.println("The most similar to " + firstImage.getId() + " is " + similarImage.getId());
         }
     }
 }

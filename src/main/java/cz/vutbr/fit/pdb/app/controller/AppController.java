@@ -79,7 +79,7 @@ public class AppController implements Initializable {
         SpatialController SDOPanelCtl = new SpatialController();
         swingNode.setContent(SDOPanelCtl.getView());
         try {
-            SDOPanelCtl.setModel(ObjectEntity.loadShapesFromDb(dbc));
+            SDOPanelCtl.setModel(new ObjectEntity(null).select());
             SDOPanelCtl.getView().repaint();
             appPane.setCenter(swingNode);
 

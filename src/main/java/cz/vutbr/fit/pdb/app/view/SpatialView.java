@@ -1,6 +1,7 @@
 package cz.vutbr.fit.pdb.app.view;
 
 import cz.vutbr.fit.pdb.app.App;
+import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import javafx.util.Pair;
 import oracle.jdbc.pool.OracleDataSource;
@@ -10,6 +11,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.geom.Arc2D;
 import java.awt.geom.Point2D;
 import java.io.*;
 import java.net.URI;
@@ -25,7 +27,7 @@ import java.util.List;
 public class SpatialView extends JPanel {//implements keyListener {
 
     //Should be rather setModel than making public
-    public List<List<JGeometry>> shapes;
+    public List<List<ObjectEntity>> shapes;
     public List<JGeometry> control; //Multiple objects - visually depicted
 
     public SpatialView(int xdim, int ydim) {
@@ -33,7 +35,7 @@ public class SpatialView extends JPanel {//implements keyListener {
         super.setPreferredSize(new Dimension(xdim  , ydim));
         setFocusable(true);
 
-        shapes = new LinkedList<List<JGeometry>>();
+        shapes = new LinkedList<List<ObjectEntity>>();
         control = new LinkedList<JGeometry>(); // Control shapes overlay
     }
 
@@ -61,22 +63,38 @@ public class SpatialView extends JPanel {//implements keyListener {
         paintControl(graphics2D, control, Color.ORANGE, true);
     }
 
-    private void paintShapes(Graphics2D graphics2D, List<JGeometry> shapes, Color c) {
+    private void paintShapes(Graphics2D graphics2D, List<ObjectEntity> shapes, Color c) {
         if (!shapes.isEmpty()) {
             try {
-                for (JGeometry shape : shapes) {
+                for (ObjectEntity shape : shapes) {
 
-                    Shape tmp = SDOFactory.jGeometryToShape(shape);
+                    Shape tmp = SDOFactory.jGeometryToShape(shape.getShape());
                     // draw an interior of the shape
-                    graphics2D.setPaint(c);
-                    graphics2D.fill(tmp);
+                    switch (SDOFactory.whatShape(shape.getShape().getType())) {
+                        case POLYGON:
+                        case MPOLYGON:
+                        case RECT:
+                        case CIRCLE:
+                            graphics2D.setPaint(shape.getDrawStyle()[1]);
+                            graphics2D.fill(tmp);
+                        default:
+                            ;
+                    }
                     // draw a boundary of the shape
-                    graphics2D.setPaint(c.darker());
+                    graphics2D.setPaint(shape.getDrawStyle()[0]);
                     graphics2D.draw(tmp);
+                }
+
+                for (ObjectEntity shape : shapes) {
+                    Shape tmp = SDOFactory.jGeometryToShape(shape.getShape());
+                    graphics2D.setPaint(shape.getDrawStyle()[0]);
+                    if (shape.getTitle() != null)
+                        graphics2D.drawString(shape.getTitle(), (float) tmp.getBounds2D().getMinX(), (float) tmp.getBounds2D().getMinY()-5);
                 }
             } catch (Exception e) {;}
         }
     }
+
     private void paintControl(Graphics2D graphics2D, List<JGeometry> shapes, Color c, boolean fill) {
         Color fillCol = new Color(c.darker().getRed(),c.darker().getGreen(),c.darker().getBlue(),100);
         if (!shapes.isEmpty()) {
@@ -97,8 +115,16 @@ public class SpatialView extends JPanel {//implements keyListener {
                     graphics2D.draw(tmp);
                     // draw a boundary of the shape
                     if (fill) {
-                        graphics2D.setPaint(fillCol);
-                        graphics2D.fill(tmp);
+                        switch(SDOFactory.whatShape(shape.getType())) {
+                            case POLYGON:
+                            case MPOLYGON:
+                            case RECT:
+                            case CIRCLE:
+                                graphics2D.setPaint(fillCol);
+                                graphics2D.fill(tmp);
+                            default:
+                                ;
+                        }
                     }
                 }
             } catch (Exception e) {;}

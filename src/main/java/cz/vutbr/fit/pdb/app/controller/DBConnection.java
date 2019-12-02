@@ -6,7 +6,7 @@ import java.sql.Connection;
 
 
 //TODO: Treba pridat nejaky formular na pripojenie do db
-//Singleton trieda pre pripojenie do DB
+//Singleton trieda pre pripojenie do DB -- maybe not so good idea...
 public class DBConnection {
     private static DBConnection single = null;
     private static OracleDataSource ods = null;
@@ -29,6 +29,21 @@ public class DBConnection {
         return Conn;
     }
     public static Connection getInstance() {
+        return Conn;
+    }
+
+    public static Connection getInstance() throws SQLException {
+        if (single == null ) {
+            DBConnection instance = new DBConnection();
+            ods = new OracleDataSource();
+            ods.setURL("jdbc:oracle:thin:@//gort.fit.vutbr.cz:1521/orclpdb");
+
+            ods.setUser(System.getProperty("login"));
+            ods.setPassword(System.getProperty("password"));
+
+            Conn = ods.getConnection();
+            single = instance;
+        }
         return Conn;
     }
 

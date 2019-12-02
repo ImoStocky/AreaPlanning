@@ -1,15 +1,7 @@
 package cz.vutbr.fit.pdb.app.model;
 
-import javafx.embed.swing.SwingFXUtils;
-import javafx.scene.image.Image;
-import oracle.jdbc.OracleResultSet;
-import oracle.ord.im.OrdImage;
 import oracle.spatial.geometry.JGeometry;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.sql.Timestamp;
 import java.lang.Exception;
 import java.sql.Connection;
@@ -22,58 +14,26 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 
-public class ObjectEntity extends Entity {
+public class ObjectEntity extends SpatialEntity {
 
-    static Connection dbc = null;
+    public static Connection dbc = null;
     // Non temporal queries
-    private static final String SQL_SELECT_VALIDTIME_NOW = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +
-            "FROM objects o " +
-            "WHERE validtime(o.vfrom, o.vto, now())=1";
 
-    private static final String SQL_SELECT_VALIDTIME = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +
-            "FROM objects o " +
-            "WHERE validtime(o.vfrom, o.vto, ?)=1";
-
-    private static final String SQL_SELECT_VALIDTIME_RELATE = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +
-            "FROM objects o WHERE (SDO_RELATE(o.shape, ?, 'mask=ANYINTERACT') = 'TRUE') AND " + // an SQL method call needs to be on table.column, not just column
-            "validtime(o.vfrom, o.vto, ?);"; // an SQL method call needs to be on table.column, not just column
-
-    private static final String SQL_INSERT_NEW = "INSERT INTO objects (shape, title, object_type, oid, vfrom, vto)  VALUES(?, ?, ?, seq_oid.nextval, now(), future())";
-
-    private static final String SQL_UPDATE = "BEGIN; declare current_oid number;" +
-            "UPDATE objects o set o.vto=now() where o.object_id = ? returning o.oid into current_oid;" +
-            "INSERT INTO objects o SET shape=?, title=?, object_type=?, oid=current_oid, vfrom=now(), vto=?; END;";
-
-    private static final String SQL_OBJ_IS_VALID = "SELECT o.object_id, o.oid FROM objects o WHERE o.oid = ? and validtime(o.vfrom, o.vto, ?)=1";
-
-    private static final String SQL_ROW_EXISTS = "SELECT o.object_id, o.oid FROM objects o WHERE o.object_id = ?";
-
-    // Nedovolujem editovat oid...
-    private static final String SQL_UPDATE_TEMPORAL = "UPDATE objects SET shape=?, title=?, object_type=?, vfrom=?, vto=? where object_id=?";
+    protected static final String TABLE_NAME = "objects"; //take as example
+    protected static final String ID_FIELD = "object_id";
 
     private static final String SQL_SELECT_IMAGES = "SELECT image_id, title, taken FROM images WHERE object_fk = ?";
 
-    private int object_id;
-    private JGeometry shape;
     private String title;
     private ObjectType object_type;
-    private int oid;
-    private Timestamp vfrom;
-    private Timestamp vto;
 
     public enum ObjectType {
         LAND(0, "land"), HOUSE(1, "house"), PATH(2, "path"), TREES(3, "trees"), WATER_AREA(4, "water area"), RIVER(5, "river");
-
-        ObjectType(int v, String t) {
-            val = v;
-            text = t;
-        }
-
+        ObjectType(int v, String t) { val=v;  text=t; }
         public final int val;
         public final String text;
-
         public static final ObjectType getEnum(String t) {
-            switch (t) { //Stupid solution
+            switch (t){ //Stupid solution
                 case "land":
                     return LAND;
                 case "house":
@@ -82,7 +42,7 @@ public class ObjectEntity extends Entity {
                     return PATH;
                 case "trees":
                     return TREES;
-                case "water_area":
+                case "water area":
                     return WATER_AREA;
                 case "river":
                     return RIVER;
@@ -92,28 +52,40 @@ public class ObjectEntity extends Entity {
     }
     //public static final Map<Integer, String> Objtype = new HashMap<Integer,String>()
 
-    public static void setDbc(Connection dbc) {
-        if (dbc == null) { // Do not allow to change class global connection
-            ObjectEntity.dbc = dbc;
-        }
+
+
+    public ObjectEntity(JGeometry shape) { //Minimal constructor
+        this.id = -1;
+        this.shape = shape;
+        this.title = null;
+        this.object_type = ObjectType.LAND;
+        this.oid = -1;
+        this.vfrom = null;
+        this.vto = null;
+        setNew(true);
+        setDirty(true);
     }
 
-    public ObjectEntity(int object_id, JGeometry shape, String title, ObjectType object_type, int oid, Timestamp vfrom, Timestamp vto) {
-        this.object_id = object_id;
+    public ObjectEntity(JGeometry shape, String title, ObjectType object_type, Timestamp vfrom, Timestamp vto) { //Minimal constructor
+        this.id = -1;
+        this.shape = shape;
+        this.title = null;
+        this.object_type = object_type;
+        this.oid = -1;
+        this.vfrom = null;
+        this.vto = null;
+        setDirty(true);
+    }
+
+    private ObjectEntity(int object_id, JGeometry shape, String title, ObjectType object_type, int oid, Timestamp vfrom, Timestamp vto) {
+        this.id = object_id;
         this.shape = shape;
         this.title = title;
         this.object_type = object_type;
         this.oid = oid;
         this.vfrom = vfrom;
         this.vto = vto;
-    }
-
-    public int getObject_id() {
-        return object_id;
-    }
-
-    public void setObject_id(int object_id) {
-        this.object_id = object_id;
+        this.dirty = true;
     }
 
     public JGeometry getShape() {
@@ -132,45 +104,312 @@ public class ObjectEntity extends Entity {
         this.title = title;
     }
 
-    public ObjectType getObject_type() {
-        return object_type;
+    public ObjectType getObject_type() { return object_type; }
+
+    public void setObject_type(ObjectType object_type) { this.object_type = object_type; }
+
+
+        public static String getObjectTypeFromEnum(ObjectType type) {
+        return type.text;
     }
 
-    public void setObject_type(ObjectType object_type) {
-        this.object_type = object_type;
+    public Color[] getDrawStyle() {
+        ObjectType type = getObject_type();
+        switch (type) {
+            case LAND: return  new Color[]{Color.GREEN.darker(), Color.GREEN};
+            case HOUSE: return  new Color[]{Color.darkGray, Color.gray};
+            case PATH: return  new Color[]{Color.darkGray, Color.darkGray};
+            case TREES: return  new Color[]{Color.DARK_GRAY, Color.GREEN.darker().darker().darker()};
+            case WATER_AREA: return  new Color[]{Color.cyan.darker(), Color.cyan};
+            case RIVER: return  new Color[]{Color.blue.darker(), Color.blue};
+            default: return  new Color[]{Color.lightGray, Color.lightGray.brighter()};
+        }
     }
 
-    public int getOid() {
-        return oid;
+    public static int compareByLayer(ObjectEntity o1, ObjectEntity o2) {
+        return (o1.object_type.val)-(o2.object_type.val);
     }
 
-    public void setOid(int oid) {
-        this.oid = oid;
+    final static String SQL_EXIST = "Select o.object_id from objects o where o.object_id = ?";
+    @Override
+    public boolean idExists(int id) throws NotFoundException {
+        try {
+            PreparedStatement ps = conn.prepareStatement(SQL_EXIST);
+            ps.setInt(1, id);
+
+            try(ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return true;
+                } else return false;
+            } catch (SQLException e) {
+                System.err.println("Exist query failed" + e.getMessage());
+            }
+        } catch (SQLException e) {
+            System.err.println("Exist query preparation failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
+        }
+        throw new NotFoundException();
     }
 
-    public Timestamp getVfrom() {
-        return vfrom;
+    final static String SQL_INSERT = "Insert into OBJECTS o (o.shape, o.title, o.object_type, o.OID, o.vfrom, o.vto) values (?,?,?,SEQ_OID.nextval,?,?)";
+    @Override
+    public int insert() {
+        String[] genCols = {"object_id", "oid"};
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT, genCols)) {
+
+                ps.setObject(1, JGeometry.storeJS(conn, shape));
+                ps.setString(2, title);
+                ps.setString(3, object_type.text);
+
+                if (vfrom==null) {
+                    ps.setTimestamp(4, now());
+                    ps.setTimestamp(5, future());
+                    setVfrom(now());
+                    setVto(future());
+                } else {
+                    ps.setTimestamp(4, vfrom);
+                    ps.setTimestamp(5, vto);
+                }
+                // try the update id the insert failed
+
+                int x = ps.executeUpdate();
+                try (ResultSet rs= ps.getGeneratedKeys()) {
+
+                 if (rs.next()) {
+                    setId(rs.getInt(1));
+                    setOid(rs.getInt(2));
+                }
+
+                return id;
+
+                } catch (SQLException e) {
+                    System.err.println("While inserting ObjectEntity" + e.getMessage());
+                }
+        // catch (NotFoundException e) {
+        } catch (SQLException e) {
+            System.err.println("Insert query failed " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened " + e.getMessage());
+        }
+        return -1;
     }
 
-    public void setVfrom(Timestamp vfrom) {
-        this.vfrom = vfrom;
+    //TODO: odladit
+    final static String SQL_UPDATE = "UPDATE OBJECTS set shape=?, title=?, object_type=?, oid=?, vfrom=?, vto=? where OBJECT_ID=?";
+    @Override
+    public int update() {
+        try {
+            PreparedStatement ps = conn.prepareStatement(SQL_UPDATE);
+            ps.setObject(1, JGeometry.storeJS(shape, conn));
+            ps.setString(2, title);
+            ps.setString(3, object_type.text);
+            ps.setInt(4, oid);
+            ps.setTimestamp(5, vfrom);
+            ps.setTimestamp(6, vto);
+            ps.setInt(7, id);
+            // try the update id the insert failed
+            ps.executeUpdate();
+            return id;
+        //} catch (NotFoundException e) {
+        } catch (SQLException e) {
+            System.err.println("Update query failed " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened " + e.getMessage());
+        }
+        return -1;
     }
 
-    public Timestamp getVto() {
-        return vto;
+    final static String SQL_DELETE = "DELETE from OBJECTS where OBJECT_ID=?";
+    @Override
+    public void delete() {
+        try {
+        //    if (this.Exists()) {
+                PreparedStatement ps = conn.prepareStatement(SQL_DELETE);
+                ps.setInt(1, id);
+                // try the update id the insert failed
+                ps.executeUpdate();
+        //    }
+        //} catch (NotFoundException e) {
+        } catch (SQLException e) {
+        }
     }
 
-    public void setVto(Timestamp vto) {
-        this.vto = vto;
-    }
+    final static String SQL_SELECT_ID = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +
+            "FROM objects o ";
 
-
-    public static List loadShapesFromDb(Connection connection) throws SQLException {
+    public ObjectEntity select(int id) {
         List<ObjectEntity> shapeList = new LinkedList<>();
-        List<JGeometry> shp = new LinkedList<>();
+        //List<JGeometry> shp = new LinkedList<>();
 
-        try (Statement stmt = connection.createStatement()) {
-            try (ResultSet resultSet = stmt.executeQuery(SQL_SELECT_VALIDTIME_NOW)) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_SELECT+" WHERE o."+ID_FIELD+"=?")) {
+            ps.setInt(1, id);
+            try (ResultSet resultSet = ps.executeQuery()) {
+                while (resultSet.next()) {
+                    // get a JGeometry object (the Java representation of SDO_GEOMETRY data)
+                    final byte[] image = resultSet.getBytes(1);
+                    //final String wkt = resultSet.getString(2);
+                    //System.out.println("loading " + wkt + " ...");
+                    final JGeometry shapeIn;
+                    try {
+                        shapeIn = JGeometry.load(image);
+                    } catch (Exception exception) {
+                        // JGeometry.load may cause an Exception which we wrap in SQLException
+                        throw new SQLException("error in JGeometry.load", exception);
+                    }
+                    // add a Shape object (the object drawable into Java GUI) into a list of drawable objects
+                    ObjectEntity tmp = new ObjectEntity(resultSet.getInt(2),
+                            shapeIn,
+                            resultSet.getString(3),
+                            ObjectType.getEnum(resultSet.getString(4)),
+                            resultSet.getInt(5),
+                            resultSet.getTimestamp(6),
+                            resultSet.getTimestamp(7));
+                    shapeList.add(tmp);
+                    //shp.add(jGeometry);
+                    // a debug message
+                    //System.out.println("... loaded as " + jGeometry.toStringFull());
+                }
+            } catch (SQLException e) {
+                throw e;
+            }
+        } catch (SQLException e) {
+            System.err.println("Select query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
+        }
+        //return Collections.unmodifiableList(shapeList);
+        return shapeList.get(0);
+        //return shp;
+    }
+
+    final static String SQL_SELECT = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +
+            "FROM objects o ";
+    @Override
+    public List<ObjectEntity> select() {
+        List<ObjectEntity> shapeList = new LinkedList<>();
+        //List<JGeometry> shp = new LinkedList<>();
+
+        try (Statement ps = conn.createStatement()) {
+            try (ResultSet resultSet = ps.executeQuery(SQL_SELECT)) {
+                while (resultSet.next()) {
+                    // get a JGeometry object (the Java representation of SDO_GEOMETRY data)
+                    final byte[] image = resultSet.getBytes(1);
+                    //final String wkt = resultSet.getString(2);
+                    //System.out.println("loading " + wkt + " ...");
+                    final JGeometry shapeIn;
+                    try {
+                        shapeIn = JGeometry.load(image);
+                    } catch (Exception exception) {
+                        // JGeometry.load may cause an Exception which we wrap in SQLException
+                        throw new SQLException("error in JGeometry.load", exception);
+                    }
+                    // add a Shape object (the object drawable into Java GUI) into a list of drawable objects
+                    ObjectEntity tmp = new ObjectEntity(resultSet.getInt(2),
+                            shapeIn,
+                            resultSet.getString(3),
+                            ObjectType.getEnum(resultSet.getString(4)),
+                            resultSet.getInt(5),
+                            resultSet.getTimestamp(6),
+                            resultSet.getTimestamp(7));
+                    shapeList.add(tmp);
+                    //shp.add(jGeometry);
+                    // a debug message
+                    //System.out.println("... loaded as " + jGeometry.toStringFull());
+                }
+            } catch (SQLException e) {
+                throw e;
+            }
+        } catch (SQLException e) {
+            System.err.println("Select query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
+        }
+        //return Collections.unmodifiableList(shapeList);
+        return shapeList;
+        //return shp;
+    }
+
+    final static String IS_VALID = "Select o.oid from objects where o.object_id = ? and validtime(o.vfrom, o.vto, ?)=1";
+    @Override
+    public boolean IsValid(Timestamp time) throws NotFoundException {
+        try (PreparedStatement ps = conn.prepareStatement(IS_VALID)) {
+            ps.setInt(1, id);
+            ps.setTimestamp(2, time);
+            try(ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return true;
+                } else return false;
+            } catch (SQLException e) {
+            }
+        } catch (SQLException e) {
+        }
+        throw new NotFoundException();
+    }
+
+    final static String TSQL_UPDATE = "update objects set vto = ? where object_id = " +
+            "(SELECT a.OBJECT_ID FROM objects a " +
+            "LEFT OUTER JOIN OBJECTS b ON a.oid = b.oid AND a.vfrom < b.VFROM " +
+            "WHERE b.OBJECT_id IS NULL and a.oid = ?)" +
+            "INSERT INTO objects o SET shape=?, title=?, object_type=?, oid=current_oid, vfrom=?, vto=?; END";
+    @Override
+    public int tUpdate(Timestamp validityEnd) {
+        try {
+            if (Exists()) {
+                PreparedStatement ps = conn.prepareStatement(TSQL_UPDATE);
+                ps.setTimestamp(1, validityEnd);
+                ps.setInt(2, oid);
+                ps.setObject(3, JGeometry.storeJS(conn, shape));
+                ps.setString(4, title);
+                ps.setString(5, object_type.text);
+                ps.setInt(6, oid);
+                ps.setTimestamp(7, vfrom);
+                ps.setTimestamp(8, vto);
+
+                // try the update id the insert failed
+                ps.executeUpdate();
+            }
+        } catch (SQLException e) {
+            System.err.println("Temporal delete query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
+        }
+        return -1;
+    }
+
+    final static String TSQL_DELETE = "update objects set vto = ? where object_id = " +
+            "(SELECT a.OBJECT_ID FROM objects a " +
+            "LEFT OUTER JOIN OBJECTS b ON a.oid = b.oid AND a.vfrom < b.VFROM " +
+            "WHERE b.OBJECT_id IS NULL and a.oid = ?)";
+    @Override
+    public int tDelete(Timestamp validityEnd) {
+        try {
+            if (Exists()) {
+                PreparedStatement ps = conn.prepareStatement(TSQL_DELETE);
+                ps.setTimestamp(1, validityEnd);
+                ps.setInt(2, oid);
+                // try the update id the insert failed
+                ps.executeUpdate();
+            }
+        } catch (SQLException e) {
+            System.err.println("Temporal delete query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
+        }
+        return -1;
+    }
+
+    final static String TSQL_SELECT = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +
+            "FROM objects o " +
+            "WHERE validtime(o.vfrom, o.vto, ?)=1";
+    @Override
+    public List<ObjectEntity> tSelect(Timestamp validAt) {
+        List<ObjectEntity> shapeList = new LinkedList<>();
+        //List<JGeometry> shp = new LinkedList<>();
+
+        try (PreparedStatement ps = conn.prepareStatement(TSQL_SELECT)) {
+            ps.setTimestamp(1, validAt);
+            try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
                     // get a JGeometry object (the Java representation of SDO_GEOMETRY data)
                     final byte[] image = resultSet.getBytes(1);
@@ -184,110 +423,54 @@ public class ObjectEntity extends Entity {
                         throw new SQLException("error in JGeometry.load", exception);
                     }
                     // add a Shape object (the object drawable into Java GUI) into a list of drawable objects
-                    shapeList.add(new ObjectEntity(resultSet.getInt(2),
+                    ObjectEntity tmp = new ObjectEntity(resultSet.getInt(2),
                             jGeometry,
                             resultSet.getString(3),
                             ObjectType.getEnum(resultSet.getString(4)),
                             resultSet.getInt(5),
                             resultSet.getTimestamp(6),
-                            resultSet.getTimestamp(7))
-                    );
-                    shp.add(jGeometry);
+                            resultSet.getTimestamp(7));
+                    tmp.dirty = false;
+                    shapeList.add(tmp);
+                    //shp.add(jGeometry);
                     // a debug message
                     //System.out.println("... loaded as " + jGeometry.toStringFull());
                 }
+            } catch (SQLException e) {
             }
+
+        } catch (SQLException e) {
         }
         //return Collections.unmodifiableList(shapeList);
-        //return shapeList;
-        return shp;
+        return shapeList;
+        //return shp;
     }
 
-    public void saveToDb(Connection connection) throws SQLException, Exception {
-        try {
-            if (this.isInDb(connection, object_id, SQL_ROW_EXISTS)) {
-                try (PreparedStatement preparedStatementUpdate = connection.prepareStatement(SQL_UPDATE)) {
-                    preparedStatementUpdate.setObject(1, JGeometry.storeJS(connection, shape));
-                    preparedStatementUpdate.setString(2, title);
-                    preparedStatementUpdate.setString(3, object_type.text);
-                    preparedStatementUpdate.setInt(4, oid);
-                    preparedStatementUpdate.setTimestamp(5, vfrom);
-                    preparedStatementUpdate.setTimestamp(6, vto);
-                    preparedStatementUpdate.setInt(7, object_id);
-                    // try the update id the insert failed
-                    preparedStatementUpdate.executeUpdate();
-                }
-            }
-        } catch (NotFoundException e) {
-            String[] generatedKeyColumns = new String[]{"object_id"};
-            try (PreparedStatement preparedStatementInsert = connection.prepareStatement(SQL_INSERT_NEW, generatedKeyColumns)) {
-                preparedStatementInsert.setObject(1, JGeometry.storeJS(connection, shape));
-                preparedStatementInsert.setString(2, title);
-                preparedStatementInsert.setString(3, getObjectTypeFromEnum(object_type));
-                preparedStatementInsert.setInt(4, oid);
-                preparedStatementInsert.setTimestamp(5, vfrom);
-                preparedStatementInsert.setTimestamp(6, vto);
-                int affectedRows = preparedStatementInsert.executeUpdate();
-                if (affectedRows == 0) {
-                    throw new SQLException(ERR_INSERT);
-                }
-                try (ResultSet generatedKeys = preparedStatementInsert.getGeneratedKeys()) {
-                    if (generatedKeys.next()) {
-                        this.setObject_id(generatedKeys.getInt(1));
-                    } else {
-                        throw new SQLException(ERR_SAVE);
-                    }
-                }
-            }
-        }
+    public float nearest(ObjectEntity A, ObjectType type) {
+        return 0;
     }
 
-    public static String getObjectTypeFromEnum(ObjectType type) {
-        return type.text;
+    public float distance(ObjectEntity A, ObjectEntity B) {
+        return 0;
     }
 
-    public Color[] getDrawStyle() {
-        ObjectType type = getObject_type();
-        switch (type) {
-            case LAND:
-                return new Color[]{Color.green, Color.green.brighter()};
-            case HOUSE:
-                return new Color[]{Color.black, Color.black.brighter()};
-            case PATH:
-                return new Color[]{Color.darkGray, Color.darkGray};
-            case TREES:
-                return new Color[]{Color.green.darker(), Color.green};
-            case WATER_AREA:
-                return new Color[]{Color.blue, Color.blue.brighter()};
-            case RIVER:
-                return new Color[]{Color.blue.darker(), Color.blue};
-            default:
-                return new Color[]{Color.lightGray, Color.lightGray.brighter()};
-        }
+    public float circumference(ObjectEntity A, ObjectEntity B) {
+        return 0;
     }
 
-    public static int compareByLayer(ObjectEntity o1, ObjectEntity o2) {
-        return (o1.object_type.val) - (o2.object_type.val);
+    public float sumArea(JGeometry selection, ObjectType type) {
+        return 0;
     }
 
-    public List<ImageEntity> loadImagesForObject(Connection connection) throws SQLException, NotFoundException, IOException {
+    public List<ObjectEntity> interacts(ObjectType typeA, float reach) {
+        return null;
+    }
 
-        final List<ImageEntity> images = new ArrayList<>();
+    public List<ObjectEntity> contains(ObjectType typeA, ObjectType typeB) {
+        return null;
+    }
 
-        try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_IMAGES)) {
-            preparedStatement.setInt(1, object_id);
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-                while (resultSet.next()) {
-                    int image_id = resultSet.getInt(1);
-                    String title = resultSet.getString(2);
-                    Timestamp taken = resultSet.getTimestamp(3);
-                    images.add(new ImageEntity(image_id, title, taken, object_id));
-                }
-                if (images.isEmpty()) {
-                    throw new NotFoundException();
-                }
-                return images;
-            }
-        }
+    public List<ObjectEntity> notContains(ObjectType typeA, ObjectType typeB) {
+        return null;
     }
 }
