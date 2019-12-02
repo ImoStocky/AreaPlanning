@@ -25,6 +25,7 @@ public class ImageEntity extends Entity {
     private static final String SQL_UPDATE_STILLIMAGE_META = "UPDATE images SET image_ac = SI_AverageColor(image_si), image_ch = SI_ColorHistogram(image_si), image_pc = SI_PositionalColor(image_si), image_tx = SI_Texture(image_si) WHERE image_id = ?";
     private static final String SQL_SIMILAR_IMAGE = "SELECT dst.image_id, SI_ScoreByFtrList(new SI_FeatureList(src.image_ac,?,src.image_ch,?,src.image_pc,?,src.image_tx,?),dst.image_si) AS similarity FROM images src, images dst WHERE (src.image_id = ?) AND (src.image_id <> dst.image_id) ORDER BY similarity ASC";
     private static final String SQL_SELECT_ANY = "SELECT image_id FROM images WHERE image_id = ?";
+    private static final String SQL_DELETE_IMAGE = "DELETE FROM images WHERE image_id = ?";
 
     private int image_id;
     private OrdImage image;
@@ -42,6 +43,7 @@ public class ImageEntity extends Entity {
 
     public ImageEntity(Connection connection, int image_id) throws NotFoundException, SQLException  {
         this.image_id = image_id;
+        this.imageProperty  = new SimpleObjectProperty<>();
         this.loadFromDb(connection);
     }
 
@@ -199,6 +201,7 @@ public class ImageEntity extends Entity {
                     BufferedImage bufferedImg = ImageIO.read(new ByteArrayInputStream(ordImage.getDataInByteArray()));
                     Image image = SwingFXUtils.toFXImage(bufferedImg, null);
                     this.image = ordImage;
+                    this.setImageProperty(image);
                     return image;
                 } else {
                     throw new NotFoundException();
@@ -274,6 +277,7 @@ public class ImageEntity extends Entity {
             }
             ordImage.loadDataFromFile(filename);
             ordImage.setProperties();
+            this.image = ordImage;
             try (PreparedStatement preparedStatementUpdate = connection.prepareStatement(SQL_UPDATE_IMAGE)) {
                 final OraclePreparedStatement oraclePreparedStatement = (OraclePreparedStatement) preparedStatementUpdate;
                 oraclePreparedStatement.setORAData(1, ordImage);
@@ -321,7 +325,7 @@ public class ImageEntity extends Entity {
      * @throws SQLException      SQL error
      * @throws NotFoundException the suitable product is not in the database
      */
-    public ImageEntity findTheMostSimilar(Connection connection, double weightAC, double weightCH, double weightPC, double weightTX) throws SQLException, NotFoundException {
+    public ImageEntity findTheMostSimilar(Connection connection, double weightAC, double weightCH, double weightPC, double weightTX) throws SQLException, NotFoundException, IOException {
         try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SIMILAR_IMAGE)) {
             preparedStatement.setDouble(1, weightAC);
             preparedStatement.setDouble(2, weightCH);
@@ -331,11 +335,22 @@ public class ImageEntity extends Entity {
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
                     final int image_id = resultSet.getInt(1);
-                    return new ImageEntity(connection, image_id);
+                    ImageEntity similarImage = new ImageEntity(connection, image_id);
+                    similarImage.loadImageFromDb(connection);
+                    return similarImage;
                 } else {
                     throw new NotFoundException();
                 }
             }
+        }
+    }
+
+    public int deleteFromDb(Connection connection) throws SQLException {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_DELETE_IMAGE)) {
+            preparedStatement.setInt(1, image_id);
+
+            int row = preparedStatement.executeUpdate();
+            return row;
         }
     }
 

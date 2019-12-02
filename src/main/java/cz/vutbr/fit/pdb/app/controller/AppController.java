@@ -1,5 +1,7 @@
 package cz.vutbr.fit.pdb.app.controller;
 
+import com.sun.glass.ui.CommonDialogs;
+import com.sun.org.apache.xml.internal.security.algorithms.implementations.ECDSAUtils;
 import cz.vutbr.fit.pdb.app.model.Entity;
 import cz.vutbr.fit.pdb.app.model.ImageEntity;
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
@@ -14,9 +16,11 @@ import javafx.embed.swing.SwingFXUtils;
 import javafx.embed.swing.SwingNode;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -25,6 +29,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.text.Text;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import oracle.ord.im.OrdImage;
 
@@ -34,6 +39,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.Connection;
@@ -42,9 +48,10 @@ import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
-public class AppController {
+public class AppController implements Initializable {
 
     @FXML private TabPane rightTabPane;
     @FXML private BorderPane appPane;
@@ -54,14 +61,17 @@ public class AppController {
     @FXML private Pagination imgPagination;
     @FXML private TextField imageTitleField;
     @FXML private DatePicker imageTakenField;
-    @FXML private Button rotateRightImgBtn;
-    @FXML private Button rotateLeftImgBtn;
-    @FXML private Button saveImgBtn;
-    @FXML private Button deleteImgBtn;
+    @FXML private TextField featureAC;
+    @FXML private TextField featureCH;
+    @FXML private TextField featurePC;
+    @FXML private TextField featureTX;
+
     List<ImageEntity> images;
-    ImageView[] imageViews;
+
     private Connection connection;
     private boolean multimediaSelected = false;
+    private ArrayList<String> imgExtensionList;
+
 
     public void inializeSpatialObjects(Connection dbc) throws InitException {
         final SwingNode swingNode = new SwingNode();
@@ -96,22 +106,17 @@ public class AppController {
             }
         });
     }
-
+    /******************* MULTIMEDIA CONTROL *******************************/
     public void getMultimediaForObject() throws Exception{
-
+        //TODO: multimediaSelected=false pri vybere noveho objektu
         if (multimediaTab.isSelected() && multimediaSelected == false) {
             multimediaSelected = true;
-            //get actually selected object
+            //TODO: get actually selected object
             ObjectEntity selectedObject = new ObjectEntity(1, null, null, null, 1, null, null);
             try {
                 Connection conn = DBConnection.getInstance();
                 images = selectedObject.loadImagesForObject(conn);
-                imageViews = new ImageView[images.size()];
-                imgPagination.setPageCount(images.size());
-                imgPagination.setCurrentPageIndex(3);
-                imgPagination.setMaxPageIndicatorCount(5);
-                imgPagination.setPageFactory((pageIndex) -> {
-                    ImageEntity imageEntity = images.get(pageIndex);
+                for(ImageEntity imageEntity: images){
                     Image image = null;
                     try {
                         image = imageEntity.loadImageFromDb(conn);
@@ -119,16 +124,21 @@ public class AppController {
                     } catch (SQLException | Entity.NotFoundException | IOException e ) {
                         e.printStackTrace();
                     }
-
                     imageEntity.setImageProperty(image);
-
-                    imageTakenField.setValue(imageEntity.getTaken().toLocalDateTime().toLocalDate());
+                }
+                imgPagination.setPageCount(images.size());
+                imgPagination.setCurrentPageIndex(3);
+                imgPagination.setMaxPageIndicatorCount(5);
+                imgPagination.setPageFactory((pageIndex) -> {
+                    ImageEntity imageEntity = images.get(pageIndex);
+                    imageTakenField.setValue(imageEntity.getTaken() != null ? imageEntity.getTaken().toLocalDateTime().toLocalDate() : null);
                     imageTitleField.setText(imageEntity.getTitle());
                     ImageView imageView = new ImageView();
                     imageView.setImage(imageEntity.getImageProperty());
-
                     imageView.imageProperty().bindBidirectional(imageEntity.getImagePropertyAsProperty());
-
+                    imageView.setFitHeight(230);
+                    imageView.setFitWidth(230);
+                    imageView.setPreserveRatio(true);
                     return imageView;
                 });
 
@@ -149,15 +159,26 @@ public class AppController {
             try {
                 imageEntity.saveToDb(conn);
                 imageEntity.updateOrdImageInDb(conn);
-                conn.commit();
+                setTextOutputField("All changes saved successfully.");
             }
             catch (Exception e) {
-                setTextOutputField("Error: Saving image failed");
+                setTextOutputField("Error: Saving image failed.");
             }
         }
     }
     public void deleteImg() {
-
+        if (images != null) {
+            try {
+                Connection conn = DBConnection.getInstance();
+                ImageEntity imageEntity = images.get(imgPagination.getCurrentPageIndex());
+                imageEntity.deleteFromDb(conn);
+                images.remove(imageEntity);
+                imgPagination.setPageCount(imgPagination.getPageCount() -1);
+                setTextOutputField("Image sucessfully deleted.");
+            } catch ( Exception e) {
+                setTextOutputField("Error occured during deleting image!");
+            }
+        }
     }
     public void rotateLeftImg() throws SQLException {
         if(images != null) {
@@ -185,18 +206,118 @@ public class AppController {
             imageEntity.setImageProperty(img);
         }
         catch (Exception e) {
-            setTextOutputField("Error: Image rotation failed");
+            setTextOutputField("Error: Image rotation failed.");
         }
         finally {
             conn.setAutoCommit(previousAutoCommit);
         }
     }
+    @FXML
+    public void insertNewImg() {
+        //TODO: get actually selected object
+        ObjectEntity selectedObject = new ObjectEntity(1, null, null, null, 1, null, null);
+
+        final FileChooser fileChooser = new FileChooser();
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Image files",imgExtensionList));
+        File file = fileChooser.showOpenDialog(null);
+        if (file != null) {
+            setTextOutputField("Uploaded image: " + file.getAbsolutePath());
+            //add new imageEntity with id which don't exist in d
+            Connection connection = DBConnection.getInstance();
+            try {
+                //TODO: SELECTED OBJECT!!
+                ImageEntity newImageEntity = new ImageEntity(-1, null, null , selectedObject.getObject_id());
+                newImageEntity.saveToDb(connection);
+                //TODO: insert slot for image then create ImageEntity and update by Save
+                BufferedImage bufferedImg = ImageIO.read(file.getAbsoluteFile());
+                Image image  = SwingFXUtils.toFXImage(bufferedImg, null);
+                newImageEntity.setImageProperty(image);
+                newImageEntity.saveImageToDbFromFile(connection, file.getAbsolutePath());
+
+                images.add(newImageEntity);
+                imgPagination.setPageCount(imgPagination.getPageCount()+1);
+                imgPagination.setCurrentPageIndex(imgPagination.getPageCount()-1);
+                imageTitleField.setText(null);
+                imageTakenField.setValue(null);
+
+            } catch (SQLException | IOException | Entity.NotFoundException e) {
+                e.printStackTrace();
+            }
+        }
+
+    }
+
+    public void findMostSimilar() {
+        if(images.size() > 0) {
+            try {
+                setTextOutputField("Processing, please wait...");
+                Connection conn = DBConnection.getInstance();
+                ImageEntity firstImage = images.get(imgPagination.getCurrentPageIndex());
+                final ImageEntity similarImage = firstImage.findTheMostSimilar(conn,
+                        getFeatureVal(featureAC),
+                        getFeatureVal(featureCH),
+                        getFeatureVal(featurePC),
+                        getFeatureVal(featureTX));
+                setTextOutputField("Most similar is image with id "+similarImage.getImage_id());
+
+                ImageView imageView = new ImageView();
+                imageView.setImage(similarImage.getImageProperty());
+                imageView.setPreserveRatio(true);
+                imageView.setFitWidth(400);
+                imageView.setFitHeight(400);
+                imageView.setLayoutY(75);
+                imageView.setLayoutX(10);
+                //Creating a Group object
+                Label taken = new Label("Taken: " + similarImage.getTaken().toString());
+                Label title = new Label("Image title: "+similarImage.getTitle());
+                taken.setLayoutY(30);
+                taken.setLayoutX(10);
+                title.setLayoutY(10);
+                title.setLayoutX(10);
+                Group root = new Group();
+                root.getChildren().add(title);
+                root.getChildren().add(taken);
+                root.getChildren().add(imageView);
+                Stage modal = new Stage();
+                //Creating a scene object
+                Scene scene = new Scene(root, 450, 500);
+
+                //Setting title to the Stage
+                modal.setTitle("Most similar image");
+
+                //Adding scene to the stage
+                modal.setScene(scene);
+
+                //Displaying the contents of the stage
+                modal.show();
+            }catch (Exception e){
+                setTextOutputField("Error occured while looking for most similar image!");
+            }
+
+        }
+    }
+
+    private double getFeatureVal(TextField feature) {
+
+        return feature.getText().isEmpty() ? Double.parseDouble(feature.getPromptText()) : Double.parseDouble(feature.getText());
+
+    }
+    /******************* END OF MULTIMEDIA CONTROL *******************************/
 
     public void setTextOutputField(String message) {
         this.textOutputField.setText(message);
     }
-    public void setConnection(Connection conn){
-        this.connection = conn;
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+
+        imgExtensionList = new ArrayList<>();
+        imgExtensionList.add("*.jpg");
+        imgExtensionList.add("*.png");
+        imgExtensionList.add("*.gif");
+        imgExtensionList.add("*.jpeg");
+        imgExtensionList.add("*.tiff");
+
     }
 
     public class InitException extends Exception{
