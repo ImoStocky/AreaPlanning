@@ -23,6 +23,7 @@ import oracle.ord.im.OrdImage;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -35,7 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
-public class AppController implements Initializable {
+public class AppController implements Initializable, MarkedChangeListener {
 
     @FXML private TabPane rightTabPane;
     @FXML private BorderPane appPane;
@@ -57,20 +58,24 @@ public class AppController implements Initializable {
     private ArrayList<String> imgExtensionList;
     private SpatialController SDOPanelCtl;
 
-    public void inializeSpatialObjects(Connection dbc) throws InitException {
+    public void inializeSpatialPane(Connection dbc, boolean initObjects) {
         final SwingNode swingNode = new SwingNode();
-        createAndSetSwingContent(swingNode);
-        SpatialController SDOPanelCtl = new SpatialController();
+        //createAndSetSwingContent(swingNode);
+        JPanel panel = new SpatialView(500,500);
+        swingNode.setContent(panel);
+        SDOPanelCtl = new SpatialController();
+        SDOPanelCtl.addListener(this);
         swingNode.setContent(SDOPanelCtl.getView());
         try {
-            SDOPanelCtl.setModel(new ObjectEntity(null).select());
-            SDOPanelCtl.getView().repaint();
-            appPane.setCenter(swingNode);
-
-
+            if(initObjects == true) {
+                SDOPanelCtl.setModel(new ObjectEntity(null).select());
+                SDOPanelCtl.getView().repaint();
+            }
         } catch (Exception e) {
             this.setTextOutputField("Error: Unable to initialize objects from database.");
-            throw new InitException();
+        }
+        finally {
+            appPane.setCenter(swingNode);
         }
 
     }
@@ -91,47 +96,69 @@ public class AppController implements Initializable {
         });
     }
     /******************* MULTIMEDIA CONTROL *******************************/
-    public void getMultimediaForObject() throws Exception{
-        //TODO: multimediaSelected=false pri vybere noveho objektu
+    public void multimediaTabChange() {
+
+        getMultimediaForObject();
+
+    }
+
+    public void getMultimediaForObject() {
+
         if (multimediaTab.isSelected() && multimediaSelected == false) {
-            multimediaSelected = true;
-            //TODO: get actually selected object
+            initMultimediaTab();
             ObjectEntity selectedObject = SDOPanelCtl.getMarked();
-            try {
-                Connection conn = DBConnection.getInstance();
-                images = selectedObject.loadImagesForObject(conn);
-                for(ImageEntity imageEntity: images){
-                    Image image = null;
-                    try {
-                        image = imageEntity.loadImageFromDb(conn);
+            if( selectedObject != null){
+                try {
+                    Connection conn = DBConnection.getInstance();
+                    images = selectedObject.loadImagesForObject(conn);
+                    for(ImageEntity imageEntity: images){
+                        Image image = null;
+                        try {
+                            image = imageEntity.loadImageFromDb(conn);
 
-                    } catch (SQLException | Entity.NotFoundException | IOException e ) {
-                        e.printStackTrace();
+                        } catch (SQLException | Entity.NotFoundException | IOException e ) {
+                            e.printStackTrace();
+                        }
+                        imageEntity.setImageProperty(image);
                     }
-                    imageEntity.setImageProperty(image);
+                    imgPagination.setPageCount(images.size());
+                    imgPagination.setCurrentPageIndex(0);
+                    imgPagination.setMaxPageIndicatorCount(5);
+                    multimediaSelected = true;
+                } catch (Entity.NotFoundException e) {
+                    this.setTextOutputField("No images found for selected object!");
+                } catch (SQLException | IOException e) {
+                    setTextOutputField("Error: loading images failed");
+                } finally {
+                    setPaginationFactory();
                 }
-                imgPagination.setPageCount(images.size());
-                imgPagination.setCurrentPageIndex(3);
-                imgPagination.setMaxPageIndicatorCount(5);
-                imgPagination.setPageFactory((pageIndex) -> {
-                    ImageEntity imageEntity = images.get(pageIndex);
-                    imageTakenField.setValue(imageEntity.getTaken() != null ? imageEntity.getTaken().toLocalDateTime().toLocalDate() : null);
-                    imageTitleField.setText(imageEntity.getTitle());
-                    ImageView imageView = new ImageView();
-                    imageView.setImage(imageEntity.getImageProperty());
-                    imageView.imageProperty().bindBidirectional(imageEntity.getImagePropertyAsProperty());
-                    imageView.setFitHeight(230);
-                    imageView.setFitWidth(230);
-                    imageView.setPreserveRatio(true);
-                    return imageView;
-                });
-
-            } catch (Entity.NotFoundException e) {
-                this.setTextOutputField("No images found for selected object!");
-            } catch (SQLException | IOException e) {
-                setTextOutputField("Error: loading images failed");
+            }
+            else {
+                setTextOutputField("Warning: Please select object!");
             }
         }
+    }
+    private void setPaginationFactory() {
+        imgPagination.setPageFactory((pageIndex) -> {
+            ImageView imageView = new ImageView();
+            if( images != null && !images.isEmpty()) {
+                ImageEntity imageEntity = images.get(pageIndex);
+                imageTakenField.setValue(imageEntity.getTaken() != null ? imageEntity.getTaken().toLocalDateTime().toLocalDate() : null);
+                imageTitleField.setText(imageEntity.getTitle());
+                imageView.setImage(imageEntity.getImageProperty());
+                imageView.imageProperty().bindBidirectional(imageEntity.getImagePropertyAsProperty());
+            }
+            imageView.setFitHeight(230);
+            imageView.setFitWidth(230);
+            imageView.setPreserveRatio(true);
+            return imageView;
+        });
+    }
+    private void initMultimediaTab() {
+        imgPagination.setPageCount(1);
+        images = null;
+        imageTitleField.setText(null);
+        imageTakenField.setValue(null);
     }
 
     public void saveImg()  {
@@ -140,7 +167,7 @@ public class AppController implements Initializable {
                 Connection conn = DBConnection.getInstance();
                 ImageEntity imageEntity = images.get(imgPagination.getCurrentPageIndex());
                 imageEntity.setTitle(imageTitleField.getText());
-                imageEntity.setTaken(Timestamp.valueOf(imageTakenField.getValue().atStartOfDay()));
+                imageEntity.setTaken(imageTakenField.getValue() != null ? Timestamp.valueOf(imageTakenField.getValue().atStartOfDay()) : null);
                 try {
                     imageEntity.saveToDb(conn);
                     imageEntity.updateOrdImageInDb(conn);
@@ -160,7 +187,8 @@ public class AppController implements Initializable {
                 ImageEntity imageEntity = images.get(imgPagination.getCurrentPageIndex());
                 imageEntity.deleteFromDb(conn);
                 images.remove(imageEntity);
-                imgPagination.setPageCount(imgPagination.getPageCount() -1);
+                imgPagination.setPageCount(imgPagination.getPageCount() - (images.isEmpty() ? 0 : 1));
+                setPaginationFactory();
                 setTextOutputField("Image sucessfully deleted.");
             } catch ( Exception e) {
                 setTextOutputField("Error occured during deleting image!");
@@ -201,39 +229,44 @@ public class AppController implements Initializable {
     }
     @FXML
     public void insertNewImg() {
-        //TODO: get actually selected object
-        ObjectEntity selectedObject = new ObjectEntity(null);
 
-        final FileChooser fileChooser = new FileChooser();
-        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Image files",imgExtensionList));
-        File file = fileChooser.showOpenDialog(null);
-        if (file != null) {
-            setTextOutputField("Uploaded image: " + file.getAbsolutePath());
-            //add new imageEntity with id which don't exist in d
+        ObjectEntity selectedObject = SDOPanelCtl.getMarked();
+        if(selectedObject != null) {
 
-            try {
-                Connection connection = DBConnection.getInstance();
+            final FileChooser fileChooser = new FileChooser();
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Image files", imgExtensionList));
+            File file = fileChooser.showOpenDialog(null);
+            if (file != null) {
+                setTextOutputField("Uploaded image: " + file.getAbsolutePath());
+                //add new imageEntity with id which don't exist in d
+                try {
+                    Connection connection = DBConnection.getInstance();
+                    ImageEntity newImageEntity = new ImageEntity(-1, null, null, null, selectedObject.getId());
+                    newImageEntity.saveToDb(connection);
 
-                //TODO: SELECTED OBJECT!!
-                ImageEntity newImageEntity = new ImageEntity(-1, null, null, null , selectedObject.getId());
-                newImageEntity.saveToDb(connection);
-                //TODO: insert slot for image then create ImageEntity and update by Save
-                BufferedImage bufferedImg = ImageIO.read(file.getAbsoluteFile());
-                Image image  = SwingFXUtils.toFXImage(bufferedImg, null);
-                newImageEntity.setImageProperty(image);
-                newImageEntity.saveImageToDbFromFile(connection, file.getAbsolutePath());
+                    BufferedImage bufferedImg = ImageIO.read(file.getAbsoluteFile());
+                    Image image = SwingFXUtils.toFXImage(bufferedImg, null);
+                    newImageEntity.setImageProperty(image);
+                    newImageEntity.saveImageToDbFromFile(connection, file.getAbsolutePath());
+                    boolean firstImageInsert = false;
+                    if(images == null || images.isEmpty()) {
+                        firstImageInsert = true;
+                        images = new ArrayList<ImageEntity>();
+                    }
+                    images.add(newImageEntity);
+                    setPaginationFactory();
 
-                images.add(newImageEntity);
-                imgPagination.setPageCount(imgPagination.getPageCount()+1);
-                imgPagination.setCurrentPageIndex(imgPagination.getPageCount()-1);
-                imageTitleField.setText(null);
-                imageTakenField.setValue(null);
+                    imgPagination.setPageCount(imgPagination.getPageCount() + ( firstImageInsert ?  0 : 1));
+                    imgPagination.setCurrentPageIndex(imgPagination.getPageCount() - (firstImageInsert ? 0 : 1));
 
-            } catch (SQLException | IOException | Entity.NotFoundException e) {
-                e.printStackTrace();
+                    imageTitleField.setText(null);
+                    imageTakenField.setValue(null);
+
+                } catch (SQLException | IOException | Entity.NotFoundException e) {
+                    e.printStackTrace();
+                }
             }
         }
-
     }
 
     public void findMostSimilar() {
@@ -306,6 +339,13 @@ public class AppController implements Initializable {
         imgExtensionList.add("*.jpeg");
         imgExtensionList.add("*.tiff");
 
+    }
+
+    @Override
+    public void markedChanged() {
+        multimediaSelected = false;
+        setTextOutputField("Selected object with id "+SDOPanelCtl.getMarked().getId());
+        getMultimediaForObject();
     }
 
     public class InitException extends Exception{

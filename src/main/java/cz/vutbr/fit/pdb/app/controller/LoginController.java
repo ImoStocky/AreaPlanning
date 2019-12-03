@@ -1,5 +1,6 @@
 package cz.vutbr.fit.pdb.app.controller;
 import cz.vutbr.fit.pdb.app.App;
+import cz.vutbr.fit.pdb.app.model.Entity;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -37,6 +38,10 @@ public class LoginController {
     @FXML private CheckBox initCheckbox;
 
     @FXML protected void handleSubmitButtonAction(ActionEvent event) {
+        //For test purpose only
+        loginField.setText("xlipja01");
+        passwordField.setText("fitpdb");
+
         actiontarget.setText("");
         if(loginField.getText().trim().isEmpty() || passwordField.getText().trim().isEmpty()) {
             actiontarget.setText("Please specify login and password!");
@@ -52,17 +57,13 @@ public class LoginController {
                 hostField.getText().trim().isEmpty() ? hostField.getPromptText() : hostField.getText(),
                 portField.getText().trim().isEmpty() ? portField.getPromptText() : portField.getText()
                 );
+
+            Entity.setConnection(conn);
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/App.fxml"));
             Parent root = loader.load();
             AppController appController = loader.getController();
             appController.initAppPane();
-            if(initCheckbox.isSelected() == true){
-                try {
-                    appController.inializeSpatialObjects(conn);
-                }
-                catch (AppController.InitException e) {
-                }
-            }
+            appController.inializeSpatialPane(conn,initCheckbox.isSelected());
 
             Scene scene = new Scene(root);
             stage.setScene(scene);

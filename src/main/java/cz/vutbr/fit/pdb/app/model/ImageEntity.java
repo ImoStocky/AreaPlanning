@@ -83,8 +83,6 @@ public class ImageEntity extends Entity {
         this.imageProperty.set(imageProperty);
     }
 
-
-
     public ImageEntity(Connection connection, int image_id) throws NotFoundException, SQLException  {
         this.id = image_id;
         this.loadFromDb(connection);
@@ -220,7 +218,7 @@ public class ImageEntity extends Entity {
     public Image loadImageFromDb(Connection connection) throws SQLException, NotFoundException, IOException {
         try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_IMAGE)) {
             preparedStatement.setInt(1, id);
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
                     final OracleResultSet oracleResultSet = (OracleResultSet) resultSet;
                     final OrdImage ordImage = (OrdImage) oracleResultSet.getORAData(1, OrdImage.getORADataFactory());
@@ -380,7 +378,7 @@ public class ImageEntity extends Entity {
         }
     }
 
-    final static String SQL_EXISTS = "select distinct t."+ID_FIELD+" from "+TABLE_NAME+" t where t."+ID_FIELD+"= ?";
+    final static String SQL_EXIST = "select distinct t."+ID_FIELD+" from "+TABLE_NAME+" t where t."+ID_FIELD+"= ?";
     @Override
     public boolean idExists(int id) throws NotFoundException {
         try {
@@ -389,7 +387,7 @@ public class ImageEntity extends Entity {
 
             if (ps.executeQuery().next()) {
                 return true;
-            } else return false;
+            } else throw new NotFoundException();
         } catch (SQLException e) {
             System.err.println("Exist query failed" + e.getMessage());
         } catch (Exception e) {

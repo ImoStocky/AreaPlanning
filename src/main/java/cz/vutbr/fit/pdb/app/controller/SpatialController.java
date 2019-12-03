@@ -4,6 +4,7 @@ import cz.vutbr.fit.pdb.app.model.Entity;
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
+import javafx.application.Platform;
 import oracle.spatial.geometry.JGeometry;
 
 import javax.swing.*;
@@ -15,6 +16,10 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.List;
+
+interface MarkedChangeListener {
+    void markedChanged();
+}
 
 public class SpatialController {
 
@@ -32,6 +37,7 @@ public class SpatialController {
     int editType;
 
     public SDOFactory.sdoShape newType;
+    private List<MarkedChangeListener> mcListeners = new ArrayList<MarkedChangeListener>();
     //To define action transitions - behaviour will be described by some kind of graph ?j
     enum ActionMode {
         VIEW, SELECT, EDIT_BEGIN, EDIT, EDIT_MOVE, NEW, DELETE, MOVE
@@ -140,7 +146,6 @@ public class SpatialController {
     private KeyListener spatialKeyAd;
 
     private void initListeners() {
-
         panel.addMouseListener( spatialMouseAd=
             new MouseAdapter() {
 
@@ -189,6 +194,8 @@ public class SpatialController {
                 public void mouseEntered(MouseEvent e) {
                     panel.grabFocus();
                 }
+
+
             }
         );
 
@@ -451,11 +458,25 @@ public class SpatialController {
     }
 
     public void setMarked(int marked) {
+        int oldMarked = this.marked;
         this.marked = marked;
         panel.control.clear();
         if (marked>-1) {
             panel.control.add(shapes.get(marked).getShape());
         }
+        if(this.marked != oldMarked) {
+            Platform.runLater(() -> notifyMarkedChanged());
+
+        }
+    }
+
+    private void notifyMarkedChanged() {
+        for (MarkedChangeListener mcl : mcListeners)
+            mcl.markedChanged();
+    }
+
+    public void addListener(MarkedChangeListener toAdd) {
+        mcListeners.add(toAdd);
     }
 
     public ObjectEntity getMarked() {
