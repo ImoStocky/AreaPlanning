@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:id="root"
+            fx:controller="cz.vutbr.fit.pdb.app.controller.MultimediaController"
+            minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+    <children>
+        <Pagination fx:id="imgPagination" layoutX="-5.0" layoutY="-1.0" prefHeight="295.0" prefWidth="305.0" />
+        <ImageView fx:id="imageViewField" fitHeight="224.0" fitWidth="269.0" layoutX="14.0" layoutY="9.0" pickOnBounds="true" preserveRatio="true" />
+        <Label layoutX="20.0" layoutY="375.0" text="Title:" />
+        <TextField fx:id="imageTitleField" layoutX="74.0" layoutY="371.0" prefHeight="25.0" prefWidth="202.0" />
+        <Label layoutX="20.0" layoutY="407.0" text="Taken:" />
+        <DatePicker fx:id="imageTakenField" layoutX="74.0" layoutY="404.0" prefHeight="25.0" prefWidth="202.0" />
+        <Button fx:id="rotateLeftImgBtn" layoutX="77.0" layoutY="438.0" mnemonicParsing="false" onAction="#rotateLeftImg" prefHeight="25.0" prefWidth="25.0">
+            <graphic>
+                <ImageView fitHeight="15.0" fitWidth="15.0" pickOnBounds="true" preserveRatio="true">
+                    <image>
+                        <Image url="@../icons/rotate-left.png" />
+                    </image>
+                </ImageView>
+            </graphic></Button>
+        <Button fx:id="saveImgBtn" layoutX="234.0" layoutY="438.0" mnemonicParsing="false" onAction="#saveImg" text="Save" />
+        <Button fx:id="deleteImgBtn" layoutX="20.0" layoutY="438.0" mnemonicParsing="false" onAction="#deleteImg" text="Delete" textFill="#fc2929" />
+        <Button fx:id="rotateRightImgBtn" layoutX="113.0" layoutY="438.0" maxHeight="-Infinity" maxWidth="-Infinity" mnemonicParsing="false" onAction="#rotateRightImg" prefHeight="25.0" prefWidth="25.0">
+            <graphic>
+                <ImageView fitHeight="15.0" fitWidth="15.0" pickOnBounds="true" preserveRatio="true">
+                    <image>
+                        <Image url="@../icons/rotate-right.png" />
+                    </image>
+                </ImageView>
+            </graphic></Button>
+        <Button layoutX="149.0" layoutY="438.0" mnemonicParsing="false" onAction="#insertNewImg" text="New" />
+        <Button layoutX="197.0" layoutY="297.0" mnemonicParsing="false" onAction="#findMostSimilar" text="Find similar" />
+        <TextField fx:id="featureAC" layoutX="46.0" layoutY="329.0" prefHeight="25.0" prefWidth="30.0" promptText="0.3" />
+        <TextField fx:id="featureCH" layoutX="110.0" layoutY="329.0" prefHeight="25.0" prefWidth="30.0" promptText="0.3" />
+        <TextField fx:id="featurePC" layoutX="175.0" layoutY="329.0" prefHeight="25.0" prefWidth="30.0" promptText="0.1" />
+        <TextField fx:id="featureTX" layoutX="243.0" layoutY="330.0" prefHeight="25.0" prefWidth="30.0" promptText="0.1" />
+        <Label layoutX="23.0" layoutY="333.0" text="AC:" />
+        <Label layoutX="87.0" layoutY="333.0" text="CH:" />
+        <Label layoutX="154.0" layoutY="334.0" text="PC:" />
+        <Label layoutX="222.0" layoutY="334.0" text="TX:" />
+        <Label layoutX="20.0" layoutY="301.0" text="Feature list:" />
+    </children>
+</AnchorPane>

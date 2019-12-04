@@ -18,7 +18,7 @@ import java.util.*;
 import java.util.List;
 
 interface MarkedChangeListener {
-    void markedChanged();
+    void markedChanged(ObjectEntity selectedObject);
 }
 
 public class SpatialController {
@@ -472,7 +472,7 @@ public class SpatialController {
 
     private void notifyMarkedChanged() {
         for (MarkedChangeListener mcl : mcListeners)
-            mcl.markedChanged();
+            mcl.markedChanged(this.getMarked());
     }
 
     public void addListener(MarkedChangeListener toAdd) {

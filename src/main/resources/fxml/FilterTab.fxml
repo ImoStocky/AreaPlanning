@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="cz.vutbr.fit.pdb.app.controller.FilterController"
+            minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+    <children>
+        <Label layoutX="20.0" layoutY="9.0" text="Object type" />
+        <CheckBox layoutX="19.0" layoutY="38.0" mnemonicParsing="false" text="Land" />
+        <CheckBox layoutX="113.0" layoutY="38.0" mnemonicParsing="false" text="House" />
+        <CheckBox layoutX="197.0" layoutY="38.0" mnemonicParsing="false" text="Water area" />
+        <CheckBox layoutX="18.0" layoutY="65.0" mnemonicParsing="false" text="Trees" />
+        <CheckBox layoutX="113.0" layoutY="65.0" mnemonicParsing="false" text="Path" />
+        <CheckBox layoutX="197.0" layoutY="65.0" mnemonicParsing="false" text="River" />
+        <Label layoutX="18.0" layoutY="95.0" text="Validity" />
+        <Slider layoutX="17.0" layoutY="156.0" prefHeight="14.0" prefWidth="266.0" />
+        <DatePicker layoutX="110.0" layoutY="119.0" prefHeight="25.0" prefWidth="168.0" />
+        <Label layoutX="17.0" layoutY="123.0" text="Valid at:" />
+        <Label layoutX="17.0" layoutY="177.0" text="Before christ" />
+        <Label layoutX="253.0" layoutY="177.0" text="now" />
+        <Button layoutX="243.0" layoutY="427.0" mnemonicParsing="false" text="Filter" />
+        <Label layoutX="18.0" layoutY="216.0" text="Distance" />
+        <TextField layoutX="110.0" layoutY="272.0" prefHeight="25.0" prefWidth="142.0" />
+        <Label layoutX="18.0" layoutY="276.0" text="Maximal" />
+        <Label layoutX="263.0" layoutY="276.0" text="m" />
+        <TextField layoutX="110.0" layoutY="242.0" prefHeight="25.0" prefWidth="142.0" />
+        <Label layoutX="18.0" layoutY="246.0" text="Minimal" />
+        <Label layoutX="263.0" layoutY="246.0" text="m" />
+    </children>
+</AnchorPane>

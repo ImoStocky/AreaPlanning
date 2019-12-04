@@ -67,6 +67,12 @@ public class ImageEntity extends Entity {
         setDirty(false);
     }
 
+    public ImageEntity(Connection connection, int image_id) throws NotFoundException, SQLException  {
+        this.id = image_id;
+        this.imageProperty  = new SimpleObjectProperty<>();
+        this.loadFromDb(connection);
+    }
+
     public Image getImageProperty() {
         return imageProperty.get();
     }
@@ -82,12 +88,6 @@ public class ImageEntity extends Entity {
     public void setImageProperty(Image imageProperty) {
         this.imageProperty.set(imageProperty);
     }
-
-    public ImageEntity(Connection connection, int image_id) throws NotFoundException, SQLException  {
-        this.id = image_id;
-        this.loadFromDb(connection);
-    }
-
 
     public OrdImage getImage() {
         return image;
