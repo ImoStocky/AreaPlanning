@@ -285,11 +285,9 @@ public class MultimediaController implements Initializable,MarkedChangeListener 
     public void markedChanged(ObjectEntity selectedObject) {
         multimediaSelected = false;
         this.selectedObject = selectedObject;
-        Parent tab = this.root.getParent();
-        TabPane tabPane = (TabPane) tab.getParent();
-        if(tabPane.getSelectionModel().getSelectedIndex() == 2 ) { //multimedia
-            getMultimediaForObject();
 
+        if(appController.getSelectedTabIdx() == 2 ) { //multimedia
+            getMultimediaForObject();
         }
     }
 

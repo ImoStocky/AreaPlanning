@@ -154,6 +154,27 @@ public class Ownership extends TemporalEntity {
         return lst;
     }
 
+    static final String SQL_SELECT_BY_OID = "SELECT ownership_id, owner_fk, oid_fk, vfrom, vto FROM OWNERSHIP WHERE oid_fk = ?";
+
+    public List<Ownership> selectByOid() {
+        List<Ownership> lst = new LinkedList<Ownership>();
+        try {
+            PreparedStatement ps = conn.prepareStatement(SQL_SELECT_BY_OID);
+            ps.setInt(1 , oid);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {             // ctor int ownership_id, int owner_fk, int oid_fk, Timestamp vfrom, Timestamp vto)
+                Ownership obj = new Ownership(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getTimestamp(4), rs.getTimestamp(5));
+                //obj.setDirty(false);
+                lst.add(obj);
+            }
+        } catch (SQLException e) {
+            System.err.println("Select * query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
+        }
+        return lst;
+    }
+
     static final String TSQL_VALID = "SELECT distinct t."+ID_FIELD+", t."+OID_FIELD+", t.vfrom, t.vto " +
             "FROM "+TABLE_NAME+" t WHERE t."+OID_FIELD+"= ? AND validtime(t.vfrom, t.vto, ?)=1";
     @Override

@@ -25,7 +25,7 @@ public class Owner extends Entity {
         this.setDirty(true);
     }
 
-    private Owner(int owner_id, String firstname, String surname, String address) {
+    public Owner(int owner_id, String firstname, String surname, String address) {
         this.id = owner_id;
         this.firstname = firstname;
         this.surname = surname;
@@ -158,5 +158,26 @@ public class Owner extends Entity {
             System.err.println("Unexpected happened" + e.getMessage());
         }
         return lst;
+    }
+
+    static final String SQL_SELECT_BY_OWNER_ID = "SELECT o.firstname, o.surname, o.address, o.owner_id FROM owners o WHERE o.owner_id = ?";
+
+    public Owner selectByOwnerId() {
+        Owner owner = null;
+        try {
+            PreparedStatement ps = conn.prepareStatement(SQL_SELECT_BY_OWNER_ID);
+            ps.setInt(1, this.id);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                owner = new Owner(rs.getInt(4), rs.getString(1), rs.getString(2), rs.getString(3));
+
+            }
+        } catch (SQLException e) {
+            System.err.println("Select * query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
+        }
+        return owner;
     }
 }

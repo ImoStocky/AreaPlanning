@@ -90,10 +90,16 @@ public class AppController implements  MarkedChangeListener {
     private void initMCListeners(){
         SDOPanelCtl.addListener(this);
         SDOPanelCtl.addListener(multimediaTabPageController);
+        SDOPanelCtl.addListener(informationTabPageController);
+        SDOPanelCtl.addListener(ownershipTabPageController);
+        SDOPanelCtl.addListener(filterTabPageController);
     }
 
     private void sendAppToNestedControllers(){
         multimediaTabPageController.setAppController(this);
+        informationTabPageController.setAppController(this);
+        ownershipTabPageController.setAppController(this);
+        filterTabPageController.setAppController(this);
     }
     private void createAndSetSwingContent(final SwingNode swingNode) {
         SwingUtilities.invokeLater(new Runnable() {
@@ -129,7 +135,7 @@ public class AppController implements  MarkedChangeListener {
 
     public void ownershipTabChange() {
         if(ownershipTab.isSelected()) {
-          //  multimediaTabPageController.getMultimediaForObject();
+           ownershipTabPageController.getOwnersForObject();
         } //else nothing, you are leaving tab
     }
 
@@ -138,6 +144,11 @@ public class AppController implements  MarkedChangeListener {
            // multimediaTabPageController.getMultimediaForObject();
         } //else nothing, you are leaving tab
     }
+
+    public int getSelectedTabIdx() {
+        return rightTabPane.getSelectionModel().getSelectedIndex();
+    }
+
     public class InitException extends Exception{
 
     }

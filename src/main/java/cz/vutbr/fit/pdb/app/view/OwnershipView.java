@@ -7,7 +7,8 @@ import javafx.scene.text.Text;
 
 public class OwnershipView {
 
-    private static class OwnerListItem {
+    public static class OwnerListItem {
+        private int number;
         private String name;
         private String address;
         private String fromDate;
@@ -46,8 +47,12 @@ public class OwnershipView {
             this.toDate = toDate;
         }
 
-        public OwnerListItem(String name, String address, String fromDate, String toDate) {
+        public int getNumber() {
+            return number;
+        }
 
+        public OwnerListItem(int number, String name, String address, String fromDate, String toDate) {
+            this.number = number;
             this.name = name;
             this.address = address;
             this.fromDate  = fromDate;
@@ -55,18 +60,23 @@ public class OwnershipView {
         }
     }
 
-    private class OwnerListCell extends ListCell<OwnerListItem> {
-        private VBox content;
+    public static class OwnerListCell extends ListCell<OwnerListItem> {
+
+        private HBox content;
+        private Text number;
         private Text name;
         private Text address;
         private Text date;
 
         public OwnerListCell() {
             super();
+            number = new Text();
             name = new Text();
             address = new Text();
             date = new Text();
-            content = new VBox(name, address, date);
+            VBox dataContent = new VBox(name, address, date);
+            content = new HBox(number, dataContent);
+
             content.setSpacing(10);
         }
 
@@ -74,6 +84,7 @@ public class OwnershipView {
         protected void updateItem(OwnerListItem item, boolean empty) {
             super.updateItem(item, empty);
             if (item != null && !empty) { // <== test for null item and empty parameter
+                number.setText(Integer.toString(item.getNumber()) + ".");
                 name.setText(item.getName());
                 address.setText(item.getAddress());
                 date.setText(item.getFromDate() + " - " + item.getToDate());
