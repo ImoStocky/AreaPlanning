@@ -11,20 +11,22 @@ import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 import javafx.util.Callback;
 
 
+import java.net.URL;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 
-public class OwnershipController implements MarkedChangeListener {
+public class OwnershipController implements MarkedChangeListener, Initializable {
 
     @FXML private ListView ownershipList;
     @FXML private TextField ownerFNameField;
@@ -34,15 +36,44 @@ public class OwnershipController implements MarkedChangeListener {
     @FXML private DatePicker ownerToField;
     @FXML private Button clearButton;
     @FXML private Button addButton;
+    @FXML private ComboBox ownersDropdown;
     private ObjectEntity selectedObject;
     private AppController appController;
+
     boolean dataSelected = false;
     List<Ownership> ownershipLst;
     List<Owner> ownerLst;
     Ownership selectedOwnership;
     Owner selectedOwner;
+    ObservableList<Owner> objectTypeOptions = FXCollections.observableArrayList();
 
+    public void setOwnershipDropdown(){
+        Owner defaultOwner = new Owner(null,null,null);
+        List<Owner> allOwners = defaultOwner.select();
+        objectTypeOptions.add(defaultOwner);
+        objectTypeOptions.addAll(allOwners);
+
+         ownersDropdown.getSelectionModel().selectedItemProperty().addListener((observable, oldValue,newValue) -> {
+             selectedOwner = (Owner)newValue;
+             setFieldsForSelectedOwner();
+             selectedOwner = selectedOwner.getId() == -1 ? null : selectedOwner;
+         }
+        );
+        ownersDropdown.setItems(objectTypeOptions);
+        ownersDropdown.setButtonCell(new OwnerDropdownCell());
+        ownersDropdown.setCellFactory( (ownersList) -> new OwnerDropdownCell());
+
+    }
+    private void setFieldsForSelectedOwner()  {
+        ownerFNameField.setText(selectedOwner.getFirstname());
+        ownerSNameField.setText(selectedOwner.getSurname());
+        ownerAddrField.setText(selectedOwner.getAddress());
+        ownerFNameField.setEditable(false);
+        ownerSNameField.setEditable(false);
+        ownerAddrField.setEditable(false);
+    }
     public void getOwnersForObject() {
+
         if( selectedObject != null && dataSelected == false) {
             initOwnershipPanel();
             ownerLst = new ArrayList<>();
@@ -59,9 +90,11 @@ public class OwnershipController implements MarkedChangeListener {
                 index++;
             }
             ownershipList.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-                    clearButton.setDisable(false);
+                    ownersDropdown.setDisable(true);
                     addButton.setDisable(true);
-                    setSelectedOwnerFields((OwnershipView.OwnerListItem) newValue);
+                    if(newValue !=  null) {
+                        setSelectedOwnerFields((OwnershipView.OwnerListItem) newValue);
+                    }
                 }
             );
             ownershipList.setItems(data);
@@ -127,16 +160,17 @@ public class OwnershipController implements MarkedChangeListener {
             setTextOutputField("Please select object before inserting new record!");
             return;
         }
-        if( selectedOwnership != null || selectedOwner != null) {
-            setTextOutputField("Warning: Please clear fields before inserting new record!");
-            return;
-        }
         if(ownerFNameField.getText() == null && ownerSNameField.getText() == null && ownerAddrField.getText() == null){
             setTextOutputField("Error: Please fill owner fields.");
             return;
         }
         int newOwnershipId = -1;
-        int newOwnerId = new Owner(ownerFNameField.getText(), ownerSNameField.getText(), ownerAddrField.getText()).insert();
+        int newOwnerId = -1;
+        if( selectedOwner == null){
+            newOwnerId = new Owner(ownerFNameField.getText(), ownerSNameField.getText(), ownerAddrField.getText()).insert();
+        } else {
+            newOwnerId = selectedOwner.getId();
+        }
         if( newOwnerId != -1) {
             newOwnershipId = new Ownership(
                     newOwnerId,
@@ -161,6 +195,11 @@ public class OwnershipController implements MarkedChangeListener {
     }
 
     public void clearOwnership() {
+        ownersDropdown.getSelectionModel().selectFirst();
+        ownersDropdown.setDisable(false);
+        ownerFNameField.setEditable(true);
+        ownerSNameField.setEditable(true);
+        ownerAddrField.setEditable(true);
         addButton.setDisable(false);
         initOwnershipPanel();
     }
@@ -169,5 +208,27 @@ public class OwnershipController implements MarkedChangeListener {
         appController.setTextOutputField(text);
     }
 
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+
+    }
+
+
+    public static class OwnerDropdownCell extends ListCell<Owner> {
+
+        @Override
+        protected void updateItem(Owner item, boolean empty) {
+            super.updateItem(item, empty);
+            if (item != null && !empty) { // <== test for null item and empty parameter
+                String id = item.getId() == -1 ? "" : String.valueOf(item.getId());
+                String firstName = item.getFirstname() == null ? "" : item.getFirstname();
+                String surename = item.getSurname() == null ? "" : item.getSurname();
+               setText(id +" " + firstName+" "+ surename);
+            } else {
+                setText(null);
+            }
+        }
+    }
 
 }

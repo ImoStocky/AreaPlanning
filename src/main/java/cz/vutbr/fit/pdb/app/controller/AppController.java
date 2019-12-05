@@ -136,6 +136,7 @@ public class AppController implements  MarkedChangeListener {
     public void ownershipTabChange() {
         if(ownershipTab.isSelected()) {
            ownershipTabPageController.getOwnersForObject();
+            ownershipTabPageController.setOwnershipDropdown();
         } //else nothing, you are leaving tab
     }
 
