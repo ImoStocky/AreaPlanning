@@ -13,7 +13,7 @@ public class Ownership extends TemporalEntity {
 
     private int owner_fk;
 
-    public Ownership(int owner_fk, int oid_fk, Timestamp vfrom, Timestamp vto) {
+    public  Ownership(int owner_fk, int oid_fk, Timestamp vfrom, Timestamp vto) {
         this.id = -1;
         this.owner_fk = owner_fk;
         this.oid = oid_fk;
@@ -270,4 +270,27 @@ public class Ownership extends TemporalEntity {
         }
         return lst;
     }
+
+    static final String TSQL_SELECT_BY_OID = "SELECT ownership_id, owner_fk, oid_fk, vfrom, vto FROM OWNERSHIP WHERE oid_fk = ? AND validtime(vfrom, vto, ?)=1";
+
+    public List<Ownership> tSelectByOid(Timestamp now) {
+        List<Ownership> lst = new LinkedList<Ownership>();
+        try {
+            PreparedStatement ps = conn.prepareStatement(TSQL_SELECT_BY_OID);
+            ps.setInt(1 , oid);
+            ps.setTimestamp(2, now);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {             // ctor int ownership_id, int owner_fk, int oid_fk, Timestamp vfrom, Timestamp vto)
+                Ownership obj = new Ownership(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getTimestamp(4), rs.getTimestamp(5));
+                //obj.setDirty(false);
+                lst.add(obj);
+            }
+        } catch (SQLException e) {
+            System.err.println("Select * query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened" + e.getMessage());
+        }
+        return lst;
+    }
+
 }

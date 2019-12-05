@@ -149,6 +149,19 @@ public class AppController implements  MarkedChangeListener {
         return rightTabPane.getSelectionModel().getSelectedIndex();
     }
 
+    public Timestamp getNow(){
+        return new Timestamp(System.currentTimeMillis());
+    }
+
+    public Timestamp getFuture() {
+        return Timestamp.valueOf(String.format("9999-12-31 23:59:59"));
+    }
+
+    public Timestamp getTimeFromField(DatePicker field){
+        return field.getValue() != null ? Timestamp.valueOf(field.getValue().atStartOfDay()) : null;
+    }
+
+
     public class InitException extends Exception{
 
     }
