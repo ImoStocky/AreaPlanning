@@ -1,6 +1,5 @@
 package cz.vutbr.fit.pdb.app.controller;
 
-import com.sun.javafx.scene.control.skin.TabPaneSkin;
 import cz.vutbr.fit.pdb.app.model.Entity;
 import cz.vutbr.fit.pdb.app.model.ImageEntity;
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;

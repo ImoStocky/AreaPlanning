@@ -131,6 +131,24 @@ BEGIN
     end if;
 END validtime;
 
+
+CREATE OR REPLACE FUNCTION validinterval(s in timestamp, e in timestamp, s2 in TIMESTAMP, e2 in TIMESTAMP)
+    RETURN number
+AS
+BEGIN --should be comutative hence conditions are doubled
+    if     ((e <= s2) or (e2 <= s)) then --intervals touch but does not overlap
+        return 0;
+    elsif (((e > s2) and (s <= e2)) or
+             ((e2 > s) and (s2 <= e))) then
+        return 1;
+    elsif ((s>s2) or
+           (s2>s)) then
+        return 1;
+    end if;
+    return 0;
+END validinterval;
+
+
 /*
 CREATE OR REPLACE FUNCTION get_oid
     RETURN int
@@ -240,3 +258,4 @@ insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJEC
 
 commit;
 end;
+

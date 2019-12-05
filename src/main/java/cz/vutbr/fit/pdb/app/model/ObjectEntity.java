@@ -445,12 +445,46 @@ public class ObjectEntity extends SpatialEntity {
         //return shp;
     }
 
-    public float nearest(ObjectEntity A, ObjectType type) {
-        return 0;
+    //Selecting from object that are valid in database at same timeframe
+    final static String SQL_NEAREST = "SELECT SDO_GEOM.SDO_DISTANCE(a.shape, g.shape, 1) dist, g.object_id FROM " +
+            "objects a, objects g WHERE (a.object_id=? AND g.OBJECT_TYPE = ? and validinterval(a.vfrom,a.vto,g.vfrom,g.vto)=1) AND NOT EXISTS(" +
+            "select 1 from objects f" +
+            " where (f.OBJECT_type = g.OBJECT_TYPE) and (g.oid <> f.oid) and " +
+            "(SDO_GEOM.SDO_DISTANCE(a.shape, g.shape) > SDO_GEOM.SDO_DISTANCE(a.shape, f.shape)) " +
+            ")"; //Smaller does not exist
+    public static double nearest(ObjectEntity A, ObjectType type) {
+        int nearest_id = -1;
+        try (PreparedStatement ps = conn.prepareStatement(SQL_NEAREST)) {
+            ps.setInt(1, A.getId());
+            ps.setString(1, type.text);
+            ResultSet rs = ps.executeQuery();
+
+            if(rs.next()) {
+                nearest_id = rs.getInt(2);
+                return rs.getDouble(1);
+            }
+            ObjectEntity nearest = A.select(nearest_id);
+        } catch (SQLException e) {
+            System.err.println("Nearest query failed" + e.getMessage());
+        }
+        return -1;
     }
 
-    public float distance(ObjectEntity A, ObjectEntity B) {
-        return 0;
+    final static String SQL_DISTANCE = "SELECT SDO_GEOM.SDO_DISTANCE(a.shape, g.shape, 1) dist FROM" +
+            "objects a objects g WHERE a.object_id=? AND g.object_id=?";
+    public static double distance(ObjectEntity A, ObjectEntity B) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_DISTANCE)) {
+            ps.setInt(1, A.getId());
+            ps.setInt(1, B.getId());
+            ResultSet rs = ps.executeQuery();
+
+            if(rs.next()) {
+                return rs.getDouble(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("Distance query failed" + e.getMessage());
+        }
+        return -1;
     }
 
     public float circumference(ObjectEntity A, ObjectEntity B) {
