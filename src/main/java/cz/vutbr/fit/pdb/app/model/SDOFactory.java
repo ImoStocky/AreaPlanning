@@ -25,6 +25,18 @@ public class SDOFactory {
         POINT, MPOINT, LINES, MLINES, CIRCLE, RECT, POLYGON, MPOLYGON
     }
 
+
+
+
+    public static JGeometry pointsTojGeometry(double[] pts, sdoShape type) {
+
+        List<Point2D> lst = new ArrayList<Point2D>();
+        for (int x = 0; x < pts.length; x+=2) {
+            lst.add(new Point2D.Double(pts[x],pts[x+1]));
+        }
+        return pointsTojGeometry(lst, type);
+    }
+
     public static JGeometry pointsTojGeometry(List<Point2D> pts, sdoShape type) {
 
         double[] co = null;
@@ -38,7 +50,7 @@ public class SDOFactory {
 
         case RECT:
             co = toFlatArray(pts);
-            return new JGeometry(co[0], co[1], co[2]-co[0], co[3]-co[1], SRID);
+            return new JGeometry(co[0], co[1], co[2], co[3], SRID);
 
         case MPOINT:
             objs=new LinkedList<double[]>();

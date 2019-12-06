@@ -475,7 +475,7 @@ public class ObjectEntity extends SpatialEntity {
     public static double distance(ObjectEntity A, ObjectEntity B) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_DISTANCE)) {
             ps.setInt(1, A.getId());
-            ps.setInt(1, B.getId());
+            ps.setInt(2, B.getId());
             ResultSet rs = ps.executeQuery();
 
             if(rs.next()) {
@@ -487,23 +487,107 @@ public class ObjectEntity extends SpatialEntity {
         return -1;
     }
 
-    public float circumference(ObjectEntity A, ObjectEntity B) {
+    final static String SQL_CIRCUMFERENCE = "";
+    public static float circumference(ObjectEntity A, ObjectEntity B) {
         return 0;
     }
 
-    public float sumArea(JGeometry selection, ObjectType type) {
-        return 0;
+    final static String SQL_SUM_AREA_IN = "SELECT SUM(SDO_GEOM.SDO_AREA(a.shape, 1)) FROM" +
+            "objects a WHERE a.object_type=? AND validtime(a.vfrom,a.vto,now())=1 AND " +
+            "SDO_RELATE(a.shape, ?, 'mask=anyinteract') = 'TRUE'";
+
+    public static double sumArea(JGeometry selection, ObjectType type) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_SUM_AREA_IN)) {
+            ps.setString(1, type.text);
+            ps.setObject(2, JGeometry.storeJS(conn, selection));
+            ResultSet rs = ps.executeQuery();
+
+            if(rs.next()) {
+                return rs.getDouble(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("sumArea in selection query failed" + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("sumArea in selection query failed, could not set selection" + e.getMessage());
+        }
+        return -1;
     }
 
-    public List<ObjectEntity> interacts(ObjectType typeA, float reach) {
+    final static String SQL_SUM_AREA = "SELECT SUM(SDO_GEOM.SDO_AREA(a.shape, 1)) FROM" +
+            "objects a WHERE a.object_type=? AND validtime(a.vfrom,a.vto,now())=1";
+
+    public static double sumArea(ObjectType type) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_SUM_AREA)) {
+            ps.setString(1, type.text);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return rs.getDouble(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("sumArea query failed" + e.getMessage());
+        }
+        return -1;
+    }
+
+    final static String SQL_INTERACTS = "declare number obj1=? begin SELECT a.object_id from objects a " +
+            "where a.object_id <> obj1 and a.object_type = ? and " +
+            "SDO_RELATE(SDO_GEOM.SDO_BUFFER(a.shape, ?, 0.1), (select shape from objects where object_id=obj1), ?)=? and " +
+            "VALIDINTERVAL(a.VFROM,a.VTO,(select vfrom from objects where object_id=obj1),(select vto from objects where object_id=obj1))=1;" +
+            "end;";
+
+    public List<ObjectEntity> interacts(ObjectType typeA, boolean match, float reach, String how) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INTERACTS)) {
+            ps.setInt(1, getId());
+            ps.setString(2, typeA.text);
+            ps.setDouble(3, reach);
+            ps.setString(4, "mask="+how);
+
+            if (match)
+                ps.setString(5, "TRUE");
+            else
+                ps.setString(5, "FALSE");
+
+            ResultSet rs = ps.executeQuery();
+
+            List<ObjectEntity> l  = new ArrayList<ObjectEntity>();
+            if (rs.next()) {
+                l.add(this.select(rs.getInt(1)));
+            }
+            return l;
+        } catch (SQLException e) {
+            System.err.println("Interacts query failed" + e.getMessage());
+        }
         return null;
     }
 
-    public List<ObjectEntity> contains(ObjectType typeA, ObjectType typeB) {
-        return null;
-    }
+    final static String SQL_CONTAINS = "SELECT a.object_id from objects a, objects b " +
+            "where a.object_type = ? and b.object_type = ? and " +
+            "validtime(a.VFROM, b.vto, now())=1 and " +
+            "SDO_RELATE(SDO_GEOM.SDO_BUFFER(a.shape, ?, 0.1)a.shape, b.shape, ?)=? and " +
+            "VALIDINTERVAL(a.VFROM, a.VTO, b.VFROM, b.VTO)=1";
 
-    public List<ObjectEntity> notContains(ObjectType typeA, ObjectType typeB) {
+    public static List<ObjectEntity> interacts(ObjectType typeA, ObjectType typeB, boolean match, float reach, String how) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_CONTAINS)) {
+            ps.setString(1, typeA.text);
+            ps.setString(2, typeB.text);
+            ps.setFloat(3, reach);
+            ps.setString(4, "mask="+how);
+            if (match)
+                ps.setString(5, "TRUE");
+            else
+                ps.setString(5, "FALSE");
+
+            ResultSet rs = ps.executeQuery();
+
+            List<ObjectEntity> l  = new ArrayList<ObjectEntity>();
+            if (rs.next()) {
+                l.add(new ObjectEntity(null).select(rs.getInt(1)));
+            }
+            return l;
+        } catch (SQLException e) {
+            System.err.println("Interacts query failed" + e.getMessage());
+        }
         return null;
     }
 
