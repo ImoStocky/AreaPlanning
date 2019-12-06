@@ -5,22 +5,41 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 
+import java.sql.Time;
+import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
+
 public class OwnershipView {
 
     public static class OwnerListItem {
         private int number;
-        private String name;
+        private String firstName;
+        private String sureName;
         private String address;
-        private String fromDate;
-        private String toDate;
+        private Timestamp fromDate;
+        private Timestamp toDate;
+        private int ownership_id;
+        private int owner_id;
 
 
-        public String getName() {
-            return name;
+        public void setNumber(int number) {
+            this.number = number;
         }
 
-        public void setName(String name) {
-            this.name = name;
+        public String getFirstName() {
+            return firstName;
+        }
+
+        public void setFirstName(String firstName) {
+            this.firstName = firstName;
+        }
+
+        public String getSureName() {
+            return sureName;
+        }
+
+        public void setSureName(String sureName) {
+            this.sureName = sureName;
         }
 
         public String getAddress() {
@@ -31,32 +50,51 @@ public class OwnershipView {
             this.address = address;
         }
 
-        public String getFromDate() {
+        public Timestamp getFromDate() {
             return fromDate;
         }
 
-        public void setFromDate(String fromDate) {
+        public void setFromDate(Timestamp fromDate) {
             this.fromDate = fromDate;
         }
 
-        public String getToDate() {
+        public Timestamp getToDate() {
             return toDate;
         }
 
-        public void setToDate(String toDate) {
+        public void setToDate(Timestamp toDate) {
             this.toDate = toDate;
+        }
+
+        public int getOwnership_id() {
+            return ownership_id;
+        }
+
+        public void setOwnership_id(int ownership_id) {
+            this.ownership_id = ownership_id;
+        }
+
+        public int getOwner_id() {
+            return owner_id;
+        }
+
+        public void setOwner_id(int owner_id) {
+            this.owner_id = owner_id;
         }
 
         public int getNumber() {
             return number;
         }
 
-        public OwnerListItem(int number, String name, String address, String fromDate, String toDate) {
+        public OwnerListItem(int number, String firstName, String sureName, String address, Timestamp fromDate, Timestamp toDate, int ownership_id, int owner_id) {
             this.number = number;
-            this.name = name;
+            this.firstName = firstName;
+            this.sureName = sureName;
             this.address = address;
             this.fromDate  = fromDate;
             this.toDate = toDate;
+            this.ownership_id = ownership_id;
+            this.owner_id = owner_id;
         }
     }
 
@@ -82,12 +120,25 @@ public class OwnershipView {
 
         @Override
         protected void updateItem(OwnerListItem item, boolean empty) {
+            String defaultName = "unknown";
+            String defaultAddress = "unknown";
+            String defaultFromDate = "undefined";
+            String defaultToDate = "undefined";
+
             super.updateItem(item, empty);
             if (item != null && !empty) { // <== test for null item and empty parameter
-                number.setText(Integer.toString(item.getNumber()) + ".");
-                name.setText(item.getName());
-                address.setText(item.getAddress());
-                date.setText(item.getFromDate() + " - " + item.getToDate());
+                String name = item.getFirstName() + " " + item.getSureName();
+                String address = item.getAddress() != null ? item.getAddress() : defaultAddress;
+                String fromDate = item.getFromDate() != null ? new SimpleDateFormat("dd/MM/yyyy").format(item.getFromDate()) : defaultFromDate;
+                String toDate = item.getToDate() != null && !item.getToDate().equals(Timestamp.valueOf(String.format("9999-12-31 23:59:59"))) ?
+                        new SimpleDateFormat("dd/MM/yyyy").format(item.getToDate()) : defaultToDate;
+                name = name.trim() != "" ? name : defaultName;
+
+
+                this.number.setText(Integer.toString(item.getNumber()) + ".");
+                this.name.setText(name);
+                this.address.setText(address);
+                this.date.setText(fromDate + " - " + toDate);
                 setGraphic(content);
             } else {
                 setGraphic(null);
