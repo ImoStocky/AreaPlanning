@@ -181,6 +181,36 @@ BEGIN
 END validinterval_type;
 /
 
+-- Creating TRIGGER
+
+CREATE OR REPLACE TRIGGER check_interval_overlap
+    BEFORE INSERT
+    on objects
+    FOR EACH ROW
+DECLARE
+
+    a_vts TIMESTAMP;
+    a_vte TIMESTAMP;
+    is_overlap NUMBER;
+    c_id_val NUMBER;
+    CURSOR c_ids is SELECT object_id FROM objects WHERE oid = :new.oid;
+
+BEGIN
+    OPEN c_ids;
+    LOOP --loop over all records with same oid = oid_val but different id
+    FETCH c_ids into c_id_val;
+    EXIT WHEN c_ids%notfound;
+    SELECT vfrom, vto INTO a_vts, a_vte FROM objects WHERE object_id = c_id_val;
+    is_overlap := validinterval(:new.vfrom, :new.vto, a_vts, a_vte);
+    if( is_overlap = 1) then
+        RAISE_APPLICATION_ERROR(-20000,'Cannot insert record. Interval overlap.');
+    end if;
+    END LOOP;
+    CLOSE c_ids;
+
+END;
+/
+
 CREATE OR REPLACE PROCEDURE update_vto(tbl_name VARCHAR2, id_name VARCHAR2, id_val VARCHAR2, end_time TIMESTAMP)
     IS
 BEGIN
@@ -289,10 +319,7 @@ BEGIN
             update_vto(tbl_name, id_name, id_val, d_vts);
             --------- OBJECTS ----------
             SELECT * INTO r_objects FROM objects WHERE object_id = id_val;
-            INSERT INTO objects (shape, title, object_type, oid, vfrom, vto)
-            VALUES (r_objects.shape, r_objects.title, r_objects.object_type, r_objects.oid, d_vte, a_vte)
-            RETURNING object_id INTO new_id;
-
+            new_id := insert_object ( r_objects.shape, r_objects.title, r_objects.object_type, r_objects.oid, d_vte, a_vte); --end of interval with old data
             dbms_output.put_line('new data inserted with id='|| new_id);
         end;
     ELSIF op_type = 4 THEN -- delete all XXXXX
