@@ -5,15 +5,19 @@ import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.embed.swing.JFXPanel;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.layout.AnchorPane;
 import oracle.spatial.geometry.JGeometry;
 
 import javax.swing.*;
 import java.awt.event.*;
 import java.awt.geom.Point2D;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.sql.SQLException;
 import java.util.*;
 import java.util.List;
 
@@ -22,6 +26,11 @@ interface MarkedChangeListener {
 }
 
 public class SpatialController {
+
+    @FXML private AnchorPane root;
+    @FXML private ComboBox<SDOFactory.sdoShape> newChoice;
+    @FXML private Label stateLabel;
+    private AppController appController;
 
     PersistenceManager pm;
     SpatialView panel;
@@ -38,6 +47,16 @@ public class SpatialController {
 
     public SDOFactory.sdoShape newType;
     private List<MarkedChangeListener> mcListeners = new ArrayList<MarkedChangeListener>();
+
+    public void setAppController(AppController appController) {
+        this.appController = appController;
+    }
+
+    @FXML
+    public void setNewChoice(ActionEvent actionEvent) {
+        newType = newChoice.getValue();
+    }
+
     //To define action transitions - behaviour will be described by some kind of graph ?j
     enum ActionMode {
         VIEW, SELECT, EDIT_BEGIN, EDIT, EDIT_MOVE, NEW, DELETE, MOVE
@@ -46,6 +65,7 @@ public class SpatialController {
     ActionMode mode;
 
     public SpatialController() {
+        super();
         panel = new SpatialView(500,500);
         input = new LinkedList<Point2D>();
 
@@ -57,9 +77,16 @@ public class SpatialController {
         temp = new LinkedList<ObjectEntity>();
         editTarget = null;
         mode = ActionMode.VIEW;
-        setNewType(SDOFactory.sdoShape.CIRCLE);
 
         pm = new PersistenceManager();
+
+    }
+
+    @FXML
+    public void initialize(){
+        newChoice.setItems(FXCollections.observableArrayList(SDOFactory.sdoShape.values()));
+        setNewType(SDOFactory.sdoShape.CIRCLE);
+
     }
 
     public int selectShape(Point2D click, List<ObjectEntity> shapes) {
@@ -119,7 +146,9 @@ public class SpatialController {
         for (int idx = 0; idx < pts.length-1; idx+=2) {
             tmp.clear();
             tmp.add(new Point2D.Double(pts[idx],pts[idx+1]));
-            editLayer.add(new ObjectEntity(SDOFactory.pointsTojGeometry(tmp, SDOFactory.sdoShape.POINT)));
+            ObjectEntity obj = new ObjectEntity(SDOFactory.pointsTojGeometry(tmp, SDOFactory.sdoShape.POINT));
+            obj.setObject_type(ObjectEntity.ObjectType.HOUSE);
+            editLayer.add(obj);
         }
         return editLayer;
     }
@@ -133,7 +162,7 @@ public class SpatialController {
         }
         //TODO: make better mapping of JGType to sdoShapes or make new translation functio which can handle \
         // all the things that JGeometry to shape can convet
-        JGeometry obj = SDOFactory.pointsTojGeometry(tmp, SDOFactory.whatShape(JGType));
+        JGeometry obj = SDOFactory.pointsTojGeometry(tmp, SDOFactory.whatShape(editTarget.getShape()));
         return new ObjectEntity(obj);
     }
 
@@ -245,7 +274,6 @@ public class SpatialController {
                         setActionMode(ActionMode.SELECT);
                         break;
                     case 'e':
-                        setActionMode(ActionMode.EDIT_BEGIN);
                         ActionEditBegin();
                         break;
                     case 'd':
@@ -290,6 +318,7 @@ public class SpatialController {
         this.shapes = shapes;
     }
 
+    @FXML
     public void ActionSelect() {
         setActionMode(ActionMode.SELECT);
 
@@ -299,28 +328,29 @@ public class SpatialController {
             cancelMarked();
             //setModel(from new result);
         }
+
     }
 
+    @FXML
     public void ActionNew() {
         setActionMode(ActionMode.NEW);
+        try {
+            if (input.size() > 0) {
 
-        if (input.size()>0) {
-            try {
-                JGeometry shp = SDOFactory.pointsTojGeometry(input, newType);
+                JGeometry shp = SDOFactory.pointsTojGeometry(input, getNewType());
 
                 //TODO: interface, invoke insert query or ? prepare for batch update
                 ObjectEntity tmp = new ObjectEntity(shp);
+                tmp.insert();
                 shapes.add(tmp);
                 setMarked(shapes.indexOf(tmp));
-
-                getMarked().insert();
-
-            }  catch (Exception e) {
-
             }
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
     }
 
+    @FXML
     public void ActionDelete() {
         //run query to delete
         //Delete selection
@@ -359,7 +389,7 @@ public class SpatialController {
 
 
     public void ActionEditBegin() {
-        if (mode==ActionMode.EDIT_BEGIN) {
+        if (mode!=ActionMode.EDIT && mode!=ActionMode.EDIT_MOVE) {
             if (getMarked()!=null) {
                 setActionMode(ActionMode.EDIT);
                 editTarget = getMarked();
@@ -389,6 +419,7 @@ public class SpatialController {
         }
     }
 
+    @FXML
     public void ActionAbort() {
         input.clear();
 
@@ -402,6 +433,7 @@ public class SpatialController {
         //TODO reset shapes from last frame - query for present state of DB
     }
 
+    @FXML
     public void ActionCommit() {
         input.clear();
         //Do something like, invoke persistence manager to push all object to DB
@@ -415,6 +447,7 @@ public class SpatialController {
         setActionMode(ActionMode.VIEW);
     }
 
+    @FXML
     public void ActionAbortChanges() {
         input.clear();
         ActionAbort();
@@ -451,10 +484,12 @@ public class SpatialController {
             if (mode==ActionMode.EDIT_BEGIN) {
                 return;
             } else if (mode==ActionMode.VIEW || mode==ActionMode.EDIT_MOVE || mode==ActionMode.EDIT) {
+
                 this.mode=mode;
             }
         }
         this.mode = mode;
+        Platform.runLater(() -> stateLabel.setText(this.mode.toString()));
     }
 
     public void setMarked(int marked) {
@@ -463,10 +498,11 @@ public class SpatialController {
         panel.control.clear();
         if (marked>-1) {
             panel.control.add(shapes.get(marked).getShape());
-        }
-        if(this.marked != oldMarked) {
-            Platform.runLater(() -> notifyMarkedChanged());
 
+            if(this.marked != oldMarked) {
+                Platform.runLater(() -> notifyMarkedChanged());
+
+            }
         }
     }
 
@@ -508,8 +544,16 @@ public class SpatialController {
     }
 
     public void setNewType(SDOFactory.sdoShape type) {
+        newChoice.setValue(type);
         newType = type;
     }
 
+    public SDOFactory.sdoShape getNewType() {
+        return newType;
+    }
 
+    @FXML public void mouseEnteredActionNew(ActionEvent ae) {
+        setActionMode(ActionMode.NEW);
+        panel.repaint();
+    }
 }

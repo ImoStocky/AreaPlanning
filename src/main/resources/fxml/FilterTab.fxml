@@ -1,36 +1,86 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.*?>
+<?import javafx.scene.media.*?>
 <?import java.lang.*?>
 <?import java.util.*?>
 <?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="cz.vutbr.fit.pdb.app.controller.FilterController"
-            minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="448.0" prefWidth="305.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.FilterController">
     <children>
-        <Label layoutX="20.0" layoutY="9.0" text="Object type" />
-        <CheckBox layoutX="19.0" layoutY="38.0" mnemonicParsing="false" text="Land" />
-        <CheckBox layoutX="113.0" layoutY="38.0" mnemonicParsing="false" text="House" />
-        <CheckBox layoutX="197.0" layoutY="38.0" mnemonicParsing="false" text="Water area" />
-        <CheckBox layoutX="18.0" layoutY="65.0" mnemonicParsing="false" text="Trees" />
-        <CheckBox layoutX="113.0" layoutY="65.0" mnemonicParsing="false" text="Path" />
-        <CheckBox layoutX="197.0" layoutY="65.0" mnemonicParsing="false" text="River" />
-        <Label layoutX="18.0" layoutY="95.0" text="Validity" />
-        <Slider layoutX="17.0" layoutY="156.0" prefHeight="14.0" prefWidth="266.0" />
-        <DatePicker layoutX="110.0" layoutY="119.0" prefHeight="25.0" prefWidth="168.0" />
-        <Label layoutX="17.0" layoutY="123.0" text="Valid at:" />
-        <Label layoutX="17.0" layoutY="177.0" text="Before christ" />
-        <Label layoutX="253.0" layoutY="177.0" text="now" />
-        <Button layoutX="243.0" layoutY="427.0" mnemonicParsing="false" text="Filter" />
-        <Label layoutX="18.0" layoutY="216.0" text="Distance" />
-        <TextField layoutX="110.0" layoutY="272.0" prefHeight="25.0" prefWidth="142.0" />
-        <Label layoutX="18.0" layoutY="276.0" text="Maximal" />
-        <Label layoutX="263.0" layoutY="276.0" text="m" />
-        <TextField layoutX="110.0" layoutY="242.0" prefHeight="25.0" prefWidth="142.0" />
-        <Label layoutX="18.0" layoutY="246.0" text="Minimal" />
-        <Label layoutX="263.0" layoutY="246.0" text="m" />
+      <VBox layoutX="14.0" layoutY="9.0" prefHeight="428.0" prefWidth="251.0" spacing="10.0">
+         <children>
+              <Label layoutX="20.0" layoutY="9.0" text="Object type filter" />
+            <Group>
+               <children>
+                    <CheckBox fx:id="path" layoutX="113.0" layoutY="65.0" mnemonicParsing="false" onAction="#toggleFilterType" text="Path" />
+                    <CheckBox fx:id="land" layoutX="19.0" layoutY="38.0" mnemonicParsing="false" onAction="#toggleFilterType" text="Land" />
+                    <CheckBox fx:id="river" layoutX="197.0" layoutY="65.0" mnemonicParsing="false" onAction="#toggleFilterType" text="River" />
+                    <CheckBox fx:id="water" layoutX="197.0" layoutY="38.0" mnemonicParsing="false" onAction="#toggleFilterType" text="Water area" />
+                    <CheckBox fx:id="house" layoutX="113.0" layoutY="38.0" mnemonicParsing="false" onAction="#toggleFilterType" text="House" />
+                    <CheckBox fx:id="trees" layoutX="18.0" layoutY="65.0" mnemonicParsing="false" onAction="#toggleFilterType" text="Trees" />
+               </children>
+            </Group>
+            <Label prefHeight="17.0" prefWidth="81.0" text="Temporal filter" />
+            <VBox spacing="10.0">
+               <children>
+                  <HBox spacing="10.0">
+                     <children>
+                          <Label prefHeight="17.0" prefWidth="81.0" text="Validity" HBox.hgrow="ALWAYS" />
+                          <DatePicker fx:id="validTimePicker" layoutX="110.0" layoutY="119.0" onAction="#setValidtimeFromBox" prefHeight="25.0" prefWidth="181.0">
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
+                        </DatePicker>
+                     </children>
+                  </HBox>
+                    <Slider fx:id="validTimeSlider" onDragDetected="#setValidtimeFromSlider" prefHeight="14.0" prefWidth="125.0" />
+                  <HBox>
+                     <children>
+                          <Label prefHeight="17.0" prefWidth="228.0" text="Before christ" HBox.hgrow="ALWAYS" />
+                          <Label prefHeight="19.0" prefWidth="28.0" text="now" />
+                     </children>
+                  </HBox>
+               </children>
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </VBox>
+              <Label layoutX="18.0" layoutY="216.0" text="Distance from selected filter" />
+            <HBox spacing="10.0">
+               <children>
+                    <Label text="Minimal" />
+                    <TextField layoutX="110.0" layoutY="242.0" prefHeight="17.0" prefWidth="142.0" />
+                    <Label layoutX="263.0" layoutY="246.0" text="m" />
+               </children>
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </HBox>
+            <HBox spacing="10.0">
+               <children>
+                    <Label text="Maximal" />
+                    <TextField layoutX="110.0" layoutY="272.0" prefHeight="25.0" prefWidth="142.0" />
+                    <Label layoutX="263.0" layoutY="276.0" text="m" />
+               </children>
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </HBox>
+            <HBox spacing="10.0">
+               <padding>
+                  <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+               </padding>
+               <children>
+                  <ToggleButton fx:id="filterToggle" mnemonicParsing="false" onAction="#setFilters" text="Filter" />
+               </children>
+            </HBox>
+         </children>
+         <padding>
+            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+         </padding>
+      </VBox>
     </children>
 </AnchorPane>

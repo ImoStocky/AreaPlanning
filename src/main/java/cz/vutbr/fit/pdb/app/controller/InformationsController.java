@@ -1,12 +1,18 @@
 package cz.vutbr.fit.pdb.app.controller;
 
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
+import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
+
+import java.awt.event.ActionEvent;
+import java.sql.Timestamp;
+
+import static java.lang.Math.round;
 
 public class InformationsController implements MarkedChangeListener {
 
@@ -18,21 +24,17 @@ public class InformationsController implements MarkedChangeListener {
     @FXML private TextField areaField;
     @FXML private TextField lengthField;
     @FXML private TextField circuitField;
+    @FXML private TableView ordinates;
     private ObjectEntity selectedObject;
     private AppController appController;
 
     public void informationTabChange() {
         getObjectInformations();
     }
-    ObservableList<String> objectTypeOptions =
-            FXCollections.observableArrayList(
-                    "land",
-                    "house",
-                    "path",
-                    "trees",
-                    "water area",
-                    "river"
-            );
+
+    ObservableList<ObjectEntity.ObjectType> objectTypeOptions =
+            FXCollections.observableArrayList(ObjectEntity.ObjectType.values());
+
     public void getObjectInformations() {
 
         typeComboBox.setItems(objectTypeOptions);
@@ -40,16 +42,24 @@ public class InformationsController implements MarkedChangeListener {
 
         if(selectedObject != null){
             titleTextField.setText(selectedObject.getTitle());
-            typeComboBox.getSelectionModel().select(selectedObject.getObject_type().text);
+            typeComboBox.setValue(selectedObject.getObject_type());
             vFromField.setValue(selectedObject.getVfrom() != null ? selectedObject.getVfrom().toLocalDateTime().toLocalDate() : null);
             vToField.setValue(selectedObject.getVto() != null ? selectedObject.getVto().toLocalDateTime().toLocalDate() : null);
+            try {
+                areaField.setText(String.format("%.2f",selectedObject.area()));
+                lengthField.setText(String.format("%.2f",selectedObject.length()));
+            } catch (Exception e) {
+                System.out.println(e.getMessage());
+            }
 
+            //ordinates.setItems();
         }
         else {
             setTextOutputField("Warning: Please select object!");
         }
 
     }
+
     private void initInformationTab() {
         titleTextField.setText(null);
         typeComboBox.getSelectionModel().select(0);
@@ -63,7 +73,7 @@ public class InformationsController implements MarkedChangeListener {
     @Override
     public void markedChanged(ObjectEntity selectedObject) {
         this.selectedObject = selectedObject;
-
+        getObjectInformations();
     }
 
     public void setAppController(AppController appController) {
@@ -74,6 +84,15 @@ public class InformationsController implements MarkedChangeListener {
         appController.setTextOutputField(text);
     }
 
+    @FXML
+    public void ActionInfoUpdate() {
+        selectedObject.setTitle(titleTextField.getText());
+        selectedObject.setObject_type((ObjectEntity.ObjectType)typeComboBox.getValue());
+        //Should i allow this ?
+        selectedObject.setVfrom(Timestamp.valueOf(vFromField.getValue().toString()));
+        selectedObject.setVto(Timestamp.valueOf(vToField.getValue().toString()));
 
-
+        //Do we update ? or just set fields
+        selectedObject.update();
+    }
 }

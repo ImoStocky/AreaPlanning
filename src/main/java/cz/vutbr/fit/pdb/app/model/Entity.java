@@ -81,18 +81,11 @@ public abstract class Entity {
     public class NotFoundException extends Exception {
     }
 
-    public Timestamp now() throws SQLException {
-        PreparedStatement ps = conn.prepareStatement("select now() from dual");
-        ResultSet rs = ps.executeQuery();
-        rs.next();
-        return rs.getTimestamp(1);
+    public Timestamp now() {
+        return new Timestamp(System.currentTimeMillis());
     }
 
-    public Timestamp future() throws SQLException {
-        PreparedStatement ps = conn.prepareStatement("select future() from dual");
-
-        ResultSet rs = ps.executeQuery();
-        rs.next();
-        return rs.getTimestamp(1);
+    public Timestamp future() {
+        return Timestamp.valueOf(String.format("9999-12-31 23:59:59"));
     }
 }

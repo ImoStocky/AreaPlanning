@@ -6,19 +6,16 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="cz.vutbr.fit.pdb.app.controller.InformationsController"
-            minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="469.0" prefWidth="312.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.InformationsController">
     <children>
-        <TableView layoutX="93.0" layoutY="289.0" prefHeight="125.0" prefWidth="194.0">
+        <TableView fx:id="ordinates" layoutX="93.0" layoutY="289.0" prefHeight="125.0" prefWidth="194.0">
             <columns>
                 <TableColumn prefWidth="28.0" text="id" />
                 <TableColumn prefWidth="82.0" text="x" />
                 <TableColumn prefWidth="83.0" text="y" />
             </columns>
         </TableView>
-        <Button layoutX="197.0" layoutY="427.0" mnemonicParsing="false" text="Save changes" />
+        <Button layoutX="197.0" layoutY="427.0" mnemonicParsing="false" onAction="#ActionInfoUpdate" prefHeight="25.0" prefWidth="90.0" text="Apply" />
         <TextField fx:id="titleTextField" layoutX="71.0" layoutY="14.0" prefHeight="25.0" prefWidth="216.0" />
         <Label layoutX="25.0" layoutY="18.0" prefHeight="17.0" prefWidth="84.0" text="Title:" />
         <Label layoutX="25.0" layoutY="52.0" text="Type:" />

@@ -70,7 +70,7 @@ public class SpatialView extends JPanel {//implements keyListener {
 
                     Shape tmp = SDOFactory.jGeometryToShape(shape.getShape());
                     // draw an interior of the shape
-                    switch (SDOFactory.whatShape(shape.getShape().getType())) {
+                    switch (SDOFactory.whatShape(shape.getShape())) {
                         case POLYGON:
                         case MPOLYGON:
                         case RECT:
@@ -115,7 +115,7 @@ public class SpatialView extends JPanel {//implements keyListener {
                     graphics2D.draw(tmp);
                     // draw a boundary of the shape
                     if (fill) {
-                        switch(SDOFactory.whatShape(shape.getType())) {
+                        switch(SDOFactory.whatShape(shape)) {
                             case POLYGON:
                             case MPOLYGON:
                             case RECT:

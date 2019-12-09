@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
-public class MultimediaController implements Initializable,MarkedChangeListener {
+public class MultimediaController implements Initializable, MarkedChangeListener {
 
 
     @FXML private Pagination imgPagination;
@@ -42,6 +42,7 @@ public class MultimediaController implements Initializable,MarkedChangeListener 
     @FXML private TextField featurePC;
     @FXML private TextField featureTX;
     @FXML private AnchorPane root;
+
     List<ImageEntity> images;
     private boolean multimediaSelected = false;
     private ArrayList<String> imgExtensionList;

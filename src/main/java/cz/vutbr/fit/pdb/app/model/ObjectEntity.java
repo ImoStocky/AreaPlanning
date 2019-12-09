@@ -84,7 +84,7 @@ public class ObjectEntity extends SpatialEntity {
         this.oid = oid;
         this.vfrom = vfrom;
         this.vto = vto;
-        this.dirty = true;
+        setDirty(false);
     }
 
     public JGeometry getShape() {
@@ -92,6 +92,7 @@ public class ObjectEntity extends SpatialEntity {
     }
 
     public void setShape(JGeometry shape) {
+        setDirty(true);
         this.shape = shape;
     }
 
@@ -100,15 +101,19 @@ public class ObjectEntity extends SpatialEntity {
     }
 
     public void setTitle(String title) {
+        setDirty(true);
         this.title = title;
     }
 
     public ObjectType getObject_type() { return object_type; }
 
-    public void setObject_type(ObjectType object_type) { this.object_type = object_type; }
+    public void setObject_type(ObjectType object_type) {
+        setDirty(true);
+        this.object_type = object_type;
+    }
 
 
-        public static String getObjectTypeFromEnum(ObjectType type) {
+    public static String getObjectTypeFromEnum(ObjectType type) {
         return type.text;
     }
 
@@ -162,14 +167,15 @@ public class ObjectEntity extends SpatialEntity {
                 ps.setString(3, object_type.text);
 
                 if (vfrom==null) {
-                    ps.setTimestamp(4, now());
-                    ps.setTimestamp(5, future());
                     setVfrom(now());
-                    setVto(future());
-                } else {
-                    ps.setTimestamp(4, vfrom);
-                    ps.setTimestamp(5, vto);
                 }
+                if (vto==null) {
+                    setVto(future());
+                }
+
+                ps.setTimestamp(4, vfrom);
+                ps.setTimestamp(5, vto);
+
                 // try the update id the insert failed
 
                 int x = ps.executeUpdate();
@@ -179,7 +185,7 @@ public class ObjectEntity extends SpatialEntity {
                     setId(rs.getInt(1));
                     setOid(rs.getInt(2));
                 }
-
+                setDirty(false);
                 return id;
 
                 } catch (SQLException e) {
@@ -228,6 +234,7 @@ public class ObjectEntity extends SpatialEntity {
                 ps.setInt(1, id);
                 // try the update id the insert failed
                 ps.executeUpdate();
+                setDeleted(true);
         //    }
         //} catch (NotFoundException e) {
         } catch (SQLException e) {

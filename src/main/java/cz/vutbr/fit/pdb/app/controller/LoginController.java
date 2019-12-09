@@ -39,8 +39,8 @@ public class LoginController {
 
     @FXML protected void handleSubmitButtonAction(ActionEvent event) {
         //For test purpose only
-        loginField.setText("xlipja01");
-        passwordField.setText("fitpdb");
+        loginField.setText(System.getProperty("login"));
+        passwordField.setText(System.getProperty("password"));
 
         actiontarget.setText("");
         if(loginField.getText().trim().isEmpty() || passwordField.getText().trim().isEmpty()) {
@@ -75,8 +75,4 @@ public class LoginController {
             actiontarget.setText(e.getMessage());
         }
     }
-
-
-
-
 }

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.lang.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
@@ -21,7 +24,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 
-<BorderPane fx:id="appPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="542.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.AppController">
+<BorderPane fx:id="appPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="542.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.AppController">
    <top>
       <MenuBar BorderPane.alignment="CENTER">
         <menus>
@@ -50,16 +53,29 @@
       <TabPane fx:id="rightTabPane" maxWidth="-Infinity" prefHeight="495.0" prefWidth="300.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
         <tabs>
             <Tab fx:id="informationTab" onSelectionChanged="#informationTabChange" text="Information">
-                <fx:include fx:id="informationTabPage" source="InformationTab.fxml"/>
+               <content>
+                   <fx:include fx:id="informationTabPage" source="InformationTab.fxml" />
+               </content>
             </Tab>
             <Tab fx:id="ownershipTab" onSelectionChanged="#ownershipTabChange" text="Owners">
-                <fx:include fx:id="ownershipTabPage" source="OwnershipTab.fxml"/>
+               <content>
+                   <fx:include fx:id="ownershipTabPage" source="OwnershipTab.fxml" />
+               </content>
             </Tab>
             <Tab fx:id="multimediaTab" onSelectionChanged="#multimediaTabChange" text="Multimedia">
-                <fx:include fx:id="multimediaTabPage" source="MultimediaTab.fxml"/>
+               <content>
+                   <fx:include fx:id="multimediaTabPage" source="MultimediaTab.fxml" />
+               </content>
             </Tab>
             <Tab fx:id="filterTab" onSelectionChanged="#filterTabChange" text="Filter">
-                <fx:include fx:id="filterTabPage" source="FilterTab.fxml"/>
+               <content>
+                   <fx:include fx:id="filterTabPage" source="FilterTab.fxml" />
+               </content>
+            </Tab>
+            <Tab fx:id="SDOTab" onSelectionChanged="#SDOTabChange" text="SDOActions">
+               <content>
+                   <fx:include fx:id="SDOTabPage" source="SDOTab.fxml" />
+               </content>
             </Tab>
         </tabs>
       </TabPane>
@@ -67,4 +83,7 @@
    <bottom>
       <TextField fx:id="textOutputField" editable="false" maxWidth="-Infinity" prefHeight="25.0" prefWidth="500.0" BorderPane.alignment="BOTTOM_LEFT" />
    </bottom>
+    <center>
+
+    </center>>
 </BorderPane>

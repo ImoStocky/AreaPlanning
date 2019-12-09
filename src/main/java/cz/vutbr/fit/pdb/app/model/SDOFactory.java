@@ -110,7 +110,8 @@ public class SDOFactory {
         return null;
     }
 
-    public static sdoShape whatShape(int JGType) {
+    public static sdoShape whatShape(JGeometry shape) {
+        int JGType = shape.getType();
         switch (JGType) {
             case JGeometry.GTYPE_POINT:
                 return sdoShape.POINT;
@@ -122,6 +123,12 @@ public class SDOFactory {
                 return sdoShape.MLINES;
 
             case JGeometry.GTYPE_POLYGON:
+                if (shape.isCircle()){
+                    return sdoShape.CIRCLE;
+                }
+                if (shape.isRectangle()) {
+                    return sdoShape.RECT;
+                }
                 return sdoShape.POLYGON;
 
             case JGeometry.GTYPE_MULTIPOLYGON:
