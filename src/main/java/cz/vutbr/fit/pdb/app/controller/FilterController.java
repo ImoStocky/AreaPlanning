@@ -75,7 +75,7 @@ public class FilterController implements Initializable, MarkedChangeListener {
     }
 
     @FXML
-    void setFiltes() {
+    void setFilters() {
 
     }
 

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane fx:id="root" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.SpatialQueryController">
+   <children>
+      <Accordion>
+        <panes>
+          <TitledPane animated="false" text="Queries">
+               <content>
+                  <VBox prefHeight="510.0" prefWidth="300.0" spacing="5.0">
+                     <children>
+                        <Label text="Analyticke funkcie">
+                           <padding>
+                              <Insets top="10.0" />
+                           </padding>
+                        </Label>
+                        <GridPane hgap="5.0" prefHeight="80.0" prefWidth="280.0" vgap="1.0">
+                           <columnConstraints>
+                              <ColumnConstraints hgrow="SOMETIMES" maxWidth="170.0" minWidth="10.0" prefWidth="70.0" />
+                              <ColumnConstraints hgrow="SOMETIMES" maxWidth="230.0" minWidth="10.0" prefWidth="230.0" />
+                           </columnConstraints>
+                           <rowConstraints>
+                              <RowConstraints />
+                              <RowConstraints />
+                              <RowConstraints />
+                              <RowConstraints />
+                           </rowConstraints>
+                           <children>
+                              <HBox spacing="5.0" GridPane.columnIndex="1">
+                                 <children>
+                                    <TextField fx:id="op1Id" GridPane.columnIndex="1" />
+                                    <TextField fx:id="op2Id" GridPane.columnIndex="1" />
+                                 </children>
+                              </HBox>
+                              <TextField fx:id="resDistance" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                              <Label text="Op ID" />
+                              <Label text="Distance" GridPane.rowIndex="2" />
+                              <TextField fx:id="resNearestDistance" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                              <Label text="Nearest" GridPane.rowIndex="3" />
+                           </children>
+                           <VBox.margin>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </VBox.margin>
+                        </GridPane>
+                        <Label text="Sum area" />
+                        <HBox spacing="10.0">
+                           <children>
+                              <ChoiceBox fx:id="opSumAreaTypeBox" prefHeight="25.0" prefWidth="100.0" />
+                              <Button mnemonicParsing="false" onAction="#querySum" text="Get Results" />
+                              <ToggleButton fx:id="inSelectionToggle" mnemonicParsing="false" onAction="#toggleSelection" text="In selection" />
+                           </children>
+                        </HBox>
+                        <TextField fx:id="resSumArea" />
+                        <Label text="Geometricke operatory" />
+                        <HBox spacing="5.0">
+                           <children>
+                              <Label text="Reach" />
+                              <TextField fx:id="opReach" />
+                           </children>
+                        </HBox>
+                        <HBox spacing="10.0">
+                           <children>
+                              <Label text="Objects which contains" />
+                              <ChoiceBox fx:id="opContainsTypeBox" prefWidth="150.0" />
+                           </children>
+                        </HBox>
+                        <Button mnemonicParsing="false" text="Get Results" />
+                        <Label text="Types Interacts" />
+                        <GridPane hgap="5.0">
+                           <columnConstraints>
+                              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
+                              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
+                              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
+                           </columnConstraints>
+                           <rowConstraints>
+                              <RowConstraints />
+                              <RowConstraints />
+                              <RowConstraints maxHeight="20.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
+                              <RowConstraints maxHeight="20.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
+                              <RowConstraints maxHeight="20.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
+                           </rowConstraints>
+                           <children>
+                              <ChoiceBox fx:id="opInteractsType1Box" prefWidth="150.0" GridPane.rowIndex="1" />
+                              <ChoiceBox fx:id="opInteractsInteractionBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                              <ChoiceBox fx:id="opInteractsType2Box" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                              <Label text="Interaction" GridPane.columnIndex="1" />
+                              <Label text="Type 2" GridPane.columnIndex="2" />
+                              <Label text="Type 1" />
+                           </children>
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </GridPane>
+                        <Button mnemonicParsing="false" onAction="#queryInteracts" text="Get Results" />
+                     </children>
+                     <padding>
+                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                     </padding>
+                  </VBox>
+               </content>
+            </TitledPane>
+          <TitledPane animated="false" text="Results sets">
+               <content>
+                  <VBox prefHeight="200.0" prefWidth="100.0">
+                     <children>
+                        <TableView prefHeight="200.0" prefWidth="200.0">
+                          <columns>
+                            <TableColumn fx:id="qRIds" prefWidth="75.0" text="C1" />
+                            <TableColumn fx:id="qRTitles" prefWidth="75.0" text="C2" />
+                          </columns>
+                        </TableView>
+                        <Button mnemonicParsing="false" text="Clear results" />
+                     </children>
+                  </VBox>
+               </content>
+            </TitledPane>
+        </panes>
+      </Accordion>
+   </children>
+</AnchorPane>

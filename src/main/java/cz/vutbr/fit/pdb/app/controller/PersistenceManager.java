@@ -10,12 +10,16 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.sql.Connection;
+import java.sql.Timestamp;
 import java.util.*;
 
 public class PersistenceManager {
 
     List<ObjectEntity.ObjectType> objectsTypeFilter;
     JGeometry objectsShapeFilter;
+    Timestamp validtime;
+    Timestamp vfrom;
+    Timestamp vto;
 
     ObservableList<ObjectEntity> shapes;
     ObservableList<Owner> owners;

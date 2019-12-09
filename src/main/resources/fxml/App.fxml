@@ -72,10 +72,10 @@
                    <fx:include fx:id="filterTabPage" source="FilterTab.fxml" />
                </content>
             </Tab>
-            <Tab fx:id="SDOTab" onSelectionChanged="#SDOTabChange" text="SDOActions">
-               <content>
-                   <fx:include fx:id="SDOTabPage" source="SDOTab.fxml" />
-               </content>
+            <Tab fx:id="spatialQueryTab" onSelectionChanged="#spatialQueryTabChange" text="SpatialQueries">
+                <content>
+                    <fx:include fx:id="spatialQueryController" source="SpatialQueryTab.fxml" />
+                </content>
             </Tab>
         </tabs>
       </TabPane>
@@ -83,7 +83,12 @@
    <bottom>
       <TextField fx:id="textOutputField" editable="false" maxWidth="-Infinity" prefHeight="25.0" prefWidth="500.0" BorderPane.alignment="BOTTOM_LEFT" />
    </bottom>
-    <center>
+   <center>
+       <AnchorPane fx:id="SDOTabPage" BorderPane.alignment="BASELINE_CENTER">
+           <fx:define>
+               <fx:include fx:id="SDOTabPageController" source="SDOTab.fxml"/>
+           </fx:define>
+       </AnchorPane>
+   </center>
 
-    </center>>
 </BorderPane>

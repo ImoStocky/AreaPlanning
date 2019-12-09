@@ -4,6 +4,7 @@ package cz.vutbr.fit.pdb.app.controller;
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
 import javafx.embed.swing.SwingNode;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.TextField;
@@ -25,6 +26,8 @@ public class AppController implements  MarkedChangeListener {
     @FXML private Tab multimediaTab;
     @FXML private Tab filterTab;
     @FXML private Tab SDOTab;
+    @FXML private Tab spatalQueryTab;
+
 
     /************* nested controllers ***************/
     @FXML private OwnershipController ownershipTabPageController;
@@ -33,6 +36,8 @@ public class AppController implements  MarkedChangeListener {
     @FXML private FilterController filterTabPageController;
 
     @FXML private SpatialController SDOTabPageController;
+    @FXML private SpatialQueryController spatialQueryController;
+
 
 
     List<ObjectEntity> objectEntities;
@@ -151,6 +156,9 @@ public class AppController implements  MarkedChangeListener {
 
     public Timestamp getTimeFromField(DatePicker field){
         return field.getValue() != null ? Timestamp.valueOf(field.getValue().atStartOfDay()) : null;
+    }
+
+    public void spatialQueryTabChange(Event event) {
     }
 
     public class InitException extends Exception {
