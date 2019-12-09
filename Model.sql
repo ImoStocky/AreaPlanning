@@ -303,113 +303,16 @@ BEGIN
 END delete_all;
 /
 
-CREATE OR REPLACE PROCEDURE tDelete ( tbl_name VARCHAR2, id_name VARCHAR2, oid_val number, d_vts TIMESTAMP, d_vte TIMESTAMP) AS
-    --variables
-    a_vts TIMESTAMP;
-    a_vte TIMESTAMP;
-    op_type NUMBER;
-    sql_v VARCHAR2(255);
-    sql_where VARCHAR2(255);
-    new_id NUMBER;
-    c_id_val NUMBER;
-    id_val VARCHAR2(30);
-    --cursor
-    c_get_ids SYS_REFCURSOR;
-    --exceptions
-    INCORRECT_INTERVAL EXCEPTION;
-BEGIN
-    IF (tbl_name = 'objects') THEN
-        OPEN c_get_ids FOR
-            SELECT object_id FROM objects WHERE oid = oid_val;
-    ELSIF (tbl_name = 'ownership') THEN
-        OPEN c_get_ids FOR
-            SELECT ow.ownership_id FROM ownership ow JOIN objects ob ON ow.oid_fk = ob.object_id WHERE ob.oid = oid_val;
-    ELSE RAISE_APPLICATION_ERROR(-20001,tbl_name || ' is not known temporal table.');
-    END IF;
-    
-    LOOP --loop over all records with same oid = oid_val but different id
-    FETCH c_get_ids into c_id_val;
-    EXIT WHEN c_get_ids%notfound;
-    dbms_output.put_line('Delete interval on record with id = '||c_id_val);
-    id_val := to_char(c_id_val);
-    sql_v := 'SELECT vfrom, vto FROM @TBL_NAME ';
-    sql_v := REPLACE(sql_v, '@TBL_NAME', tbl_name);
-    ----
-    sql_where := ' WHERE @ID_NAME = @ID_VAL';
-    sql_where := REPLACE(sql_where, '@ID_NAME', id_name);
-    sql_where := REPLACE(sql_where, '@ID_VAL', id_val);
-    ----
-    sql_v := sql_v || sql_where;
-
-    EXECUTE IMMEDIATE  sql_v  INTO a_vts, a_vte; --find out interval range and save to variables
-    dbms_output.put_line(a_vts || a_vte);
-
-    op_type := validinterval_type(a_vts, a_vte, d_vts, d_vte);
-    dbms_output.put_line(op_type);
-
-    IF op_type = -1 then
-        RAISE_APPLICATION_ERROR(-20002,'Start of interval has to be earlier than end of the interval');
-    ELSIF op_type = 1 then
-        dbms_output.put_line('Delete nothing, interval out of range');
-    ELSIF op_type = 2 THEN --delete end of interval -----XXX
-        update_vto(tbl_name, id_name, id_val, d_vts);
-    ELSIF op_type = 3 THEN --delete inside -----XXXXX-----
-        declare
-            r_objects objects%ROWTYPE;
-            r_ownership ownership%ROWTYPE;
-        begin
-            update_vto(tbl_name, id_name, id_val, d_vts);
-            IF tbl_name = 'objects' THEN 
-                --------- OBJECTS ----------
-                SELECT * INTO r_objects FROM objects WHERE object_id = id_val;
-                new_id := insert_object ( r_objects.shape, r_objects.title, r_objects.object_type, r_objects.oid, d_vte, a_vte); --end of interval with old data
-            ELSIF tbl_name = 'ownership' THEN            
-                --------- OWNERSHIP --------
-                SELECT * INTO r_ownership FROM ownership WHERE ownership_id = id_val;
-                new_id := insert_ownership (r_ownership.owner_fk, r_ownership.oid_fk, r_ownership.vfrom, r_ownership.vto);
-            ELSE RAISE_APPLICATION_ERROR(-20001,tbl_name || ' is not known temporal table.');   
-            END IF;
-            dbms_output.put_line('new data inserted with id='|| new_id);
-        end;
-    ELSIF op_type = 4 THEN -- delete all XXXXX
-        delete_all(tbl_name, id_name, id_val);
-    ELSIF op_type = 5 THEN -- delete start of interval XXXX-----
-        update_vfrom(tbl_name, id_name, id_val, d_vte);
-    END IF;
-    END LOOP;
-    CLOSE c_get_ids;
-    commit;
-END;
-/
-
-CREATE OR REPLACE FUNCTION insert_object (
-    shape SDO_GEOMETRY,
-    title VARCHAR2,
-    object_type VARCHAR2,
-    oid_val NUMBER,
-    vfrom TIMESTAMP,
-    vto TIMESTAMP )
-    RETURN NUMBER AS
-    new_id number;
-
-BEGIN
-    INSERT INTO objects (shape, title, object_type, oid, vfrom, vto)
-    VALUES(shape, title, object_type, oid_val, vfrom, vto)
-    RETURNING object_id INTO new_id;
-    return new_id;
-END insert_object;
-/
-
 CREATE OR REPLACE FUNCTION insert_ownership_cmd (
-    owner_fk NUMBER,
-    oid_fk NUMBER,
-    i_vts TIMESTAMP,
-    i_vte TIMESTAMP )
+    owner_fk_v NUMBER,
+    oid_fk_v NUMBER,
+    i_vts_v TIMESTAMP,
+    i_vte_v TIMESTAMP )
     RETURN NUMBER AS
 new_id NUMBER;
 BEGIN 
     INSERT INTO ownership (owner_fk, oid_fk, vfrom, vto)
-        VALUES ( owner_fk,oid_fk, i_vts, i_vte) 
+        VALUES ( owner_fk_v, oid_fk_v, i_vts_v, i_vte_v) 
             RETURNING ownership_id INTO new_id;
     RETURN new_id;
 END;
@@ -417,7 +320,7 @@ END;
 
 CREATE OR REPLACE PROCEDURE insert_ownership (
     owner_fk_v NUMBER,
-    oid_fk_v NUMBER,
+    oid_fk_v NUMBER, --this is object_id of some object NOT his OID
     vfrom_v TIMESTAMP,
     vto_v TIMESTAMP ) AS
 --DECLARE
@@ -479,7 +382,9 @@ BEGIN
     END LOOP; --CURSOR END
     CLOSE c_ids_objects;
     
-    IF min_vts = i_vts AND max_vte = i_vte  THEN
+    IF min_vts = NULL OR max_vte = NULL THEN
+        inserted_whole := false;
+    ELSIF min_vts = i_vts AND max_vte = i_vte  THEN
         inserted_whole := true;
     END IF;
     IF inserted_whole = false THEN
@@ -517,11 +422,109 @@ BEGIN
 END;
 /
 
+CREATE OR REPLACE PROCEDURE t_delete ( tbl_name VARCHAR2, id_name VARCHAR2, oid_val number, d_vts TIMESTAMP, d_vte TIMESTAMP) AS
+    --variables
+    a_vts TIMESTAMP;
+    a_vte TIMESTAMP;
+    op_type NUMBER;
+    sql_v VARCHAR2(255);
+    sql_where VARCHAR2(255);
+    new_id NUMBER;
+    c_id_val NUMBER;
+    id_val VARCHAR2(30);
+    --cursor
+    c_get_ids SYS_REFCURSOR;
+    --exceptions
+    INCORRECT_INTERVAL EXCEPTION;
+BEGIN
+    IF (tbl_name = 'objects') THEN
+        OPEN c_get_ids FOR
+            SELECT object_id FROM objects WHERE oid = oid_val;
+    ELSIF (tbl_name = 'ownership') THEN
+        OPEN c_get_ids FOR
+            SELECT ow.ownership_id FROM ownership ow JOIN objects ob ON ow.oid_fk = ob.object_id WHERE ob.oid = oid_val; --oid_val is oid of object...not his id primary key
+    ELSE RAISE_APPLICATION_ERROR(-20001,tbl_name || ' is not known temporal table.');
+    END IF;
+    
+    LOOP --loop over all records with same oid = oid_val but different id
+    FETCH c_get_ids into c_id_val;
+    EXIT WHEN c_get_ids%notfound;
+    dbms_output.put_line('Delete interval on record with id = '||c_id_val);
+    id_val := to_char(c_id_val);
+    sql_v := 'SELECT vfrom, vto FROM @TBL_NAME ';
+    sql_v := REPLACE(sql_v, '@TBL_NAME', tbl_name);
+    ----
+    sql_where := ' WHERE @ID_NAME = @ID_VAL';
+    sql_where := REPLACE(sql_where, '@ID_NAME', id_name);
+    sql_where := REPLACE(sql_where, '@ID_VAL', id_val);
+    ----
+    sql_v := sql_v || sql_where;
 
-execute insert_ownership(1,3, TO_TIMESTAMP('1996-12-01 09:03:20.559000', 'YYYY-MM-DD HH24:MI:SS.FF6'),TO_TIMESTAMP('1999-12-01 09:03:20.559000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+    EXECUTE IMMEDIATE  sql_v  INTO a_vts, a_vte; --find out interval range and save to variables
+    dbms_output.put_line(a_vts || a_vte);
+
+    op_type := validinterval_type(a_vts, a_vte, d_vts, d_vte);
+    dbms_output.put_line(op_type);
+
+    IF op_type = -1 then
+        RAISE_APPLICATION_ERROR(-20002,'Start of interval has to be earlier than end of the interval');
+    ELSIF op_type = 1 then
+        dbms_output.put_line('Delete nothing, interval out of range');
+    ELSIF op_type = 2 THEN --delete end of interval -----XXX
+        update_vto(tbl_name, id_name, id_val, d_vts);
+    ELSIF op_type = 3 THEN --delete inside -----XXXXX-----
+        declare
+            r_objects objects%ROWTYPE;
+            r_ownership ownership%ROWTYPE;
+        begin
+            update_vto(tbl_name, id_name, id_val, d_vts);
+            IF tbl_name = 'objects' THEN 
+                --------- OBJECTS ----------
+                SELECT * INTO r_objects FROM objects WHERE object_id = id_val;
+                new_id := insert_object ( r_objects.shape, r_objects.title, r_objects.object_type, r_objects.oid, d_vte, a_vte); --end of interval with old data
+            ELSIF tbl_name = 'ownership' THEN            
+                --------- OWNERSHIP --------
+                SELECT * INTO r_ownership FROM ownership WHERE ownership_id = id_val;
+                insert_ownership (r_ownership.owner_fk, r_ownership.oid_fk, r_ownership.vfrom, r_ownership.vto);
+            ELSE RAISE_APPLICATION_ERROR(-20001,tbl_name || ' is not known temporal table.');   
+            END IF;
+            dbms_output.put_line('new data inserted with id='|| new_id);
+        end;
+    ELSIF op_type = 4 THEN -- delete all XXXXX
+        delete_all(tbl_name, id_name, id_val);
+    ELSIF op_type = 5 THEN -- delete start of interval XXXX-----
+        update_vfrom(tbl_name, id_name, id_val, d_vte);
+    END IF;
+    END LOOP;
+    CLOSE c_get_ids;
+    commit;
+    
+    IF (tbl_name = 'objects') THEN --Check referential integrity between temporal data: DELETE SAME INTERVAL FOR OWNERSHIP
+        t_delete( 'ownership' , 'ownership_id' , oid_val , d_vts , d_vte);
+    END IF;
+END t_delete;
+/
+
+CREATE OR REPLACE FUNCTION insert_object (
+    shape SDO_GEOMETRY,
+    title VARCHAR2,
+    object_type VARCHAR2,
+    oid_val NUMBER,
+    vfrom TIMESTAMP,
+    vto TIMESTAMP )
+    RETURN NUMBER AS
+    new_id number;
+
+BEGIN
+    INSERT INTO objects (shape, title, object_type, oid, vfrom, vto)
+    VALUES(shape, title, object_type, oid_val, vfrom, vto)
+    RETURNING object_id INTO new_id;
+    return new_id;
+END insert_object;
+/
 
 
-CREATE OR REPLACE PROCEDURE tUpdateObject(
+CREATE OR REPLACE PROCEDURE t_update_object(
     shape_v SDO_GEOMETRY,
     title_v VARCHAR2,
     object_type_v VARCHAR2,
@@ -532,8 +535,6 @@ CREATE OR REPLACE PROCEDURE tUpdateObject(
     a_vts TIMESTAMP;
     a_vte TIMESTAMP;
     op_type NUMBER;
-    sql_v VARCHAR2(255);
-    sql_where VARCHAR2(255);
     new_id NUMBER;
     id_val NUMBER;
     tbl_name VARCHAR(20);
@@ -564,6 +565,7 @@ BEGIN
     ELSIF op_type = 2 THEN --delete end of interval -----XXX + insert deleted interval as new with updated data
         update_vto(tbl_name, id_name, to_char(id_val), u_vts);
         new_id := insert_object ( shape_v, title_v, object_type_v, oid_val, u_vts, a_vte);
+        t_update_ownership( null, new_id, u_vts, a_vte);
         dbms_output.put_line('new data inserted with id='|| new_id);
     ELSIF op_type = 3 THEN --delete inside -----XXXXX----- + insert deleted interval as new with updated data
         declare
@@ -573,8 +575,10 @@ BEGIN
             --------- OBJECTS ----------
             SELECT * INTO r_objects FROM objects WHERE object_id = id_val;
             new_id := insert_object ( r_objects.shape, r_objects.title, r_objects.object_type, r_objects.oid, u_vte, a_vte); --end of interval with old data
+            t_update_ownership( null, new_id, u_vte, a_vte);
             dbms_output.put_line('new data inserted with id='|| new_id);
             new_id := insert_object(shape_v, title_v, object_type_v, oid_val, u_vts, u_vte); --inside interval with updated data
+            t_update_ownership( null, new_id, u_vts, u_vte);
             dbms_output.put_line('new data inserted with id='|| new_id);
         end;
     ELSIF op_type = 4 THEN -- update all XXXXX
@@ -583,12 +587,87 @@ BEGIN
     ELSIF op_type = 5 THEN -- update start of interval XXXX-----
         update_vfrom(tbl_name, id_name, to_char(id_val), u_vte);
         new_id := insert_object(shape_v, title_v, object_type_v, oid_val, a_vts, u_vte); --inside interval with updated data
+        t_update_ownership( null, new_id, a_vts, u_vte);
+
         dbms_output.put_line('new data inserted with id='|| new_id);
     END IF;
     END LOOP;
     CLOSE c_ids;
     commit;
-END tUpdateObject;
+
+END t_update_object;
+/
+
+CREATE OR REPLACE PROCEDURE t_update_ownership(
+    owner_fk_v IN OUT NUMBER,
+    oid_fk_v NUMBER, --this is object_id of some object, NOT OID
+    u_vts TIMESTAMP,
+    u_vte TIMESTAMP) AS
+    --variables
+    a_vts TIMESTAMP;
+    a_vte TIMESTAMP;
+    op_type NUMBER;
+    new_id NUMBER;
+    id_val NUMBER;
+    tbl_name VARCHAR(20);
+    id_name VARCHAR(20);
+--cursor
+    CURSOR c_ids IS SELECT ow.ownership_id 
+                    FROM ownership ow JOIN objects ob ON ow.oid_fk = ob.object_id 
+                    WHERE ob.oid 
+                    IN (    SELECT ob2.oid 
+                            FROM ownership ow2 JOIN objects ob2 ON ow2.oid_fk = ob2.object_id 
+                            WHERE ow2.oid_fk = oid_fk_v);
+--exceptions
+    INCORRECT_INTERVAL EXCEPTION;
+BEGIN
+    tbl_name := 'ownership';
+    id_name := 'ownership_id';
+
+    OPEN c_ids;
+    LOOP 
+    FETCH c_ids into id_val;
+    EXIT WHEN c_ids%notfound;
+    dbms_output.put_line('Updating interval on record with id = '|| id_val);
+    SELECT vfrom, vto INTO a_vts, a_vte FROM ownership WHERE ownership_id = id_val;
+    dbms_output.put_line(a_vts || a_vte);
+    SELECT COALESCE ( owner_fk_v, owner_fk) INTO owner_fk_v FROM ownership WHERE ownership_id = id_val; --if null use old value
+    op_type := validinterval_type(a_vts, a_vte, u_vts, u_vte);
+    dbms_output.put_line('operation type: ' || op_type);
+
+    IF op_type = -1 then
+        RAISE INCORRECT_INTERVAL;
+    ELSIF op_type = 1 then
+        dbms_output.put_line('Update nothing, interval out of range');
+    ELSIF op_type = 2 THEN --delete end of interval -----XXX + insert deleted interval as new with updated data
+        update_vto(tbl_name, id_name, to_char(id_val), u_vts);
+        insert_ownership(owner_fk_v, oid_fk_v, u_vts, a_vte);
+        dbms_output.put_line('new data inserted with id='|| new_id);
+    ELSIF op_type = 3 THEN --delete inside -----XXXXX----- + insert deleted interval as new with updated data
+        declare
+            r_ownership ownership%ROWTYPE;
+        begin
+            update_vto(tbl_name, id_name, to_char(id_val), u_vts);
+            --------- OBJECTS ----------
+            SELECT * INTO r_ownership FROM ownership WHERE ownership_id = id_val;
+            insert_ownership(r_ownership.owner_fk, r_ownership.oid_fk,  u_vte, a_vte);
+            dbms_output.put_line('new data inserted with id='|| new_id);
+            insert_ownership(owner_fk_v, oid_fk_v,  u_vts, u_vte);
+            dbms_output.put_line('new data inserted with id='|| new_id);
+        end;
+    ELSIF op_type = 4 THEN -- update all XXXXX
+        UPDATE ownership SET owner_fk = owner_fk_v, oid_fk = oid_fk_v WHERE ownership_id = id_val;
+        dbms_output.put_line('updating whole data for object with id= '|| id_val);
+    ELSIF op_type = 5 THEN -- update start of interval XXXX-----
+        update_vfrom(tbl_name, id_name, to_char(id_val), u_vte);
+        insert_ownership(owner_fk_v, oid_fk_v,  a_vts, u_vte);
+        dbms_output.put_line('new data inserted with id='|| new_id);
+    END IF;
+    END LOOP;
+    CLOSE c_ids;
+    commit;
+END t_update_ownership;
+/
 
 
 /************* INSERTS *****************/
