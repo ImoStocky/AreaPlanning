@@ -8,6 +8,7 @@ import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 
 import javax.swing.*;
@@ -26,7 +27,7 @@ public class AppController implements  MarkedChangeListener {
     @FXML private Tab multimediaTab;
     @FXML private Tab filterTab;
     @FXML private Tab SDOTab;
-    @FXML private Tab spatalQueryTab;
+    @FXML private Tab spatialQueryTab;
 
 
     /************* nested controllers ***************/
@@ -36,7 +37,7 @@ public class AppController implements  MarkedChangeListener {
     @FXML private FilterController filterTabPageController;
 
     @FXML private SpatialController SDOTabPageController;
-    @FXML private SpatialQueryController spatialQueryController;
+    @FXML private SpatialQueryController spatialQueryTabController;
 
 
 
@@ -49,6 +50,8 @@ public class AppController implements  MarkedChangeListener {
         final SwingNode swingNode = new SwingNode();
         createAndSetSwingContent(swingNode);
         initMCListeners();
+
+        SDOTabPageController = new SpatialController();
 
         swingNode.setContent(SDOTabPageController.getView());
         try {

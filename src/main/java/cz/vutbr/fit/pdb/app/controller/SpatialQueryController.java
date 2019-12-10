@@ -4,37 +4,48 @@ import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.control.ComboBox;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 
-import java.awt.*;
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
 public class SpatialQueryController implements Initializable {
 
+    AppController appCtl;
     @FXML AnchorPane root;
     @FXML TextField op1Id;
     @FXML TextField op2Id;
     @FXML TextField resDistance;
     @FXML TextField resNearestDistance;
     @FXML TextField resSumArea;
-    @FXML ComboBox<ObjectEntity.ObjectType> opContainsTypeBox;
-    @FXML ComboBox<ObjectEntity.ObjectType> opSumAreaTypeBox;
-    @FXML ComboBox<ObjectEntity.ObjectType> opInteractsType1Box;
-    @FXML ComboBox<ObjectEntity.ObjectType> opInteractsType2Box;
-    @FXML ComboBox<String> opInteractsInteractionBox;
+    @FXML ChoiceBox<ObjectEntity.ObjectType> opContainsTypeBox;
+    @FXML ChoiceBox<ObjectEntity.ObjectType> opSumAreaTypeBox;
+    @FXML ChoiceBox<ObjectEntity.ObjectType> opInteractsType1Box;
+    @FXML ChoiceBox<ObjectEntity.ObjectType> opInteractsType2Box;
+    @FXML ChoiceBox<String> opInteractsInteractionBox;
     @FXML ToggleButton opSelectionToggle;
 
     @FXML TableColumn qRIds;
     @FXML TableColumn qRTitles;
     TableColumn qRShapes;
 
+    public void setAppContorller(AppController appController) {
+        this.appCtl = appController;
+    }
+
+
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+
         opContainsTypeBox.setItems(FXCollections.observableArrayList(ObjectEntity.ObjectType.values()));
         opSumAreaTypeBox.setItems(FXCollections.observableArrayList(ObjectEntity.ObjectType.values()));
         opInteractsType1Box.setItems(FXCollections.observableArrayList(ObjectEntity.ObjectType.values()));
@@ -42,6 +53,7 @@ public class SpatialQueryController implements Initializable {
 
         opInteractsInteractionBox.setItems(FXCollections.observableArrayList("TOUCH", "OVERLAPBDYDISJOINT",
                 "OVERLAPBDYINTERSECT", "EQUAL", "INSIDE", "COVEREDBY", "CONTAINS", "COVERS", "ANYINTERACT", "ON"));
+
     }
     
     @FXML
