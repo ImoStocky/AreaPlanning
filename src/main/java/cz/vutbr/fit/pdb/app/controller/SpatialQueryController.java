@@ -17,9 +17,10 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
-public class SpatialQueryController implements Initializable {
+public class SpatialQueryController implements Initializable, MarkedChangeListener {
 
-    AppController appCtl;
+    AppController appController;
+
     @FXML AnchorPane root;
     @FXML TextField op1Id;
     @FXML TextField op2Id;
@@ -37,11 +38,9 @@ public class SpatialQueryController implements Initializable {
     @FXML TableColumn qRTitles;
     TableColumn qRShapes;
 
-    public void setAppContorller(AppController appController) {
-        this.appCtl = appController;
+    public void setAppController(AppController appController) {
+        this.appController = appController;
     }
-
-
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -63,5 +62,10 @@ public class SpatialQueryController implements Initializable {
     }
 
     public void queryInteracts(ActionEvent actionEvent) {
+    }
+
+    @Override
+    public void markedChanged(ObjectEntity selectedObject) {
+
     }
 }

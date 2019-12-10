@@ -18,6 +18,7 @@ import java.util.List;
 
 public class AppController implements  MarkedChangeListener {
 
+    public AnchorPane spatialQueryTabController;
     @FXML private TabPane rightTabPane;
     @FXML private BorderPane appPane;
     @FXML public TextField textOutputField;
@@ -26,9 +27,9 @@ public class AppController implements  MarkedChangeListener {
     @FXML private Tab ownershipTab;
     @FXML private Tab multimediaTab;
     @FXML private Tab filterTab;
-    @FXML private Tab SDOTab;
     @FXML private Tab spatialQueryTab;
 
+    @FXML private AnchorPane spatialPane;
 
     /************* nested controllers ***************/
     @FXML private OwnershipController ownershipTabPageController;
@@ -36,29 +37,34 @@ public class AppController implements  MarkedChangeListener {
     @FXML private InformationsController informationTabPageController;
     @FXML private FilterController filterTabPageController;
 
-    @FXML private SpatialController SDOTabPageController;
-    @FXML private SpatialQueryController spatialQueryTabController;
+    @FXML private SpatialController spatialPaneController;
+    @FXML private SpatialQueryController spatialQueryTabPageController;
 
 
 
     List<ObjectEntity> objectEntities;
     private ObjectEntity selectedObject = null;
+    protected PersistenceManager pm;
 
-    protected PersistenceManager pm = new PersistenceManager();
+    @FXML
+    public void initialize() {
+        pm = new PersistenceManager();
+    }
 
-    public void inializeSpatialPane(Connection dbc, boolean initObjects) {
+
+    public void initializeSpatialPane(Connection dbc, boolean initObjects) {
+
         final SwingNode swingNode = new SwingNode();
         createAndSetSwingContent(swingNode);
         initMCListeners();
 
-        SDOTabPageController = new SpatialController();
 
-        swingNode.setContent(SDOTabPageController.getView());
+        swingNode.setContent(spatialPaneController.getView());
         try {
             //if(initObjects == true) {
                 objectEntities = (List<ObjectEntity>) pm.pull(new ObjectEntity(null));
-                SDOTabPageController.setModel(objectEntities);
-                SDOTabPageController.getView().repaint();
+                spatialPaneController.setModel(objectEntities);
+                spatialPaneController.getView().repaint();
             ///}
         } catch (Exception e) {
             this.setTextOutputField("Error: Unable to initialize objects from database.");
@@ -71,17 +77,19 @@ public class AppController implements  MarkedChangeListener {
 
     public void initAppPane() {
         appPane.setRight(rightTabPane);
-        appPane.setLeft(null);
+        appPane.setLeft(spatialPane);
         appPane.setCenter(null);
         appPane.setBottom(textOutputField);
     }
 
     private void initMCListeners() {
-        SDOTabPageController.addListener(this);
-        SDOTabPageController.addListener(multimediaTabPageController);
-        SDOTabPageController.addListener(informationTabPageController);
-        SDOTabPageController.addListener(ownershipTabPageController);
-        SDOTabPageController.addListener(filterTabPageController);
+        spatialPaneController.addListener(this);
+        spatialPaneController.addListener(multimediaTabPageController);
+        spatialPaneController.addListener(informationTabPageController);
+        spatialPaneController.addListener(ownershipTabPageController);
+        spatialPaneController.addListener(filterTabPageController);
+        spatialPaneController.addListener(spatialQueryTabPageController);
+
     }
 
     private void sendAppToNestedControllers(){
@@ -90,8 +98,8 @@ public class AppController implements  MarkedChangeListener {
         informationTabPageController.setAppController(this);
         ownershipTabPageController.setAppController(this);
         filterTabPageController.setAppController(this);
-        SDOTabPageController.setAppController(this);
-
+        spatialQueryTabPageController.setAppController(this);
+        spatialPaneController.setAppController(this);
     }
 
     private void createAndSetSwingContent(final SwingNode swingNode) {
@@ -111,7 +119,7 @@ public class AppController implements  MarkedChangeListener {
     @Override
     public void markedChanged(ObjectEntity selectedObject) {
         this.selectedObject = selectedObject;
-        setTextOutputField("Selected object with id "+ SDOTabPageController.getMarked().getId());
+        setTextOutputField("Selected object with id "+ spatialPaneController.getMarked().getId());
     }
 
     public void multimediaTabChange() {
@@ -139,17 +147,12 @@ public class AppController implements  MarkedChangeListener {
         } //else nothing, you are leaving tab
     }
 
-    public void SDOTabChange() {
-        if(SDOTab.isSelected()) {
-
-        }
-    }
 
     public int getSelectedTabIdx() {
         return rightTabPane.getSelectionModel().getSelectedIndex();
     }
 
-    public static Timestamp getNow(){
+    public static Timestamp getNow() {
         return new Timestamp(System.currentTimeMillis());
     }
 
@@ -157,7 +160,7 @@ public class AppController implements  MarkedChangeListener {
         return Timestamp.valueOf(String.format("9999-12-31 23:59:59"));
     }
 
-    public Timestamp getTimeFromField(DatePicker field){
+    public Timestamp getTimeFromField(DatePicker field) {
         return field.getValue() != null ? Timestamp.valueOf(field.getValue().atStartOfDay()) : null;
     }
 
@@ -165,6 +168,5 @@ public class AppController implements  MarkedChangeListener {
     }
 
     public class InitException extends Exception {
-
     }
 }

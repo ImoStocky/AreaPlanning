@@ -1,5 +1,4 @@
 package cz.vutbr.fit.pdb.app.controller;
-import cz.vutbr.fit.pdb.app.App;
 import cz.vutbr.fit.pdb.app.model.Entity;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -13,10 +12,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
-import java.awt.*;
-import java.io.IOException;
 import java.sql.Connection;
-import java.sql.SQLException;
 
 public class LoginController {
 
@@ -63,7 +59,7 @@ public class LoginController {
             Parent root = loader.load();
             AppController appController = loader.getController();
             appController.initAppPane();
-            appController.inializeSpatialPane(conn,initCheckbox.isSelected());
+            appController.initializeSpatialPane(conn, initCheckbox.isSelected());
 
             Scene scene = new Scene(root);
             stage.setScene(scene);
