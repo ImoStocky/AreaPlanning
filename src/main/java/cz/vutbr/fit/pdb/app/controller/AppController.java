@@ -12,77 +12,92 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 
 import javax.swing.*;
+import java.io.BufferedReader;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Timestamp;
 import java.util.List;
 
 public class AppController implements  MarkedChangeListener {
 
     public AnchorPane spatialQueryTabController;
-    @FXML private TabPane rightTabPane;
-    @FXML private BorderPane appPane;
-    @FXML public TextField textOutputField;
+    @FXML
+    private TabPane rightTabPane;
+    @FXML
+    private BorderPane appPane;
+    @FXML
+    public TextField textOutputField;
     /************** tabs **************************/
-    @FXML private Tab informationTab;
-    @FXML private Tab ownershipTab;
-    @FXML private Tab multimediaTab;
-    @FXML private Tab filterTab;
-    @FXML private Tab spatialQueryTab;
+    @FXML
+    private Tab informationTab;
+    @FXML
+    private Tab ownershipTab;
+    @FXML
+    private Tab multimediaTab;
+    @FXML
+    private Tab filterTab;
+    @FXML
+    private Tab spatialQueryTab;
 
-    @FXML private AnchorPane spatialPane;
+    @FXML
+    private AnchorPane spatialPane;
 
     /************* nested controllers ***************/
-    @FXML private OwnershipController ownershipTabPageController;
-    @FXML private MultimediaController multimediaTabPageController;
-    @FXML private InformationsController informationTabPageController;
-    @FXML private FilterController filterTabPageController;
+    @FXML
+    private OwnershipController ownershipTabPageController;
+    @FXML
+    private MultimediaController multimediaTabPageController;
+    @FXML
+    private InformationsController informationTabPageController;
+    @FXML
+    private FilterController filterTabPageController;
 
-    @FXML private SpatialController spatialPaneController;
-    @FXML private SpatialQueryController spatialQueryTabPageController;
-
-
+    @FXML
+    private SpatialController spatialPaneController;
+    @FXML
+    private SpatialQueryController spatialQueryTabPageController;
 
     List<ObjectEntity> objectEntities;
     private ObjectEntity selectedObject = null;
+
     protected PersistenceManager pm;
 
     @FXML
     public void initialize() {
-        pm = new PersistenceManager();
-    }
 
-
-    public void initializeSpatialPane(Connection dbc, boolean initObjects) {
-
-        final SwingNode swingNode = new SwingNode();
-        createAndSetSwingContent(swingNode);
-        initMCListeners();
-
-
-        swingNode.setContent(spatialPaneController.getView());
-        try {
-            //if(initObjects == true) {
-                objectEntities = (List<ObjectEntity>) pm.pull(new ObjectEntity(null));
-                spatialPaneController.setModel(objectEntities);
-                spatialPaneController.getView().repaint();
-            ///}
-        } catch (Exception e) {
-            this.setTextOutputField("Error: Unable to initialize objects from database.");
-        }
-        finally {
-            appPane.setCenter(swingNode);
-            sendAppToNestedControllers();
-        }
-    }
-
-    public void initAppPane() {
         appPane.setRight(rightTabPane);
         appPane.setLeft(spatialPane);
         appPane.setCenter(null);
         appPane.setBottom(textOutputField);
+
+        final SwingNode swingNode = new SwingNode();
+        createAndSetSwingContent(swingNode);
+
+        swingNode.setContent(spatialPaneController.getView());
+        appPane.setCenter(swingNode);
+
+        sendAppToNestedControllers();
+        initMCListeners();
+
+        pm = new PersistenceManager();
+
+        try {
+            //if(initObjects == true) {
+            objectEntities = (List<ObjectEntity>) pm.pull(new ObjectEntity(null));
+            spatialPaneController.setModel(objectEntities);
+            spatialPaneController.getView().repaint();
+            ///}
+        } catch (Exception e) {
+            this.setTextOutputField("Error: Unable to initialize objects from database.");
+        }
     }
 
     private void initMCListeners() {
+
+        spatialPaneController.removeListeners();
         spatialPaneController.addListener(this);
         spatialPaneController.addListener(multimediaTabPageController);
         spatialPaneController.addListener(informationTabPageController);
@@ -92,7 +107,7 @@ public class AppController implements  MarkedChangeListener {
 
     }
 
-    private void sendAppToNestedControllers(){
+    private void sendAppToNestedControllers() {
 
         multimediaTabPageController.setAppController(this);
         informationTabPageController.setAppController(this);
@@ -106,7 +121,7 @@ public class AppController implements  MarkedChangeListener {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                JPanel panel = new SpatialView(500,500);
+                JPanel panel = new SpatialView(500, 500);
                 swingNode.setContent(panel);
             }
         });
@@ -119,32 +134,35 @@ public class AppController implements  MarkedChangeListener {
     @Override
     public void markedChanged(ObjectEntity selectedObject) {
         this.selectedObject = selectedObject;
-        setTextOutputField("Selected object with id "+ spatialPaneController.getMarked().getId());
+        setTextOutputField("Selected object with id " + spatialPaneController.getMarked().getId());
     }
 
     public void multimediaTabChange() {
-        if(multimediaTab.isSelected()) {
+        if (multimediaTab.isSelected()) {
             multimediaTabPageController.getMultimediaForObject();
         } //else nothing, you are leaving tab
     }
 
     public void informationTabChange() {
-        if(informationTab.isSelected()) {
+        if (informationTab.isSelected()) {
             informationTabPageController.getObjectInformations();
         } //else nothing, you are leaving tab
     }
 
     public void ownershipTabChange() {
-        if(ownershipTab.isSelected()) {
-           ownershipTabPageController.getOwnersForObject();
+        if (ownershipTab.isSelected()) {
+            ownershipTabPageController.getOwnersForObject();
             ownershipTabPageController.setOwnershipDropdown();
         } //else nothing, you are leaving tab
     }
 
     public void filterTabChange() {
-        if(filterTab.isSelected()) {
-           // multimediaTabPageController.getMultimediaForObject();
+        if (filterTab.isSelected()) {
+            // multimediaTabPageController.getMultimediaForObject();
         } //else nothing, you are leaving tab
+    }
+
+    public void spatialQueryTabChange(Event event) {
     }
 
 
@@ -164,9 +182,38 @@ public class AppController implements  MarkedChangeListener {
         return field.getValue() != null ? Timestamp.valueOf(field.getValue().atStartOfDay()) : null;
     }
 
-    public void spatialQueryTabChange(Event event) {
+    public class InitException extends Exception {
+        @Override
+        public String getMessage() {
+            return "Error: Could not initialize model!\n" + super.getMessage();
+        }
     }
 
-    public class InitException extends Exception {
+
+    public void initModel() throws InitException {
+        try {
+            Connection conn = DBConnection.getInstance();
+            Statement st = conn.createStatement();
+            FileReader input = new FileReader(getClass().getClassLoader().getResource("/dbsource/Model.sql").getFile());
+            BufferedReader br = new BufferedReader(input);
+            String query = br.toString();
+            st.executeQuery(query);
+            return;
+        } catch (SQLException e) {
+            setTextOutputField("Failed to init model! ://");
+            System.err.println(e.getMessage());
+        } catch (FileNotFoundException e) {
+            setTextOutputField("Could not find resource Model.sql");
+        } finally {
+            throw new InitException();
+        }
+    }
+
+    public void addResultLayer(List<ObjectEntity> qRes) {
+        spatialPaneController.addResultLayer(qRes);
+    }
+
+    public void clearResultLayers() {
+        spatialPaneController.clearResultLayers();
     }
 }

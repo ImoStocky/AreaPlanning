@@ -32,13 +32,15 @@ public class App extends Application {
     private Stage primaryStage;
     private BorderPane rootLayout;
 
+    AppController appPaneController;
+    LoginController loginDialogController;
+
     @Override
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
         this.primaryStage.setTitle("TestApp");
 
         initRootLayout();
-
         showLoginPane();
     }
 
@@ -51,10 +53,10 @@ public class App extends Application {
             FXMLLoader loader = new FXMLLoader();
             loader.setLocation(getClass().getResource("/fxml/App.fxml"));
             rootLayout = (BorderPane) loader.load();
-            // Show the scene containing the root layout.
+            appPaneController = loader.getController();
             Scene scene = new Scene(rootLayout);
             primaryStage.setScene(scene);
-            primaryStage.show();
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -69,14 +71,21 @@ public class App extends Application {
             FXMLLoader loader = new FXMLLoader();
             loader.setLocation(getClass().getResource("/fxml/LoginPane.fxml"));
             GridPane loginPane = (GridPane) loader.load();
+
+            rootLayout.setLeft(null);
             rootLayout.setRight(null);
-            rootLayout.setBottom(null);
+            //rootLayout.setBottom(null);
             rootLayout.setCenter(loginPane);
+            primaryStage.show();
+
+            //skip login
+            loginDialogController = loader.getController();
+            loginDialogController.setAppController(appPaneController);
+            loginDialogController.handleSubmitButtonAction(null);
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
-
 
     /**
      * Returns the main stage.
@@ -90,7 +99,6 @@ public class App extends Application {
     public static void main(String[] args) {
         launch(args);
     }
-
 
     public EventHandler<WindowEvent> getCloseSystemEvent() {
         return new EventHandler<WindowEvent>() {

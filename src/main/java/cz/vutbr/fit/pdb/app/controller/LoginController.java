@@ -1,4 +1,5 @@
 package cz.vutbr.fit.pdb.app.controller;
+import cz.vutbr.fit.pdb.app.App;
 import cz.vutbr.fit.pdb.app.model.Entity;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -16,6 +17,7 @@ import java.sql.Connection;
 
 public class LoginController {
 
+    private AppController appPaneController;
     private boolean isLoggedIn = false;
     private Connection connection;
 
@@ -33,18 +35,23 @@ public class LoginController {
 
     @FXML private CheckBox initCheckbox;
 
-    @FXML protected void handleSubmitButtonAction(ActionEvent event) {
+    @FXML void initialize() {
+        initCheckbox.setSelected(false);
+    }
+
+    @FXML public void handleSubmitButtonAction(ActionEvent event) {
         //For test purpose only
-        loginField.setText(System.getProperty("login"));
-        passwordField.setText(System.getProperty("password"));
+        if (loginField.getText().isEmpty()) {
+            loginField.setText(System.getProperty("login"));
+            passwordField.setText(System.getProperty("password"));
+        }
 
         actiontarget.setText("");
         if(loginField.getText().trim().isEmpty() || passwordField.getText().trim().isEmpty()) {
             actiontarget.setText("Please specify login and password!");
             return;
         }
-        Node node = (Node) event.getSource();
-        final Stage stage = (Stage) node.getScene().getWindow();
+
         try {
             Connection conn = DBConnection.setConnection(
                 loginField.getText(),
@@ -55,20 +62,24 @@ public class LoginController {
                 );
 
             Entity.setConnection(conn);
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/App.fxml"));
-            Parent root = loader.load();
-            AppController appController = loader.getController();
-            appController.initAppPane();
-            appController.initializeSpatialPane(conn, initCheckbox.isSelected());
 
-            Scene scene = new Scene(root);
-            stage.setScene(scene);
-            stage.show();
-            stage.centerOnScreen();
-
+            if (initCheckbox.isSelected()){
+                try {
+                    appPaneController.initModel();
+                } catch (AppController.InitException ie) {
+                    actiontarget.setText(ie.getMessage());
+                    return;
+                }
+            }
+            appPaneController.initialize(); //same as one after FXML is run
         }
+
         catch (Exception e) {
             actiontarget.setText(e.getMessage());
         }
+    }
+
+    public void setAppController(AppController appPaneController) {
+        this.appPaneController = appPaneController;
     }
 }

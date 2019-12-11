@@ -23,6 +23,7 @@ import java.util.List;
 
 interface MarkedChangeListener {
     void markedChanged(ObjectEntity selectedObject);
+    //void selectionChanged(JGeometry selection);
 }
 
 public class SpatialController {
@@ -57,6 +58,18 @@ public class SpatialController {
         newType = newChoice.getValue();
     }
 
+    public void removeListeners() {
+        mcListeners.clear();
+    }
+
+    public void clearResultLayers() {
+        panel.results.clear();
+    }
+
+    public void addResultLayer(List<ObjectEntity> qRes) {
+        panel.results.add(qRes);
+    }
+
     //To define action transitions - behaviour will be described by some kind of graph ?j
     enum ActionMode {
         VIEW, SELECT, EDIT_BEGIN, EDIT, EDIT_MOVE, NEW, DELETE, MOVE
@@ -79,14 +92,12 @@ public class SpatialController {
         mode = ActionMode.VIEW;
 
         pm = new PersistenceManager();
-
     }
 
     @FXML
     public void initialize(){
         newChoice.setItems(FXCollections.observableArrayList(SDOFactory.sdoShape.values()));
         setNewType(SDOFactory.sdoShape.CIRCLE);
-
     }
 
     public int selectShape(Point2D click, List<ObjectEntity> shapes) {
@@ -223,8 +234,6 @@ public class SpatialController {
                 public void mouseEntered(MouseEvent e) {
                     panel.grabFocus();
                 }
-
-
             }
         );
 

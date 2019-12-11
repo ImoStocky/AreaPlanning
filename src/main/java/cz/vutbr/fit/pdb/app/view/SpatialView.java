@@ -29,6 +29,7 @@ public class SpatialView extends JPanel {//implements keyListener {
     //Should be rather setModel than making public
     public List<List<ObjectEntity>> shapes;
     public List<JGeometry> control; //Multiple objects - visually depicted
+    public List<List<ObjectEntity>> results;
 
     public SpatialView(int xdim, int ydim) {
         super(true);

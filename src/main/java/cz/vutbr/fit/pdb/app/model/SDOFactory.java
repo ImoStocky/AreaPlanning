@@ -26,6 +26,7 @@ public class SDOFactory {
     }
 
 
+    //TODO make creation process better
 
 
     public static JGeometry pointsTojGeometry(double[] pts, sdoShape type) {
