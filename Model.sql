@@ -337,9 +337,9 @@ min_vts TIMESTAMP;
 max_vte TIMESTAMP;
 CURSOR c_ids_objects IS SELECT object_id 
                         FROM objects 
-                        WHERE oid IN (SELECT ob2.oid 
-                                      FROM ownership ow2 JOIN objects ob2 ON ow2.oid_fk = ob2.object_id 
-                                      WHERE ow2.oid_fk = oid_fk_v);
+                        WHERE oid IN (  SELECT oid 
+                                        FROM objects 
+                                        WHERE object_id = oid_fk_v);
 
 BEGIN
     i_vts := vfrom_v;
@@ -485,7 +485,7 @@ BEGIN
             ELSIF tbl_name = 'ownership' THEN            
                 --------- OWNERSHIP --------
                 SELECT * INTO r_ownership FROM ownership WHERE ownership_id = id_val;
-                insert_ownership (r_ownership.owner_fk, r_ownership.oid_fk, r_ownership.vfrom, r_ownership.vto);
+                insert_ownership (r_ownership.owner_fk, r_ownership.oid_fk, d_vte, a_vte);
             ELSE RAISE_APPLICATION_ERROR(-20001,tbl_name || ' is not known temporal table.');   
             END IF;
             dbms_output.put_line('new data inserted with id='|| new_id);
@@ -497,11 +497,11 @@ BEGIN
     END IF;
     END LOOP;
     CLOSE c_get_ids;
-    commit;
     
     IF (tbl_name = 'objects') THEN --Check referential integrity between temporal data: DELETE SAME INTERVAL FOR OWNERSHIP
         t_delete( 'ownership' , 'ownership_id' , oid_val , d_vts , d_vte);
     END IF;
+    commit;
 END t_delete;
 /
 
@@ -599,7 +599,7 @@ END t_update_object;
 /
 
 CREATE OR REPLACE PROCEDURE t_update_ownership(
-    owner_fk_v IN OUT NUMBER,
+    owner_fk_p NUMBER,
     oid_fk_v NUMBER, --this is object_id of some object, NOT OID
     u_vts TIMESTAMP,
     u_vte TIMESTAMP) AS
@@ -611,13 +611,14 @@ CREATE OR REPLACE PROCEDURE t_update_ownership(
     id_val NUMBER;
     tbl_name VARCHAR(20);
     id_name VARCHAR(20);
+    owner_fk_v NUMBER;
 --cursor
     CURSOR c_ids IS SELECT ow.ownership_id 
                     FROM ownership ow JOIN objects ob ON ow.oid_fk = ob.object_id 
                     WHERE ob.oid 
-                    IN (    SELECT ob2.oid 
-                            FROM ownership ow2 JOIN objects ob2 ON ow2.oid_fk = ob2.object_id 
-                            WHERE ow2.oid_fk = oid_fk_v);
+                    IN (    SELECT oid 
+                            FROM objects 
+                            WHERE object_id = owner_fk_p);
 --exceptions
     INCORRECT_INTERVAL EXCEPTION;
 BEGIN
@@ -631,7 +632,7 @@ BEGIN
     dbms_output.put_line('Updating interval on record with id = '|| id_val);
     SELECT vfrom, vto INTO a_vts, a_vte FROM ownership WHERE ownership_id = id_val;
     dbms_output.put_line(a_vts || a_vte);
-    SELECT COALESCE ( owner_fk_v, owner_fk) INTO owner_fk_v FROM ownership WHERE ownership_id = id_val; --if null use old value
+    SELECT COALESCE ( owner_fk_p, owner_fk) INTO owner_fk_v FROM ownership WHERE ownership_id = id_val; --if null use old value
     op_type := validinterval_type(a_vts, a_vte, u_vts, u_vte);
     dbms_output.put_line('operation type: ' || op_type);
 
