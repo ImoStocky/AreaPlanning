@@ -84,7 +84,7 @@ public class ObjectEntity extends SpatialEntity {
         this.oid = oid;
         this.vfrom = vfrom;
         this.vto = vto;
-        this.dirty = true;
+        setDirty(false);
     }
 
     public JGeometry getShape() {
@@ -92,6 +92,7 @@ public class ObjectEntity extends SpatialEntity {
     }
 
     public void setShape(JGeometry shape) {
+        setDirty(true);
         this.shape = shape;
     }
 
@@ -100,15 +101,19 @@ public class ObjectEntity extends SpatialEntity {
     }
 
     public void setTitle(String title) {
+        setDirty(true);
         this.title = title;
     }
 
     public ObjectType getObject_type() { return object_type; }
 
-    public void setObject_type(ObjectType object_type) { this.object_type = object_type; }
+    public void setObject_type(ObjectType object_type) {
+        setDirty(true);
+        this.object_type = object_type;
+    }
 
 
-        public static String getObjectTypeFromEnum(ObjectType type) {
+    public static String getObjectTypeFromEnum(ObjectType type) {
         return type.text;
     }
 
@@ -162,14 +167,15 @@ public class ObjectEntity extends SpatialEntity {
                 ps.setString(3, object_type.text);
 
                 if (vfrom==null) {
-                    ps.setTimestamp(4, now());
-                    ps.setTimestamp(5, future());
                     setVfrom(now());
-                    setVto(future());
-                } else {
-                    ps.setTimestamp(4, vfrom);
-                    ps.setTimestamp(5, vto);
                 }
+                if (vto==null) {
+                    setVto(future());
+                }
+
+                ps.setTimestamp(4, vfrom);
+                ps.setTimestamp(5, vto);
+
                 // try the update id the insert failed
 
                 int x = ps.executeUpdate();
@@ -179,7 +185,7 @@ public class ObjectEntity extends SpatialEntity {
                     setId(rs.getInt(1));
                     setOid(rs.getInt(2));
                 }
-
+                setDirty(false);
                 return id;
 
                 } catch (SQLException e) {
@@ -228,6 +234,7 @@ public class ObjectEntity extends SpatialEntity {
                 ps.setInt(1, id);
                 // try the update id the insert failed
                 ps.executeUpdate();
+                setDeleted(true);
         //    }
         //} catch (NotFoundException e) {
         } catch (SQLException e) {
@@ -446,9 +453,10 @@ public class ObjectEntity extends SpatialEntity {
     }
 
     //Selecting from object that are valid in database at same timeframe
-    final static String SQL_NEAREST = "SELECT SDO_GEOM.SDO_DISTANCE(a.shape, g.shape, 1) dist, g.object_id FROM " +
-            "objects a, objects g WHERE (a.object_id=? AND g.OBJECT_TYPE = ? and validinterval(a.vfrom,a.vto,g.vfrom,g.vto)=1) AND NOT EXISTS(" +
-            "select 1 from objects f" +
+    final static String SQL_NEAREST = "SELECT SDO_GEOM.SDO_DISTANCE(a.shape, g.shape, 1), g.object_id " +
+            "FROM objects a, objects g WHERE (a.object_id=? AND g.OBJECT_TYPE = ? and validinterval(a.vfrom,a.vto,g.vfrom,g.vto)=1) AND " +
+            "NOT EXISTS( " +
+            " select 1 from objects f " +
             " where (f.OBJECT_type = g.OBJECT_TYPE) and (g.oid <> f.oid) and " +
             "(SDO_GEOM.SDO_DISTANCE(a.shape, g.shape) > SDO_GEOM.SDO_DISTANCE(a.shape, f.shape)) " +
             ")"; //Smaller does not exist
@@ -456,7 +464,7 @@ public class ObjectEntity extends SpatialEntity {
         int nearest_id = -1;
         try (PreparedStatement ps = conn.prepareStatement(SQL_NEAREST)) {
             ps.setInt(1, A.getId());
-            ps.setString(1, type.text);
+            ps.setString(2, type.text);
             ResultSet rs = ps.executeQuery();
 
             if(rs.next()) {
@@ -465,13 +473,13 @@ public class ObjectEntity extends SpatialEntity {
             }
             ObjectEntity nearest = A.select(nearest_id);
         } catch (SQLException e) {
-            System.err.println("Nearest query failed" + e.getMessage());
+            System.err.println("Nearest query failed " + e.getMessage());
         }
         return -1;
     }
 
-    final static String SQL_DISTANCE = "SELECT SDO_GEOM.SDO_DISTANCE(a.shape, g.shape, 1) dist FROM" +
-            "objects a objects g WHERE a.object_id=? AND g.object_id=?";
+    final static String SQL_DISTANCE = "SELECT SDO_GEOM.SDO_DISTANCE(a.shape, g.shape, 1) FROM " +
+            "objects a, objects g WHERE a.object_id=? AND g.object_id=?";
     public static double distance(ObjectEntity A, ObjectEntity B) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_DISTANCE)) {
             ps.setInt(1, A.getId());
@@ -482,7 +490,7 @@ public class ObjectEntity extends SpatialEntity {
                 return rs.getDouble(1);
             }
         } catch (SQLException e) {
-            System.err.println("Distance query failed" + e.getMessage());
+            System.err.println("Distance query failed " + e.getMessage());
         }
         return -1;
     }
@@ -492,7 +500,7 @@ public class ObjectEntity extends SpatialEntity {
         return 0;
     }
 
-    final static String SQL_SUM_AREA_IN = "SELECT SUM(SDO_GEOM.SDO_AREA(a.shape, 1)) FROM" +
+    final static String SQL_SUM_AREA_IN = "SELECT SUM(SDO_GEOM.SDO_AREA(a.shape, 1)) FROM " +
             "objects a WHERE a.object_type=? AND validtime(a.vfrom,a.vto,now())=1 AND " +
             "SDO_RELATE(a.shape, ?, 'mask=anyinteract') = 'TRUE'";
 
@@ -506,14 +514,14 @@ public class ObjectEntity extends SpatialEntity {
                 return rs.getDouble(1);
             }
         } catch (SQLException e) {
-            System.err.println("sumArea in selection query failed" + e.getMessage());
+            System.err.println("sumArea in selection query failed " + e.getMessage());
         } catch (Exception e) {
-            System.err.println("sumArea in selection query failed, could not set selection" + e.getMessage());
+            System.err.println("sumArea in selection query failed, could not set selection " + e.getMessage());
         }
         return -1;
     }
 
-    final static String SQL_SUM_AREA = "SELECT SUM(SDO_GEOM.SDO_AREA(a.shape, 1)) FROM" +
+    final static String SQL_SUM_AREA = "SELECT SUM(SDO_GEOM.SDO_AREA(a.shape, 1)) FROM " +
             "objects a WHERE a.object_type=? AND validtime(a.vfrom,a.vto,now())=1";
 
     public static double sumArea(ObjectType type) {
@@ -525,28 +533,26 @@ public class ObjectEntity extends SpatialEntity {
                 return rs.getDouble(1);
             }
         } catch (SQLException e) {
-            System.err.println("sumArea query failed" + e.getMessage());
+            System.err.println("sumArea query failed " + e.getMessage());
         }
         return -1;
     }
 
-    final static String SQL_INTERACTS = "declare number obj1=? begin SELECT a.object_id from objects a " +
-            "where a.object_id <> obj1 and a.object_type = ? and " +
-            "SDO_RELATE(SDO_GEOM.SDO_BUFFER(a.shape, ?, 0.1), (select shape from objects where object_id=obj1), ?)=? and " +
-            "VALIDINTERVAL(a.VFROM,a.VTO,(select vfrom from objects where object_id=obj1),(select vto from objects where object_id=obj1))=1;" +
-            "end;";
+    final static String SQL_INTERACTS = "SELECT a.object_id, b.object_id from objects a, objects b " +
+            "where a.object_id <> b.object_id and b.object_id = ? and a.object_type = ? and " +
+            "SDO_RELATE(b.shape, a.shape, ?)=? and " +
+            "VALIDINTERVAL(a.VFROM, a.VTO, b.vfrom, b.vto)=1";
 
-    public List<ObjectEntity> interacts(ObjectType typeA, boolean match, float reach, String how) {
+    public List<ObjectEntity> interacts(ObjectType typeA, boolean match, String how) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_INTERACTS)) {
             ps.setInt(1, getId());
             ps.setString(2, typeA.text);
-            ps.setDouble(3, reach);
-            ps.setString(4, "mask="+how);
+            ps.setString(3, "mask="+how);
 
             if (match)
-                ps.setString(5, "TRUE");
+                ps.setString(4, "TRUE");
             else
-                ps.setString(5, "FALSE");
+                ps.setString(4, "FALSE");
 
             ResultSet rs = ps.executeQuery();
 
@@ -556,27 +562,26 @@ public class ObjectEntity extends SpatialEntity {
             }
             return l;
         } catch (SQLException e) {
-            System.err.println("Interacts query failed" + e.getMessage());
+            System.err.println("Interacts query failed " + e.getMessage());
         }
         return null;
     }
 
     final static String SQL_CONTAINS = "SELECT a.object_id from objects a, objects b " +
-            "where a.object_type = ? and b.object_type = ? and " +
-            "validtime(a.VFROM, b.vto, now())=1 and " +
-            "SDO_RELATE(SDO_GEOM.SDO_BUFFER(a.shape, ?, 0.1)a.shape, b.shape, ?)=? and " +
+            "where a.object_type = ? and b.object_type = ? and a.object_id <> b.object_id and " +
+            "validtime(a.VFROM, a.vto, now())=1 and " + //Theres no anchor into time here
+            "SDO_RELATE(a.shape, b.shape, ?)=? and " +
             "VALIDINTERVAL(a.VFROM, a.VTO, b.VFROM, b.VTO)=1";
 
-    public static List<ObjectEntity> interacts(ObjectType typeA, ObjectType typeB, boolean match, float reach, String how) {
+    public static List<ObjectEntity> interacts(ObjectType typeA, ObjectType typeB, boolean match, String how) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_CONTAINS)) {
             ps.setString(1, typeA.text);
             ps.setString(2, typeB.text);
-            ps.setFloat(3, reach);
-            ps.setString(4, "mask="+how);
+            ps.setString(3, "mask="+how);
             if (match)
-                ps.setString(5, "TRUE");
+                ps.setString(4, "TRUE");
             else
-                ps.setString(5, "FALSE");
+                ps.setString(4, "FALSE");
 
             ResultSet rs = ps.executeQuery();
 
@@ -586,7 +591,7 @@ public class ObjectEntity extends SpatialEntity {
             }
             return l;
         } catch (SQLException e) {
-            System.err.println("Interacts query failed" + e.getMessage());
+            System.err.println("Interacts query failed " + e.getMessage());
         }
         return null;
     }

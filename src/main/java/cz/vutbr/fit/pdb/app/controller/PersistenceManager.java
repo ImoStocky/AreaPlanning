@@ -1,14 +1,37 @@
 package cz.vutbr.fit.pdb.app.controller;
 
 import cz.vutbr.fit.pdb.app.model.*;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
+import oracle.spatial.geometry.JGeometry;
 
 import java.awt.geom.Point2D;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.Timestamp;
 import java.util.*;
 
 public class PersistenceManager {
+
+    List<ObjectEntity.ObjectType> objectsTypeFilter;
+    JGeometry objectsShapeFilter;
+    Timestamp validtime;
+    Timestamp vfrom;
+    Timestamp vto;
+
+    ObservableList<ObjectEntity> shapes;
+    ObservableList<Owner> owners;
+    ObservableList<Ownership> ownerships;
+    ObservableList<ImageEntity> images;
+
+    Connection conn;
+
+    public void setConnection(Connection conn) {
+        this.conn = conn;
+        Entity.setConnection(conn);
+    }
 
     //Dunno what to do here
     public List<? extends Entity> push(List<? extends Entity> objs) {
@@ -24,6 +47,8 @@ public class PersistenceManager {
         }
         return objs;
     }
+
+
 
     public List<? extends Entity> pull(Entity typeToPull) {
         return typeToPull.select();
@@ -76,4 +101,11 @@ public class PersistenceManager {
 
         return shapes;
     }
+
+    public void sync() {
+        if (shapes == null) {
+
+        }
+    }
+
 }

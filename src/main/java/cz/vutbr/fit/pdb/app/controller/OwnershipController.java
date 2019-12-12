@@ -1,6 +1,5 @@
 package cz.vutbr.fit.pdb.app.controller;
 
-import com.sun.istack.internal.Nullable;
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 
 import cz.vutbr.fit.pdb.app.model.Owner;

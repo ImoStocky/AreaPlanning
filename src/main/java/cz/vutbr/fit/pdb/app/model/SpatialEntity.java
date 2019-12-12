@@ -2,6 +2,11 @@ package cz.vutbr.fit.pdb.app.model;
 
 import oracle.spatial.geometry.JGeometry;
 
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
 public abstract class SpatialEntity extends TemporalEntity {
 
     protected JGeometry shape;
@@ -33,5 +38,27 @@ public abstract class SpatialEntity extends TemporalEntity {
         this.shape = translate(this.shape, x, y);
         setDirty(true);
         return this.shape;
+    }
+
+    public double area() {
+        try {
+            return getShape().area(0.1);
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
+        }
+        return -1;
+    }
+
+    public double length() {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT SDO_GEOM.SDO_LENGTH(?) FROM dual")) {
+            ps.setObject(1, JGeometry.storeJS(conn, getShape()));
+            ResultSet rs = ps.executeQuery();
+            if(rs.next()) {
+                return rs.getDouble(1);
+            }
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
+        }
+        return -1;
     }
 }

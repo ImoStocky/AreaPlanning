@@ -182,7 +182,6 @@ public class Ownership extends TemporalEntity {
         return oidIsValid(oid, time, TSQL_VALID);
     }
 
-
     //static final String TSQL_INSERT = "";
     //@Override
     //public int tInsert() {return -1;}

@@ -1,72 +1,99 @@
 package cz.vutbr.fit.pdb.app;
 
+import cz.vutbr.fit.pdb.app.controller.AppController;
 import cz.vutbr.fit.pdb.app.controller.DBConnection;
-import cz.vutbr.fit.pdb.app.controller.PersistenceManager;
+import cz.vutbr.fit.pdb.app.controller.LoginController;
 import cz.vutbr.fit.pdb.app.controller.SpatialController;
-import cz.vutbr.fit.pdb.app.model.Entity;
-import cz.vutbr.fit.pdb.app.model.ObjectEntity;
-import cz.vutbr.fit.pdb.app.model.SDOFactory;
+import cz.vutbr.fit.pdb.app.view.SpatialView;
+
 
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingNode;
 import javafx.event.EventHandler;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
 import javax.swing.*;
-import java.awt.geom.Point2D;
 import java.io.IOException;
-import java.sql.Connection;
+import java.net.URL;
 import java.sql.SQLException;
-import java.util.ArrayList;
 
 public class App extends Application {
 
+    private Stage primaryStage;
+    private BorderPane rootLayout;
+
+    AppController appPaneController;
+    LoginController loginDialogController;
+
     @Override
-    public void start(Stage stage) {
-        final SwingNode swingNode = new SwingNode();
-        createAndSetSwingContent(swingNode);
+    public void start(Stage primaryStage) {
+        this.primaryStage = primaryStage;
+        this.primaryStage.setTitle("TestApp");
 
-        Pane pane = new Pane();
-        pane.getChildren().add(swingNode); // Adding swing node
+        initRootLayout();
+        showLoginPane();
+    }
 
-        SpatialController SDOPanelCtl = new SpatialController();
-        swingNode.setContent(SDOPanelCtl.getView());
-
-        stage.setScene(new Scene(pane, 500, 500));
-        stage.setOnCloseRequest(this.getCloseSystemEvent());
-        stage.show();
-        Connection dbc = null;
-        try {////jdbc:oracle:thin:@//gort.fit.vutbr.cz:1521/orclpdb
-            dbc = DBConnection.getInstance();
-            Entity.setConnection(dbc);
-        } catch (SQLException e) {
-            System.out.print(e.getMessage());
-        }
-            //TODO: drive behavior
+    /**
+     * Initializes the root layout.
+     */
+    public void initRootLayout() {
         try {
-            //SDOPanelCtl.setModel(new PersistenceManager().loadShapesFromFile("dbsource/points.csv"));
-            SDOPanelCtl.setModel(new ObjectEntity(null).select());
-            SDOPanelCtl.getView().repaint();
-            //} catch (IOException e) {
-            //    e.printStackTrace();
-            //}
-        } catch (Exception e) {
-            System.out.print(e.getMessage());
+            // Load root layout from fxml file.
+            FXMLLoader loader = new FXMLLoader();
+            loader.setLocation(getClass().getResource("/fxml/App.fxml"));
+            rootLayout = (BorderPane) loader.load();
+            appPaneController = loader.getController();
+            Scene scene = new Scene(rootLayout);
+            primaryStage.setScene(scene);
+
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
-    private void createAndSetSwingContent(final SwingNode swingNode) {
-        SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                //JPanel panel = new SpatialView(500,500);
-                //swingNode.setContent(panel);
-            }
-        });
+    /**
+     * Shows the person overview inside the root layout.
+     */
+    public void showLoginPane() {
+        try {
+            // Load person overview.
+            FXMLLoader loader = new FXMLLoader();
+            loader.setLocation(getClass().getResource("/fxml/LoginPane.fxml"));
+            GridPane loginPane = (GridPane) loader.load();
+
+            rootLayout.setLeft(null);
+            rootLayout.setRight(null);
+            //rootLayout.setBottom(null);
+            rootLayout.setCenter(loginPane);
+            primaryStage.show();
+
+            //skip login
+            loginDialogController = loader.getController();
+            loginDialogController.setAppController(appPaneController);
+            loginDialogController.handleSubmitButtonAction(null);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Returns the main stage.
+     *
+     * @return
+     */
+    public Stage getPrimaryStage() {
+        return primaryStage;
     }
 
     public static void main(String[] args) {
@@ -87,4 +114,5 @@ public class App extends Application {
         };
     }
 }
+
 
