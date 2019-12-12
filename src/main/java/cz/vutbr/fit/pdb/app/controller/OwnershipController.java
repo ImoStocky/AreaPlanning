@@ -187,11 +187,21 @@ public class OwnershipController implements MarkedChangeListener, Initializable 
     }
 
     public void updateOwnership() {
-
+        if( selectedOwnership != null) {
+            selectedOwnership.tUpdate(appController.getNow());
+            getOwnersForObject();
+        } else {
+            setTextOutputField("Please select ownership before update");
+        }
     }
 
     public void deleteOwnership() {
-
+        if( selectedOwnership != null) {
+            selectedOwnership.tDelete(appController.getNow());
+            getOwnersForObject();
+        } else {
+            setTextOutputField("Please select ownership before update");
+        }
     }
 
     public void clearOwnership() {
