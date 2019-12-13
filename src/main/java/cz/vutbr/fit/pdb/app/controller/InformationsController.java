@@ -81,7 +81,8 @@ public class InformationsController implements MarkedChangeListener {
     }
 
     private void setTextOutputField(String text) {
-        appController.setTextOutputField(text);
+        if (appController != null)
+            appController.setTextOutputField(text);
     }
 
     @FXML
@@ -93,6 +94,6 @@ public class InformationsController implements MarkedChangeListener {
         selectedObject.setVto(Timestamp.valueOf(vToField.getValue().toString()));
 
         //Do we update ? or just set fields
-        selectedObject.update();
+        //selectedObject.update();
     }
 }

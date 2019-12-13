@@ -38,6 +38,10 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
 
     Boolean watingSecondOperand = false;
 
+    ObservableList<ObjectEntity> qRData;
+    ObservableList<ObjectEntityView> qRViewData;
+
+
     public void setAppController(AppController appController) {
         this.appController = appController;
     }
@@ -71,7 +75,8 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         TableColumn cType = new TableColumn("type");
         cType.setCellValueFactory(new PropertyValueFactory<ObjectEntityView, String>("type"));
         qRTable.getColumns().addAll(cId, cTitle, cType);
-        qRTable.setItems(FXCollections.observableArrayList());
+        qRData = FXCollections.observableArrayList();
+        qRTable.setItems(qRViewData=FXCollections.observableArrayList());
     }
     
     @FXML
@@ -144,8 +149,8 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
 
     @FXML
     public void onClearResults(ActionEvent actionEvent) {
-        qRTable.setItems(FXCollections.observableArrayList());
-
+        qRViewData.clear();
+        qRData.clear();
     }
 
     @FXML void onSelectSecond(ActionEvent ae) {
@@ -157,7 +162,14 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         for (ObjectEntity o: res) {
             prep.add(new ObjectEntityView(o));
         }
-        ObservableList<ObjectEntityView> data = FXCollections.observableArrayList(prep);
-        qRTable.setItems(data);
+        qRViewData.clear();
+        qRViewData.addAll(prep); //This is stupid now i have two lists
+        qRData.clear();
+        qRData.addAll(res);
+        //qRTable.setItems(data);
+    }
+
+    public ObservableList<ObjectEntity> getObservableResultSet() {
+        return qRData;
     }
 }

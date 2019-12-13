@@ -1,5 +1,8 @@
 package cz.vutbr.fit.pdb.app.model;
 
+import cz.vutbr.fit.pdb.app.App;
+import cz.vutbr.fit.pdb.app.controller.AppController;
+
 import java.sql.*;
 import java.util.List;
 
@@ -44,7 +47,7 @@ public abstract class Entity {
         return this.dirty;
     }
 
-    protected void setDeleted(boolean wasDeleted) {
+    public void setDeleted(boolean wasDeleted) {
         this.deleted = wasDeleted;
     }
 
@@ -82,10 +85,12 @@ public abstract class Entity {
     }
 
     public static Timestamp now() {
-        return new Timestamp(System.currentTimeMillis());
+        //return new Timestamp(System.currentTimeMillis());
+        return AppController.getNow();
     }
 
     public static Timestamp future() {
-        return Timestamp.valueOf(String.format("9999-12-31 23:59:59"));
+        //return Timestamp.valueOf(String.format("9999-12-31 23:59:59"));
+        return AppController.getFuture();
     }
 }

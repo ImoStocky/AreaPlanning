@@ -32,8 +32,12 @@ public class PersistenceManager {
 
     Connection conn;
 
+
     public PersistenceManager() {
         shapes=FXCollections.observableArrayList();
+        owners=FXCollections.observableArrayList();
+        ownerships=FXCollections.observableArrayList();
+        images=FXCollections.observableArrayList();
     }
 
     public void initialize()  {
@@ -55,9 +59,10 @@ public class PersistenceManager {
     //Dunno what to do here
     public List<? extends Entity> push(List<? extends Entity> objs) {
 
-        for(Entity e:objs) {
+        for (Entity e:objs) {
             if (e.isDeleted()){
                 e.delete();
+                objs.remove(e);
             } else if (e.isNew()) {
                 e.insert();
             } else if (e.isDirty()) {
@@ -75,28 +80,35 @@ public class PersistenceManager {
     public List<ImageEntity> pull(ImageEntity typeToPull) {
         return typeToPull.select();
     }
+
     public List<Owner> pull(Owner typeToPull) {
         return typeToPull.select();
     }
+
     public List<Ownership> pull(Ownership typeToPull) {
-        return typeToPull.select();
+
+        List<Ownership> ownerships;
+        if (validtime == null && vfrom == null) { //There is no value to set for termporal select
+            ownerships = typeToPull.select();
+        } else {
+            ownerships = typeToPull.tSelect(validtime);
+        }
+
+        return ownerships;
     }
 
     public List<ObjectEntity> pull(ObjectEntity typeToPull) {
 
+        List<ObjectEntity> shapes;
         if (validtime == null && vfrom == null) { //There is no value to set for termporal select
-            List<ObjectEntity> shapes = typeToPull.select();
+            shapes = typeToPull.select();
         } else {
-            List<ObjectEntity> shapes = typeToPull.tSelect(validtime);
+            shapes = typeToPull.tSelect(validtime);
         }
 
         if (objectsTypeFilter != null) {
             if (objectsTypeFilter.size() != ObjectEntity.ObjectType.values().length) {
-                for (ObjectEntity oe: shapes) {
-                    if (!objectsTypeFilter.contains(oe.getObject_type())) {
-                        shapes.remove(oe);
-                    }
-                }
+                shapes.removeIf(b->!objectsTypeFilter.contains(b.getObject_type()));
             }
         }
         return shapes;
@@ -123,17 +135,17 @@ public class PersistenceManager {
                 double y = in.nextDouble();
                 pts.add(new Point2D.Double(x, y));
             }
-            SDOFactory.sdoShape stype;
+            SDOFactory.sdoShape sType;
             switch(type){
                 default:
                 case 0:
-                    stype= SDOFactory.sdoShape.POLYGON;
+                    sType= SDOFactory.sdoShape.POLYGON;
                     break;
                 case 1:
-                    stype= SDOFactory.sdoShape.LINES;
+                    sType= SDOFactory.sdoShape.LINES;
                     break;
             }
-            shapes.add(new ObjectEntity(SDOFactory.pointsTojGeometry(pts, stype)));
+            shapes.add(new ObjectEntity(SDOFactory.pointsTojGeometry(pts, sType)));
             line = br.readLine();
         }
         br.close();
@@ -142,17 +154,21 @@ public class PersistenceManager {
     }
 
     public void sync() {
-        if (shapes == null) {
-
+        if (shapes.isEmpty()) {
+            shapes.setAll(pull(new ObjectEntity(null)));
+        } else {
+            push(shapes);
         }
     }
 
     public void setTypeFilterArray(ObservableList<ObjectEntity.ObjectType> filter) {
         objectsTypeFilter = filter;
 
+        //TODO: investigate
         filter.addListener(new ListChangeListener<ObjectEntity.ObjectType>() {
             @Override
             public void onChanged(Change<? extends ObjectEntity.ObjectType> c) {
+                shapes.clear();
                 shapes.setAll(pull(new ObjectEntity(null)));
             }
         });
@@ -176,7 +192,11 @@ public class PersistenceManager {
     }
 
     private void pullAllTemporal() {
+        shapes.clear();
         shapes.setAll(pull(new ObjectEntity(null)));
+
+        ownerships.clear();
+        ownerships.setAll(pull(new Ownership(0,0,null,null)));
         //TODO pull rest temporal
     }
 
@@ -188,5 +208,14 @@ public class PersistenceManager {
     public void setAppController(AppController appController) {
         this.appController = appController;
         initialize();
+    }
+
+    public void reconnect() {
+        try {
+            setConnection(DBConnection.reconnect());
+            appController.setTextOutputField("Reconnect ok.");
+        } catch (SQLException e) {
+            appController.setTextOutputField("Reconnect failed! "+e.getMessage());
+        }
     }
 }

@@ -69,17 +69,24 @@ public class SDOFactory {
             for (Point2D pt: pts) {
                 if (lines.isEmpty()) {
                     lines.add(pt);
-                } else if (lines.get(0)==pt) {
-                    lines.add(pt);
-                    lines= lines.subList(0,(int)ceil(lines.size()/2.0));
-                    objs.add(toFlatArray(lines));
+                } else if (lines.contains(pt)) {
+                    //lines.add(pt);
+                    //lines= lines.subList(0,(int)ceil(lines.size()/2.0));
+                    if (lines.size() > 1) {
+                        objs.add(toFlatArray(lines));
+                    }
                     lines = new LinkedList<Point2D>();
+                    //lines.add(pt);
+                }
+                else {
+                    lines.add(pt);
                 }
             }
             if (lines.size()>1) {
                 objs.add(toFlatArray(lines));
             }
-            return JGeometry.createLinearMultiLineString(objs.toArray(),DIM,SRID);
+            JGeometry tmp = JGeometry.createLinearMultiLineString(objs.toArray(),DIM,SRID);
+            return tmp;
 
         case POLYGON:
             return JGeometry.createLinearPolygon(toFlatArray(pts), DIM, SRID);
@@ -90,21 +97,25 @@ public class SDOFactory {
             for (Point2D pt: pts) {
                 if (lines.isEmpty()) {
                     lines.add(pt);
-                } else if (lines.get(0)==pt) {
-                    lines.add(pt);
+                } else if (lines.contains(pt)) {
+                    lines.add(lines.get(0));
                     if (lines.size() > 2) {
                         objs.add(toFlatArray(lines));
-                        lines = new LinkedList<Point2D>();
                     }
+                    lines = new LinkedList<Point2D>();
+                } else {
+                    lines.add(pt);
                 }
             }
             if (lines.size()>2) {
                 objs.add(toFlatArray(lines));
             }
+            tmp = JGeometry.createLinearPolygon(objs.toArray(),DIM,SRID);
+                return tmp;
 
-        case CIRCLE:
-            co = toFlatArray(pts);
-            return JGeometry.createCircle(co[0], co[1], sqrt(pow(co[0]-co[2],2)+pow(co[1]-co[3],2)), SRID);
+            case CIRCLE:
+                co = toFlatArray(pts);
+                return JGeometry.createCircle(co[0], co[1], sqrt(pow(co[0]-co[2],2)+pow(co[1]-co[3],2)), SRID);
 
         }
 
@@ -167,6 +178,8 @@ public class SDOFactory {
         // return a shape for non-points
         case JGeometry.GTYPE_CURVE:
         case JGeometry.GTYPE_POLYGON:
+            return jGeometry.createShape();
+
         case JGeometry.GTYPE_COLLECTION:
         case JGeometry.GTYPE_MULTICURVE:
         case JGeometry.GTYPE_MULTIPOLYGON:
@@ -205,7 +218,6 @@ public class SDOFactory {
     }
 
     public static List<JGeometry> explodejGeometry(JGeometry shape) {
-        //Here
         return new ArrayList<JGeometry>();
     }
 

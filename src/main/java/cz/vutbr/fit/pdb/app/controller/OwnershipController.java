@@ -25,7 +25,7 @@ import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-public class OwnershipController implements MarkedChangeListener, Initializable {
+public class OwnershipController implements MarkedChangeListener {
 
     @FXML private ListView ownershipList;
     @FXML private TextField ownerFNameField;
@@ -46,13 +46,13 @@ public class OwnershipController implements MarkedChangeListener, Initializable 
     Owner selectedOwner;
     ObservableList<Owner> objectTypeOptions = FXCollections.observableArrayList();
 
-    public void setOwnershipDropdown(){
+    public void setOwnershipDropdown() {
         Owner defaultOwner = new Owner(null,null,null);
         List<Owner> allOwners = defaultOwner.select();
+        objectTypeOptions.clear();
         objectTypeOptions.add(defaultOwner);
         objectTypeOptions.addAll(allOwners);
-
-         ownersDropdown.getSelectionModel().selectedItemProperty().addListener((observable, oldValue,newValue) -> {
+        ownersDropdown.getSelectionModel().selectedItemProperty().addListener((observable, oldValue,newValue) -> {
              selectedOwner = (Owner)newValue;
              setFieldsForSelectedOwner();
              selectedOwner = selectedOwner.getId() == -1 ? null : selectedOwner;
@@ -63,6 +63,7 @@ public class OwnershipController implements MarkedChangeListener, Initializable 
         ownersDropdown.setCellFactory( (ownersList) -> new OwnerDropdownCell());
 
     }
+
     private void setFieldsForSelectedOwner()  {
         ownerFNameField.setText(selectedOwner.getFirstname());
         ownerSNameField.setText(selectedOwner.getSurname());
@@ -71,12 +72,13 @@ public class OwnershipController implements MarkedChangeListener, Initializable 
         ownerSNameField.setEditable(false);
         ownerAddrField.setEditable(false);
     }
+
     public void getOwnersForObject() {
 
         if( selectedObject != null && dataSelected == false) {
             initOwnershipPanel();
             ownerLst = new ArrayList<>();
-            ownershipLst = new Ownership(-1, selectedObject.getOid(), null, null).tSelectByOid( appController.getNow());
+            ownershipLst = new Ownership(-1, selectedObject.getOid(), null, null).tSelectByOid(appController.getNow());
             //String firstname, String surname, String address
             ObservableList<OwnershipView.OwnerListItem> data = FXCollections.observableArrayList();
             int index = 1;
@@ -208,8 +210,8 @@ public class OwnershipController implements MarkedChangeListener, Initializable 
     }
 
 
-    @Override
-    public void initialize(URL location, ResourceBundle resources) {
+    @FXML
+    public void initialize() {
 
     }
 
@@ -223,7 +225,7 @@ public class OwnershipController implements MarkedChangeListener, Initializable 
                 String id = item.getId() == -1 ? "" : String.valueOf(item.getId());
                 String firstName = item.getFirstname() == null ? "" : item.getFirstname();
                 String surename = item.getSurname() == null ? "" : item.getSurname();
-               setText(id +" " + firstName+" "+ surename);
+                setText(id +" " + firstName+" "+ surename);
             } else {
                 setText(null);
             }

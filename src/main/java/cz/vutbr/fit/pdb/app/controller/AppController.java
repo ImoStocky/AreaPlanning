@@ -65,7 +65,7 @@ public class AppController implements  MarkedChangeListener {
     private ObjectEntity selectedObject = null;
 
     protected PersistenceManager pm;
-    private Timestamp rewindTime;
+    private static Timestamp currentTime;
     boolean sent = false;
 
     @FXML
@@ -181,11 +181,15 @@ public class AppController implements  MarkedChangeListener {
     }
 
     public static Timestamp getNow() {
-        return new Timestamp(System.currentTimeMillis());
+        if (currentTime!= null) {
+            return  currentTime;
+        } else {
+            return new Timestamp(System.currentTimeMillis());
+        }
     }
 
     public static Timestamp getFuture() {
-        return Timestamp.valueOf(String.format("9999-12-31 23:59:59"));
+        return Timestamp.valueOf("9999-12-31 23:59:59");
     }
 
     public Timestamp getTimeFromField(DatePicker field) {
@@ -194,6 +198,7 @@ public class AppController implements  MarkedChangeListener {
 
     public void setValidTime(Timestamp currentTime, boolean reload) {
         pm.setValidTime(currentTime, reload);
+        this.currentTime = currentTime;
         //TODO persistence manager reload fields!
     }
 
@@ -204,6 +209,10 @@ public class AppController implements  MarkedChangeListener {
 
     public PersistenceManager getPersistenceManager() {
         return pm;
+    }
+
+    public ObservableList<ObjectEntity> getObservableResultSet() {
+        return spatialQueryTabPageController.getObservableResultSet();
     }
 
     public class InitException extends Exception {
@@ -221,7 +230,7 @@ public class AppController implements  MarkedChangeListener {
             BufferedReader br = new BufferedReader(input);
             String query = br.readLine();
             String tmp;
-            while ((tmp=br.readLine())!=null) {
+            while (!(tmp = br.readLine()).equals("")) {
                 query+=tmp;
             }
             st.executeQuery(query);
@@ -245,7 +254,7 @@ public class AppController implements  MarkedChangeListener {
     }
 
     @FXML void onReconnect(ActionEvent ae) {
-        //DBConnection.getInstance();
+        pm.reconnect();
     }
 
     void setConnection(Connection conn) {

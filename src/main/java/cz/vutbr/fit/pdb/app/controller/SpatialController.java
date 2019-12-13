@@ -56,6 +56,7 @@ public class SpatialController {
         pm.getObservableShapes().addListener(new ListChangeListener<ObjectEntity>() {
             @Override
             public void onChanged(Change<? extends ObjectEntity> c) {
+                setModel(pm.getObservableShapes());
                 panel.repaint();
             }
         });
@@ -63,8 +64,15 @@ public class SpatialController {
         setModel(pm.getObservableShapes());
         //shapes = pm.getObservableShapes();
 
-        //TODO: deal with rest of what should be displayed
-        //appController.getObservableResultSet();
+        ObservableList<ObjectEntity> qRes = appController.getObservableResultSet();
+        qRes.addListener(new ListChangeListener<ObjectEntity>() {
+            @Override
+            public void onChanged(Change<? extends ObjectEntity> c) {
+
+                panel.repaint(); }
+        });
+
+        addResultLayer(qRes);
     }
 
     @FXML
@@ -77,11 +85,11 @@ public class SpatialController {
     }
 
     public void clearResultLayers() {
-        panel.results.clear();
+        panel.results = null;
     }
 
     public void addResultLayer(List<ObjectEntity> qRes) {
-        panel.results.add(qRes);
+        panel.results=qRes;
     }
 
     //To define action transitions - behaviour will be described by some kind of graph ?j
@@ -93,7 +101,7 @@ public class SpatialController {
 
     public SpatialController() {
         super();
-        panel = new SpatialView(500,500);
+        panel = new SpatialView(500, 500);
         input = new LinkedList<Point2D>();
 
         initListeners();
@@ -163,6 +171,7 @@ public class SpatialController {
 
 //should probably be inside sdo factory of shape specific object as methods
     private List<ObjectEntity> explodeShape(ObjectEntity shape) {
+
         //toEdit = new Pair(editing, shapes.get(editing));
         List editLayer = new LinkedList<ObjectEntity>();
         double[] pts = shape.getShape().getOrdinatesArray(); //TODO:Bad thing to do?
@@ -171,23 +180,23 @@ public class SpatialController {
             tmp.clear();
             tmp.add(new Point2D.Double(pts[idx],pts[idx+1]));
             ObjectEntity obj = new ObjectEntity(SDOFactory.pointsTojGeometry(tmp, SDOFactory.sdoShape.POINT));
-            obj.setObject_type(ObjectEntity.ObjectType.HOUSE);
+            obj.setObject_type(shape.getObject_type());
             editLayer.add(obj);
         }
         return editLayer;
     }
 
-    private ObjectEntity assembleShape(List<ObjectEntity> shapes, int JGType) {
+    private JGeometry assembleShape(List<ObjectEntity> shapes, int JGType) {
         List tmp = new ArrayList<Point2D>();
         for (ObjectEntity pt:shapes) {
             if (pt.getShape().getType() == JGeometry.GTYPE_POINT) {
                 tmp.add(pt.getShape().getJavaPoint());
             }
         }
-        //TODO: make better mapping of JGType to sdoShapes or make new translation functio which can handle \
+        //TODO: make better mapping of JGType to sdoShapes or make new translation function which can handle \
         // all the things that JGeometry to shape can convet
         JGeometry obj = SDOFactory.pointsTojGeometry(tmp, SDOFactory.whatShape(editTarget.getShape()));
-        return new ObjectEntity(obj);
+        return obj;
     }
 
     public void add(List<Point2D> pt, SDOFactory.sdoShape type) {
@@ -205,12 +214,12 @@ public class SpatialController {
                 @Override
                 public void mousePressed(MouseEvent e) {
                     super.mousePressed(e);
-                    if(e.getClickCount()>1 && !e.isConsumed()) {
+                    //if(e.getClickCount()>1 && !e.isConsumed()) {
                         //Double click
                         //fire action
-                        e.consume();
-                        return;
-                    }
+                    //    e.consume();
+                    //    return;
+                    //}
                     if (e.getButton() == MouseEvent.BUTTON3) {
                         //clean buffer
                         cancelMarked();
@@ -312,7 +321,6 @@ public class SpatialController {
                             FireAction();
                         }
                 }
-                panel.repaint();
             }
 
             @Override public void keyReleased(KeyEvent e) { }
@@ -345,12 +353,12 @@ public class SpatialController {
         setActionMode(ActionMode.SELECT);
 
         if (input.size()>2) {
-            JGeometry shp = SDOFactory.pointsTojGeometry(input, newType);
-            //TODO:Invoke select
-            cancelMarked();
+            JGeometry shp = SDOFactory.pointsTojGeometry(input, SDOFactory.sdoShape.POLYGON);
+
+            //appController.setShapeFilter(shp);
+            drawInput(SDOFactory.sdoShape.POLYGON);
             //setModel(from new result);
         }
-
     }
 
     @FXML
@@ -361,9 +369,7 @@ public class SpatialController {
 
                 JGeometry shp = SDOFactory.pointsTojGeometry(input, getNewType());
 
-                //TODO: interface, invoke insert query or ? prepare for batch update
                 ObjectEntity tmp = new ObjectEntity(shp);
-                tmp.insert();
                 shapes.add(tmp);
                 setMarked(shapes.indexOf(tmp));
             }
@@ -378,13 +384,10 @@ public class SpatialController {
         //Delete selection
         if (getMarked()!=null) {
             //TODO: interface - invoke Delete query
-            try {
-                shapes.get(marked).delete();//.deteInDb();
-                shapes.remove(marked);
-                cancelMarked();
-            } catch (Exception e) {
 
-            }
+            shapes.get(marked).setDeleted(true);
+            //shapes.remove(marked);
+            cancelMarked();
         }
     }
 
@@ -407,6 +410,7 @@ public class SpatialController {
         if (shape==null) {
             drawInput();
         }
+        panel.repaint();
     }
 
 
@@ -424,21 +428,19 @@ public class SpatialController {
                 setActionMode(ActionMode.VIEW);
             }
         }
+        panel.repaint();
     }
 
     public void ActionEdit() {
         if (editTarget!=null) {
-            ObjectEntity tmp = assembleShape(shapes, editType);
-            editTarget.setShape(tmp.getShape());
+            JGeometry tmp = assembleShape(shapes, editType);
+            editTarget.setShape(tmp);
             panel.shapes.remove(shapes);
             shapes = temp;
 
-            shapes.set(shapes.indexOf(editTarget), tmp);
-
-            //TODO: interface - update query
-            editTarget.update();
             editTarget = null;
         }
+        panel.repaint();
     }
 
     @FXML
@@ -452,7 +454,7 @@ public class SpatialController {
 
         cancelMarked();
         setActionMode(ActionMode.VIEW);
-        //TODO reset shapes from last frame - query for present state of DB
+        panel.repaint();
     }
 
     @FXML
@@ -463,18 +465,19 @@ public class SpatialController {
         cancelMarked();
 
         List<ObjectEntity> tmp = new LinkedList<>(shapes);
-        setModel((List<ObjectEntity>) pm.push(tmp));
-
 
         setActionMode(ActionMode.VIEW);
+
+        pm.sync();
     }
 
     @FXML
     public void ActionAbortChanges() {
         input.clear();
         ActionAbort();
-        setModel((List<ObjectEntity>) pm.pull((Entity) new ObjectEntity(null)));
-        //Invoke persistence managet to pull new objects from DB
+
+        pm.pullAll();
+        setModel(pm.getObservableShapes());
     }
 
     public void FireAction() {
@@ -493,12 +496,7 @@ public class SpatialController {
                 ActionDelete();
                 break;
         }
-        if (success) {
-            setActionMode(ActionMode.VIEW);
-            cancelMarked();
-            input.clear();
-            drawInput();
-        }
+        setActionMode(ActionMode.VIEW);
     }
 
     public void setActionMode(ActionMode mode) {
@@ -523,7 +521,6 @@ public class SpatialController {
 
             if(this.marked != oldMarked) {
                 Platform.runLater(() -> notifyMarkedChanged());
-
             }
         }
     }
@@ -539,7 +536,6 @@ public class SpatialController {
 
     public ObjectEntity getMarked() {
         if (marked < 0) {
-        //    throw ArrayIndexOutOfBoundsException
             return null;
         }
         return shapes.get(marked);

@@ -24,12 +24,12 @@ import java.util.*;
 import java.util.List;
 
 
-public class SpatialView extends JPanel {//implements keyListener {
+public class SpatialView extends JPanel {
 
     //Should be rather setModel than making public
     public List<List<ObjectEntity>> shapes;
     public List<JGeometry> control; //Multiple objects - visually depicted
-    public List<List<ObjectEntity>> results;
+    public List<ObjectEntity> results;
 
     public SpatialView(int xdim, int ydim) {
         super(true);
@@ -58,17 +58,30 @@ public class SpatialView extends JPanel {//implements keyListener {
         // graphics.clearRect(0,0,getWidth(),getHeight()); // Uncomment to add white
         int idx = 0;
         for (List layer: shapes) {
-            paintShapes(graphics2D, layer, Color.GRAY);
+            if (idx < shapes.size()-1) {
+                paintShapes(graphics2D, layer, Color.gray);
+            } else {
+                paintShapes(graphics2D, layer, null);
+            }
+            idx+=1;
         }
+
+        paintShapes(graphics2D, results, Color.cyan.darker());
 
         paintControl(graphics2D, control, Color.ORANGE, true);
     }
 
     private void paintShapes(Graphics2D graphics2D, List<ObjectEntity> shapes, Color c) {
+
+        Color fillCol = c;
+        if (c!=null) {
+            c = new Color(c.darker().getRed(), c.darker().getGreen(), c.darker().getBlue(), 100);
+        }
+
         if (!shapes.isEmpty()) {
             try {
                 for (ObjectEntity shape : shapes) {
-
+                    if (shape.isDeleted()) continue;
                     Shape tmp = SDOFactory.jGeometryToShape(shape.getShape());
                     // draw an interior of the shape
                     switch (SDOFactory.whatShape(shape.getShape())) {
@@ -76,27 +89,39 @@ public class SpatialView extends JPanel {//implements keyListener {
                         case MPOLYGON:
                         case RECT:
                         case CIRCLE:
+                            if (c != null){
+                                graphics2D.setPaint(c);
+                            } else
                             graphics2D.setPaint(shape.getDrawStyle()[1]);
                             graphics2D.fill(tmp);
                         default:
                             ;
                     }
                     // draw a boundary of the shape
+                    if (c != null){
+                        graphics2D.setPaint(c.darker());
+                    } else
                     graphics2D.setPaint(shape.getDrawStyle()[0]);
                     graphics2D.draw(tmp);
                 }
 
                 for (ObjectEntity shape : shapes) {
                     Shape tmp = SDOFactory.jGeometryToShape(shape.getShape());
+                    if (c != null){
+                        graphics2D.setPaint(c.darker());
+                    } else
                     graphics2D.setPaint(shape.getDrawStyle()[0]);
                     if (shape.getTitle() != null)
                         graphics2D.drawString(shape.getTitle(), (float) tmp.getBounds2D().getMinX(), (float) tmp.getBounds2D().getMinY()-5);
                 }
-            } catch (Exception e) {;}
+            } catch (Exception e) {
+                System.err.println(e.getMessage());
+            }
         }
     }
 
     private void paintControl(Graphics2D graphics2D, List<JGeometry> shapes, Color c, boolean fill) {
+
         Color fillCol = new Color(c.darker().getRed(),c.darker().getGreen(),c.darker().getBlue(),100);
         if (!shapes.isEmpty()) {
             try {
