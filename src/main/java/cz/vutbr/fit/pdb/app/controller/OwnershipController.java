@@ -31,11 +31,13 @@ public class OwnershipController implements MarkedChangeListener {
     @FXML private TextField ownerFNameField;
     @FXML private TextField ownerSNameField;
     @FXML private TextField ownerAddrField;
-    @FXML private DatePicker ownerFromField;
-    @FXML private DatePicker ownerToField;
+    @FXML private DatePicker utsField;
+    @FXML private DatePicker uteField;
     @FXML private Button clearButton;
     @FXML private Button addButton;
     @FXML private ComboBox ownersDropdown;
+    @FXML private DatePicker ownValidFromField;
+    @FXML private DatePicker ownValidToField;
     private ObjectEntity selectedObject;
     private AppController appController;
 
@@ -52,6 +54,7 @@ public class OwnershipController implements MarkedChangeListener {
         objectTypeOptions.clear();
         objectTypeOptions.add(defaultOwner);
         objectTypeOptions.addAll(allOwners);
+
         ownersDropdown.getSelectionModel().selectedItemProperty().addListener((observable, oldValue,newValue) -> {
              selectedOwner = (Owner)newValue;
              setFieldsForSelectedOwner();
@@ -73,12 +76,23 @@ public class OwnershipController implements MarkedChangeListener {
         ownerAddrField.setEditable(false);
     }
 
+    private void initValidity() {
+        Timestamp now = appController.getNow();
+        ownValidFromField.setValue(now.toLocalDateTime().toLocalDate());
+    }
+
+    @FXML
+    public void filterByValidity() {
+        getOwnersForObject();
+    }
+
     public void getOwnersForObject() {
 
         if( selectedObject != null && dataSelected == false) {
             initOwnershipPanel();
             ownerLst = new ArrayList<>();
-            ownershipLst = new Ownership(-1, selectedObject.getOid(), null, null).tSelectByOid(appController.getNow());
+            ownershipLst = new Ownership(-1, selectedObject.getId(), null, null)
+                    .tSelectByOid( appController.getTimeFromField(ownValidFromField));
             //String firstname, String surname, String address
             ObservableList<OwnershipView.OwnerListItem> data = FXCollections.observableArrayList();
             int index = 1;
@@ -128,23 +142,23 @@ public class OwnershipController implements MarkedChangeListener {
         this.ownerFNameField.setText(newValue.getFirstName());
         this.ownerSNameField.setText(newValue.getSureName());
         this.ownerAddrField.setText(newValue.getAddress());
-        this.ownerFromField.setValue(newValue.getFromDate().toLocalDateTime().toLocalDate());
-        this.ownerToField.setValue(newValue.getToDate() != null && !newValue.getToDate().equals(Timestamp.valueOf(String.format("9999-12-31 23:59:59"))) ?
-                newValue.getToDate().toLocalDateTime().toLocalDate() : null);
+
     }
 
     private void initOwnershipPanel(){
-        this.selectedOwnership = null;
+        //this.selectedOwnership = null;
         this.selectedOwner = null;
         this.ownerFNameField.setText(null);
         this.ownerSNameField.setText(null);
         this.ownerAddrField.setText(null);
-        this.ownerFromField.setValue(null);
-        this.ownerToField.setValue(null);
+        this.utsField.setValue(null);
+        this.uteField.setValue(null);
     }
+
     @Override
     public void markedChanged(ObjectEntity selectedObject) {
         this.selectedObject = selectedObject;
+        this.ownersDropdown.setDisable(false);
         this.dataSelected = false;
         if(appController.getSelectedTabIdx() == 1 ) { //owners
             getOwnersForObject();
@@ -166,33 +180,42 @@ public class OwnershipController implements MarkedChangeListener {
             return;
         }
         int newOwnershipId = -1;
+        int newOwnerId = getNewOwnership(selectedOwner);
+        if( newOwnerId != -1) {
+            Timestamp i_vts = appController.getTimeFromField(utsField) == null ? appController.getNow() : appController.getTimeFromField(utsField);
+            Timestamp i_vte = appController.getTimeFromField(uteField) == null ? appController.getFuture() : appController.getTimeFromField(uteField);
+            setOutputAfterAction( new Ownership(newOwnerId, selectedObject.getId(), i_vts, i_vte).tInsert(i_vts, i_vte), "Insert");
+            getOwnersForObject();
+        }
+    }
+
+    private int getNewOwnership(Owner selectedOwner) {
         int newOwnerId = -1;
         if( selectedOwner == null){
             newOwnerId = new Owner(ownerFNameField.getText(), ownerSNameField.getText(), ownerAddrField.getText()).insert();
         } else {
             newOwnerId = selectedOwner.getId();
         }
-        if( newOwnerId != -1) {
-            newOwnershipId = new Ownership(
-                    newOwnerId,
-                    selectedObject.getOid(),
-                    appController.getTimeFromField(ownerFromField) == null ? appController.getNow() : appController.getTimeFromField(ownerFromField),
-                    appController.getTimeFromField(ownerToField) == null ? appController.getFuture() : appController.getTimeFromField(ownerToField) ).insert();
-        }
-        if ( newOwnerId != -1){
-            setTextOutputField("Ownership successfully inserted.");
-            getOwnersForObject();
-        } else {
-            setTextOutputField("Error: insert failed!");
-        }
+        return newOwnerId;
     }
 
     public void updateOwnership() {
-
+        if( selectedOwnership != null) {
+            selectedOwnership.setOwner_fk(getNewOwnership(selectedOwner));
+            setOutputAfterAction( selectedOwnership.tUpdate(appController.getTimeFromField(utsField), appController.getTimeFromField(uteField)), "Update");
+            getOwnersForObject();
+        } else {
+            setTextOutputField("Please select ownership before update");
+        }
     }
 
     public void deleteOwnership() {
-
+        if( selectedOwnership != null) {
+            setOutputAfterAction( selectedOwnership.tDelete(appController.getTimeFromField(utsField), appController.getTimeFromField(uteField)), "Delete");
+            getOwnersForObject();
+        } else {
+            setTextOutputField("Please select ownership before update");
+        }
     }
 
     public void clearOwnership() {
@@ -232,4 +255,7 @@ public class OwnershipController implements MarkedChangeListener {
         }
     }
 
+    private void setOutputAfterAction(int resultState, String actionType) {
+        appController.setOutputAfterAction(resultState, actionType);
+    }
 }
