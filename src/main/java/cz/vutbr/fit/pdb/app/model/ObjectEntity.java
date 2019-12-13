@@ -349,16 +349,6 @@ public class ObjectEntity extends SpatialEntity {
         throw new NotFoundException();
     }
 
-    @Override
-    public int tUpdate(Timestamp validityEnd) {
-        return 0;
-    }
-
-    @Override
-    public int tDelete(Timestamp validityEnd) {
-        return 0;
-    }
-
    /* final static String TSQL_UPDATE = "update objects set vto = ? where object_id = " +
             "(SELECT a.OBJECT_ID FROM objects a " +
             "LEFT OUTER JOIN OBJECTS b ON a.oid = b.oid AND a.vfrom < b.VFROM " +
@@ -367,6 +357,7 @@ public class ObjectEntity extends SpatialEntity {
 
     final static String TSQL_UPDATE = "call t_update_object( ?, ?, ?, ?, ?, ? )";
 
+    @Override
     public int tUpdate(Timestamp u_vts, Timestamp u_vte) {
         try {
             if (Exists()) {
@@ -396,6 +387,7 @@ public class ObjectEntity extends SpatialEntity {
             "WHERE b.OBJECT_id IS NULL and a.oid = ?)";*/
     final static String TSQL_DELETE = "call t_delete (?,?,?,?,? )";
 
+    @Override
     public int tDelete(Timestamp d_vts, Timestamp d_vte) {
         try {
             if (Exists()) {

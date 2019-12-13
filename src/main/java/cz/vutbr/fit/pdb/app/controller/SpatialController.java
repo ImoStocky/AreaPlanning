@@ -69,7 +69,8 @@ public class SpatialController {
             @Override
             public void onChanged(Change<? extends ObjectEntity> c) {
 
-                panel.repaint(); }
+                panel.repaint();
+            }
         });
 
         addResultLayer(qRes);
