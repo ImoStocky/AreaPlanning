@@ -30,9 +30,7 @@
                </columnConstraints>
                <rowConstraints>
                   <RowConstraints />
-                  <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
+
                   <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
                </rowConstraints>
                <children>
@@ -44,8 +42,8 @@
                     <Label text="Title" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                     <Label text="Type" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                     <ComboBox fx:id="typeComboBox" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="2" />
-                    <DatePicker fx:id="vFromField" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="3" />
-                    <Label text="From" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                   <Label text="From" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                   <DatePicker fx:id="vFromField" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="3" />
                     <Label text="To" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                     <DatePicker fx:id="vToField" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="4" />
                     <Label text="Validity" GridPane.rowIndex="3" />
@@ -85,10 +83,17 @@
                       <TableColumn prefWidth="83.0" text="y" />
                   </columns>
               </TableView>
+             <VBox>
+                 <Label text="From" />
+                 <DatePicker fx:id="utsField" prefHeight="25.0" prefWidth="150.0" />
+                 <Label text="To" />
+                 <DatePicker fx:id="uteField" prefHeight="25.0" prefWidth="150.0" />
+             </VBox>
             <HBox spacing="5.0">
                <children>
-                  <Region HBox.hgrow="SOMETIMES" />
-                    <Button mnemonicParsing="false" onAction="#ActionInfoUpdate" prefHeight="25.0" prefWidth="65.0" text="Apply" />
+                   <Button mnemonicParsing="false" onAction="#tDeleteObject" text="Delete" textFill="RED" />
+                   <Region HBox.hgrow="SOMETIMES" />
+                    <Button mnemonicParsing="false" onAction="#tUpdateObject" prefHeight="25.0" prefWidth="65.0" text="Apply" />
                </children>
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
@@ -98,6 +103,9 @@
          <padding>
             <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
          </padding>
+          <Label text="Apply changes" />
+
+
       </VBox>
     </children>
 </AnchorPane>

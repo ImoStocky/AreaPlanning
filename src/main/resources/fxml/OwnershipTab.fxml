@@ -20,7 +20,19 @@
     <children>
       <VBox layoutX="21.0" layoutY="14.0" prefHeight="464.0" prefWidth="279.0" spacing="10.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-              <ListView fx:id="ownershipList" prefHeight="227.0" prefWidth="255.0" />
+             <HBox spacing="5.0">
+             <Label text="Valid on:" />
+                 <Region HBox.hgrow="SOMETIMES"/>
+             <DatePicker fx:id="ownValidFromField" />
+             </HBox>
+             <HBox spacing="5.0">
+
+             <Region HBox.hgrow="SOMETIMES"/>
+
+             <Button fx:id="filterOwnershipBtn" mnemonicParsing="false" onAction="#filterByValidity" text="Filter" />
+             </HBox>
+
+             <ListView fx:id="ownershipList" prefHeight="227.0" prefWidth="255.0" />
             <GridPane hgap="5.0" vgap="5.0">
                <columnConstraints>
                   <ColumnConstraints hgrow="SOMETIMES" maxWidth="115.0" minWidth="10.0" prefWidth="114.0" />
@@ -53,8 +65,8 @@
                           <TextField fx:id="ownerAddrField" prefWidth="150.0" />
                      </children>
                   </HBox>
-                    <DatePicker fx:id="ownerFromField" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-                    <DatePicker fx:id="ownerToField" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                    <DatePicker fx:id="utsField" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                    <DatePicker fx:id="uteField" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
                     <Label text="From:" GridPane.rowIndex="4" />
                     <Label text="To:" GridPane.rowIndex="5" />
                   <ComboBox fx:id="ownersDropdown" prefWidth="150.0" GridPane.columnIndex="1" />
