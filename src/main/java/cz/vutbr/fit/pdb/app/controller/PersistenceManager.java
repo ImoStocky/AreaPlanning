@@ -164,7 +164,6 @@ public class PersistenceManager {
     public void setTypeFilterArray(ObservableList<ObjectEntity.ObjectType> filter) {
         objectsTypeFilter = filter;
 
-        //TODO: investigate
         filter.addListener(new ListChangeListener<ObjectEntity.ObjectType>() {
             @Override
             public void onChanged(Change<? extends ObjectEntity.ObjectType> c) {

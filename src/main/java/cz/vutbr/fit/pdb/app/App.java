@@ -74,7 +74,7 @@ public class App extends Application {
 
             rootLayout.setLeft(null);
             rootLayout.setRight(null);
-            //rootLayout.setBottom(null);
+            rootLayout.setBottom(null);
             rootLayout.setCenter(loginPane);
             primaryStage.show();
 

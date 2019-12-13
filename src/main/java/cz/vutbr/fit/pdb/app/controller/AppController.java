@@ -12,6 +12,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 
 import javax.swing.*;
 import java.io.BufferedReader;
@@ -44,6 +45,9 @@ public class AppController implements  MarkedChangeListener {
     private Tab spatialQueryTab;
 
     @FXML
+    VBox textOutputFieldPanel;
+
+    @FXML
     private AnchorPane spatialPane;
 
     /************* nested controllers ***************/
@@ -74,7 +78,7 @@ public class AppController implements  MarkedChangeListener {
         appPane.setRight(rightTabPane);
         appPane.setLeft(spatialPane);
         appPane.setCenter(null);
-        appPane.setBottom(textOutputField);
+        appPane.setBottom(textOutputFieldPanel);
 
         final SwingNode swingNode = new SwingNode();
         createAndSetSwingContent(swingNode);

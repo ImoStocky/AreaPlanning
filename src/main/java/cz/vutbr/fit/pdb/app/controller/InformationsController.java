@@ -10,6 +10,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 
 import java.awt.event.ActionEvent;
+import java.sql.Time;
 import java.sql.Timestamp;
 
 import static java.lang.Math.round;
@@ -18,7 +19,7 @@ public class InformationsController implements MarkedChangeListener {
 
 
     @FXML private TextField titleTextField;
-    @FXML private ComboBox typeComboBox;
+    @FXML private ComboBox<ObjectEntity.ObjectType> typeComboBox;
     @FXML private DatePicker vFromField;
     @FXML private DatePicker vToField;
     @FXML private TextField areaField;
@@ -112,4 +113,27 @@ public class InformationsController implements MarkedChangeListener {
         appController.setOutputAfterAction(resultState, actionType);
     }
 
+    @FXML void onSetTitle() {
+        if (selectedObject!=null) {
+            selectedObject.setTitle(titleTextField.getText());
+        }
+    }
+
+    @FXML void onSetType() {
+        if (selectedObject!=null) {
+            selectedObject.setObject_type(typeComboBox.getValue());
+        }
+    }
+
+    @FXML void onSetVF() {
+        if (selectedObject!=null) {
+            selectedObject.setVfrom(Timestamp.valueOf(vFromField.getValue().toString()));
+        }
+    }
+
+    @FXML void onSetVT() {
+        if (selectedObject!=null) {
+            selectedObject.setVto(Timestamp.valueOf(vToField.getValue().toString()));
+        }
+    }
 }

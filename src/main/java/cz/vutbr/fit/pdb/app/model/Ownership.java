@@ -167,16 +167,6 @@ public class Ownership extends TemporalEntity {
         return oidIsValid(oid, time, TSQL_VALID);
     }
 
-    @Override
-    public int tUpdate(Timestamp vE) {
-        return 0;
-    }
-
-    @Override
-    public int tDelete(Timestamp validityEnd) {
-        return 0;
-    }
-
     static final String TSQL_INSERT = "call insert_ownership( ?, ?, ?, ?)";
 
     public int tInsert(Timestamp i_vts, Timestamp i_vte) {
@@ -234,6 +224,7 @@ public class Ownership extends TemporalEntity {
 
     final static String TSQL_UPDATE = "call t_update_ownership( ?, ?, ?, ? )";
 
+    @Override
     public int tUpdate(Timestamp u_vts, Timestamp u_vte) {
         try {
             if (Exists()) {
@@ -256,6 +247,7 @@ public class Ownership extends TemporalEntity {
     }
     final static String TSQL_DELETE = "call t_delete (?,?,?,?,? )";
 
+    @Override
     public int tDelete(Timestamp d_vts, Timestamp d_vte) {
         try {
             if (Exists()) {

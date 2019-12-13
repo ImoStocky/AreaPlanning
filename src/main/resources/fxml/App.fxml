@@ -67,7 +67,7 @@
    <bottom>
       <VBox>
          <children>
-            <VBox>
+            <VBox fx:id="textOutputFieldPanel">
                <children>
                   <TextField fx:id="textOutputField" alignment="BOTTOM_LEFT" editable="false" VBox.vgrow="SOMETIMES" />
                </children>

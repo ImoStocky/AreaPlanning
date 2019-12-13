@@ -1,9 +1,6 @@
 package cz.vutbr.fit.pdb.app.model;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.sql.*;
 import java.util.List;
 
 public abstract class TemporalEntity extends Entity {
@@ -72,8 +69,8 @@ public abstract class TemporalEntity extends Entity {
     //Set of function to allow edit of time fields
     //Unit operations
 
-    public abstract int tUpdate(Timestamp validityEnd);
-    public abstract int tDelete(Timestamp validityEnd);
+    public abstract int tUpdate(Timestamp vts, Timestamp vte);
+    public abstract int tDelete(Timestamp vts, Timestamp vte);
 
     public abstract List tSelect(Timestamp validAt);
 

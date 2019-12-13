@@ -88,8 +88,8 @@ public class SDOFactory {
             JGeometry tmp = JGeometry.createLinearMultiLineString(objs.toArray(),DIM,SRID);
             return tmp;
 
-        case POLYGON:
-            return JGeometry.createLinearPolygon(toFlatArray(pts), DIM, SRID);
+            case POLYGON:
+                return JGeometry.createLinearPolygon(toFlatArray(pts), DIM, SRID);
 
         case MPOLYGON:
             objs=new LinkedList<double[]>();
@@ -180,8 +180,10 @@ public class SDOFactory {
         case JGeometry.GTYPE_POLYGON:
             return jGeometry.createShape();
 
-        case JGeometry.GTYPE_COLLECTION:
         case JGeometry.GTYPE_MULTICURVE:
+            Shape tmp = jGeometry.createShape();
+            return tmp;
+        case JGeometry.GTYPE_COLLECTION:
         case JGeometry.GTYPE_MULTIPOLYGON:
             return jGeometry.createShape();
         // return a rectangular "point" for a point (centered over the point location with unit dimensions)
