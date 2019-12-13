@@ -6,10 +6,10 @@ import cz.vutbr.fit.pdb.app.model.SDOFactory;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
-import javafx.embed.swing.JFXPanel;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
@@ -51,6 +51,20 @@ public class SpatialController {
 
     public void setAppController(AppController appController) {
         this.appController = appController;
+
+        pm = appController.getPersistenceManager();
+        pm.getObservableShapes().addListener(new ListChangeListener<ObjectEntity>() {
+            @Override
+            public void onChanged(Change<? extends ObjectEntity> c) {
+                panel.repaint();
+            }
+        });
+
+        setModel(pm.getObservableShapes());
+        //shapes = pm.getObservableShapes();
+
+        //TODO: deal with rest of what should be displayed
+        //appController.getObservableResultSet();
     }
 
     @FXML
@@ -91,13 +105,12 @@ public class SpatialController {
         editTarget = null;
         mode = ActionMode.VIEW;
 
-        pm = new PersistenceManager();
     }
 
     @FXML
     public void initialize(){
         newChoice.setItems(FXCollections.observableArrayList(SDOFactory.sdoShape.values()));
-        setNewType(SDOFactory.sdoShape.CIRCLE);
+        setNewType(SDOFactory.sdoShape.RECT);
     }
 
     public int selectShape(Point2D click, List<ObjectEntity> shapes) {

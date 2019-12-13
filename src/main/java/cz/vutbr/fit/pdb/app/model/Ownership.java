@@ -10,7 +10,6 @@ public class Ownership extends TemporalEntity {
     protected static final String ID_FIELD = "ownership_id";
     protected static final String OID_FIELD = "oid_fk";
 
-
     private int owner_fk;
 
     public  Ownership(int owner_fk, int oid_fk, Timestamp vfrom, Timestamp vto) {
@@ -20,6 +19,7 @@ public class Ownership extends TemporalEntity {
         this.vfrom = vfrom;
         this.vto = vto;
         setDirty(true);
+        setNew(true);
     }
 
     private Ownership(int ownership_id, int owner_fk, int oid_fk, Timestamp vfrom, Timestamp vto) {
@@ -259,7 +259,6 @@ public class Ownership extends TemporalEntity {
             while (rs.next()) {
                 Ownership obj = new Ownership(rs.getInt(1), rs.getInt(2), rs.getInt(3),
                         rs.getTimestamp(4), rs.getTimestamp(5));
-                //obj.setDirty(false);
                 lst.add(obj);
             }
         } catch (SQLException e) {
@@ -270,7 +269,9 @@ public class Ownership extends TemporalEntity {
         return lst;
     }
 
-    static final String TSQL_SELECT_BY_OID = "SELECT ownership_id, owner_fk, oid_fk, vfrom, vto FROM OWNERSHIP WHERE oid_fk = ? AND validtime(vfrom, vto, ?)=1";
+    static final String TSQL_SELECT_BY_OID = "SELECT ownership_id, owner_fk, oid_fk, vfrom, vto FROM OWNERSHIP WHERE oid_fk in " +
+            " (select b.object_id from objects b where b.oid = ?)" +
+            " AND validtime(vfrom, vto, ?)=1";
 
     public List<Ownership> tSelectByOid(Timestamp now) {
         List<Ownership> lst = new LinkedList<Ownership>();
@@ -281,7 +282,6 @@ public class Ownership extends TemporalEntity {
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {             // ctor int ownership_id, int owner_fk, int oid_fk, Timestamp vfrom, Timestamp vto)
                 Ownership obj = new Ownership(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getTimestamp(4), rs.getTimestamp(5));
-                //obj.setDirty(false);
                 lst.add(obj);
             }
         } catch (SQLException e) {

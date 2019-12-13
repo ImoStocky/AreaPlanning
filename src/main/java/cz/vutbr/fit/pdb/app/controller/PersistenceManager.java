@@ -1,7 +1,9 @@
 package cz.vutbr.fit.pdb.app.controller;
 
 import cz.vutbr.fit.pdb.app.model.*;
+import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableArray;
 import javafx.collections.ObservableList;
 import oracle.spatial.geometry.JGeometry;
 
@@ -10,16 +12,18 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.*;
 
 public class PersistenceManager {
 
+    AppController appController;
     List<ObjectEntity.ObjectType> objectsTypeFilter;
     JGeometry objectsShapeFilter;
-    Timestamp validtime;
-    Timestamp vfrom;
-    Timestamp vto;
+    Timestamp validtime = null;
+    Timestamp vfrom = null;
+    Timestamp vto = null;
 
     ObservableList<ObjectEntity> shapes;
     ObservableList<Owner> owners;
@@ -27,6 +31,21 @@ public class PersistenceManager {
     ObservableList<ImageEntity> images;
 
     Connection conn;
+
+    public PersistenceManager() {
+        shapes=FXCollections.observableArrayList();
+    }
+
+    public void initialize()  {
+        try {
+            setConnection(DBConnection.getInstance());
+        } catch (SQLException e) {
+            ;
+        }
+
+        pullAll();
+    }
+
 
     public void setConnection(Connection conn) {
         this.conn = conn;
@@ -49,7 +68,6 @@ public class PersistenceManager {
     }
 
 
-
     public List<? extends Entity> pull(Entity typeToPull) {
         return typeToPull.select();
     }
@@ -63,6 +81,27 @@ public class PersistenceManager {
     public List<Ownership> pull(Ownership typeToPull) {
         return typeToPull.select();
     }
+
+    public List<ObjectEntity> pull(ObjectEntity typeToPull) {
+
+        if (validtime == null && vfrom == null) { //There is no value to set for termporal select
+            List<ObjectEntity> shapes = typeToPull.select();
+        } else {
+            List<ObjectEntity> shapes = typeToPull.tSelect(validtime);
+        }
+
+        if (objectsTypeFilter != null) {
+            if (objectsTypeFilter.size() != ObjectEntity.ObjectType.values().length) {
+                for (ObjectEntity oe: shapes) {
+                    if (!objectsTypeFilter.contains(oe.getObject_type())) {
+                        shapes.remove(oe);
+                    }
+                }
+            }
+        }
+        return shapes;
+    }
+
 
     //For testing purposes
     public List<ObjectEntity> loadShapesFromFile(String str) throws IOException {
@@ -108,4 +147,46 @@ public class PersistenceManager {
         }
     }
 
+    public void setTypeFilterArray(ObservableList<ObjectEntity.ObjectType> filter) {
+        objectsTypeFilter = filter;
+
+        filter.addListener(new ListChangeListener<ObjectEntity.ObjectType>() {
+            @Override
+            public void onChanged(Change<? extends ObjectEntity.ObjectType> c) {
+                shapes.setAll(pull(new ObjectEntity(null)));
+            }
+        });
+
+        shapes.setAll(pull(new ObjectEntity(null)));
+    }
+
+    public List<ObjectEntity> getShapes() {
+        return shapes;
+    }
+
+    public ObservableList<ObjectEntity> getObservableShapes() {
+        return shapes;
+    }
+
+    public void setValidTime(Timestamp validtime, boolean reload) {
+        this.validtime = validtime;
+        if (reload) {
+            pullAllTemporal();
+        }
+    }
+
+    private void pullAllTemporal() {
+        shapes.setAll(pull(new ObjectEntity(null)));
+        //TODO pull rest temporal
+    }
+
+    public void pullAll() {
+        pullAllTemporal();
+        //TODO pull rest
+    }
+
+    public void setAppController(AppController appController) {
+        this.appController = appController;
+        initialize();
+    }
 }

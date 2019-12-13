@@ -83,8 +83,8 @@
                   <Separator prefWidth="200.0" />
                   <HBox>
                      <children>
-                            <Label fx:id="stateLabel" prefHeight="17.0" prefWidth="63.0" text="Status:" />
-                        <Label fx:id="stateLabel1" prefHeight="17.0" prefWidth="63.0" text="VIEW" />
+                            <Label prefHeight="17.0" prefWidth="63.0" text="Status:" />
+                        <Label fx:id="stateLabel" prefHeight="17.0" prefWidth="63.0" text="VIEW" />
                      </children>
                   </HBox>
                   </children>

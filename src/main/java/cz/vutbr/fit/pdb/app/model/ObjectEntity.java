@@ -146,12 +146,12 @@ public class ObjectEntity extends SpatialEntity {
                     return true;
                 } else return false;
             } catch (SQLException e) {
-                System.err.println("Exist query failed" + e.getMessage());
+                System.err.println("Exist query failed " + e.getMessage());
             }
         } catch (SQLException e) {
             System.err.println("Exist query preparation failed" + e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected happened" + e.getMessage());
+            System.err.println("Unexpected happened " + e.getMessage());
         }
         throw new NotFoundException();
     }
@@ -241,9 +241,6 @@ public class ObjectEntity extends SpatialEntity {
         }
     }
 
-    final static String SQL_SELECT_ID = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +
-            "FROM objects o ";
-
     public ObjectEntity select(int id) {
         List<ObjectEntity> shapeList = new LinkedList<>();
         //List<JGeometry> shp = new LinkedList<>();
@@ -280,9 +277,9 @@ public class ObjectEntity extends SpatialEntity {
                 throw e;
             }
         } catch (SQLException e) {
-            System.err.println("Select query failed" + e.getMessage());
+            System.err.println("Select query failed " + e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected happened" + e.getMessage());
+            System.err.println("Unexpected happened " + e.getMessage());
         }
         //return Collections.unmodifiableList(shapeList);
         return shapeList.get(0);
@@ -297,7 +294,7 @@ public class ObjectEntity extends SpatialEntity {
         //List<JGeometry> shp = new LinkedList<>();
 
         try (Statement ps = conn.createStatement()) {
-            try (ResultSet resultSet = ps.executeQuery(SQL_SELECT)) {
+            try (ResultSet resultSet = ps.executeQuery(SQL_SELECT+" WHERE validtime(o.vfrom, o.vto, now())=1")) {
                 while (resultSet.next()) {
                     // get a JGeometry object (the Java representation of SDO_GEOMETRY data)
                     final byte[] image = resultSet.getBytes(1);
@@ -327,9 +324,9 @@ public class ObjectEntity extends SpatialEntity {
                 throw e;
             }
         } catch (SQLException e) {
-            System.err.println("Select query failed" + e.getMessage());
+            System.err.println("Select query failed " + e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected happened" + e.getMessage());
+            System.err.println("Unexpected happened " + e.getMessage());
         }
         //return Collections.unmodifiableList(shapeList);
         return shapeList;
@@ -376,9 +373,9 @@ public class ObjectEntity extends SpatialEntity {
                 ps.executeUpdate();
             }
         } catch (SQLException | NotFoundException e) {
-            System.err.println("Temporal delete query failed" + e.getMessage());
+            System.err.println("Temporal delete query failed " + e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected happened" + e.getMessage());
+            System.err.println("Unexpected happened " + e.getMessage());
         }
         return -1;
     }
@@ -398,9 +395,9 @@ public class ObjectEntity extends SpatialEntity {
                 ps.executeUpdate();
             }
         } catch (SQLException | NotFoundException e) {
-            System.err.println("Temporal delete query failed" + e.getMessage());
+            System.err.println("Temporal delete query failed " + e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected happened" + e.getMessage());
+            System.err.println("Unexpected happened " + e.getMessage());
         }
         return -1;
     }
@@ -557,7 +554,7 @@ public class ObjectEntity extends SpatialEntity {
             ResultSet rs = ps.executeQuery();
 
             List<ObjectEntity> l  = new ArrayList<ObjectEntity>();
-            if (rs.next()) {
+            while (rs.next()) {
                 l.add(this.select(rs.getInt(1)));
             }
             return l;
@@ -586,7 +583,7 @@ public class ObjectEntity extends SpatialEntity {
             ResultSet rs = ps.executeQuery();
 
             List<ObjectEntity> l  = new ArrayList<ObjectEntity>();
-            if (rs.next()) {
+            while (rs.next()) {
                 l.add(new ObjectEntity(null).select(rs.getInt(1)));
             }
             return l;

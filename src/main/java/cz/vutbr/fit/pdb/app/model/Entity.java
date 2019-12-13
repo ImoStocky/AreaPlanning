@@ -81,11 +81,11 @@ public abstract class Entity {
     public class NotFoundException extends Exception {
     }
 
-    public Timestamp now() {
+    public static Timestamp now() {
         return new Timestamp(System.currentTimeMillis());
     }
 
-    public Timestamp future() {
+    public static Timestamp future() {
         return Timestamp.valueOf(String.format("9999-12-31 23:59:59"));
     }
 }

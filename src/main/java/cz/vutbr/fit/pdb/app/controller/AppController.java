@@ -3,7 +3,9 @@ package cz.vutbr.fit.pdb.app.controller;
 //import com.sun.org.apache.xml.internal.security.algorithms.implementations.ECDSAUtils;
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
+import javafx.collections.ObservableList;
 import javafx.embed.swing.SwingNode;
+import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -23,7 +25,6 @@ import java.util.List;
 
 public class AppController implements  MarkedChangeListener {
 
-    public AnchorPane spatialQueryTabController;
     @FXML
     private TabPane rightTabPane;
     @FXML
@@ -64,6 +65,8 @@ public class AppController implements  MarkedChangeListener {
     private ObjectEntity selectedObject = null;
 
     protected PersistenceManager pm;
+    private Timestamp rewindTime;
+    boolean sent = false;
 
     @FXML
     public void initialize() {
@@ -79,16 +82,18 @@ public class AppController implements  MarkedChangeListener {
         swingNode.setContent(spatialPaneController.getView());
         appPane.setCenter(swingNode);
 
+        if (pm==null)
+        pm = new PersistenceManager(); //!! must be ready before sending itself to controllers
+
         sendAppToNestedControllers();
         initMCListeners();
 
-        pm = new PersistenceManager();
 
         try {
             //if(initObjects == true) {
             objectEntities = (List<ObjectEntity>) pm.pull(new ObjectEntity(null));
             spatialPaneController.setModel(objectEntities);
-            spatialPaneController.getView().repaint();
+            //spatialPaneController.getView().repaint();
             ///}
         } catch (Exception e) {
             this.setTextOutputField("Error: Unable to initialize objects from database.");
@@ -104,17 +109,22 @@ public class AppController implements  MarkedChangeListener {
         spatialPaneController.addListener(ownershipTabPageController);
         spatialPaneController.addListener(filterTabPageController);
         spatialPaneController.addListener(spatialQueryTabPageController);
-
     }
 
-    private void sendAppToNestedControllers() {
+    public void sendAppToNestedControllers() {
 
-        multimediaTabPageController.setAppController(this);
-        informationTabPageController.setAppController(this);
-        ownershipTabPageController.setAppController(this);
-        filterTabPageController.setAppController(this);
-        spatialQueryTabPageController.setAppController(this);
-        spatialPaneController.setAppController(this);
+        //Here order matters! due to observable list settings
+        if (!sent) {
+            pm.setAppController(this); //<contains observable lists
+            spatialQueryTabPageController.setAppController(this); //<contains observable list
+            spatialPaneController.setAppController(this); //will require query tab and pm ready
+            multimediaTabPageController.setAppController(this);
+            informationTabPageController.setAppController(this);
+            ownershipTabPageController.setAppController(this);
+            filterTabPageController.setAppController(this); //<contains observable list, req pm ready
+
+            sent=true; //do not set again i guess
+        }
     }
 
     private void createAndSetSwingContent(final SwingNode swingNode) {
@@ -182,6 +192,20 @@ public class AppController implements  MarkedChangeListener {
         return field.getValue() != null ? Timestamp.valueOf(field.getValue().atStartOfDay()) : null;
     }
 
+    public void setValidTime(Timestamp currentTime, boolean reload) {
+        pm.setValidTime(currentTime, reload);
+        //TODO persistence manager reload fields!
+    }
+
+
+    public void setTypeFilterArray(ObservableList<ObjectEntity.ObjectType> typeFilter) {
+        pm.setTypeFilterArray(typeFilter);
+    }
+
+    public PersistenceManager getPersistenceManager() {
+        return pm;
+    }
+
     public class InitException extends Exception {
         @Override
         public String getMessage() {
@@ -190,13 +214,16 @@ public class AppController implements  MarkedChangeListener {
     }
 
 
-    public void initModel() throws InitException {
+    public void initModel(Connection conn) throws InitException {
         try {
-            Connection conn = DBConnection.getInstance();
             Statement st = conn.createStatement();
             FileReader input = new FileReader(getClass().getClassLoader().getResource("/dbsource/Model.sql").getFile());
             BufferedReader br = new BufferedReader(input);
-            String query = br.toString();
+            String query = br.readLine();
+            String tmp;
+            while ((tmp=br.readLine())!=null) {
+                query+=tmp;
+            }
             st.executeQuery(query);
             return;
         } catch (SQLException e) {
@@ -215,5 +242,14 @@ public class AppController implements  MarkedChangeListener {
 
     public void clearResultLayers() {
         spatialPaneController.clearResultLayers();
+    }
+
+    @FXML void onReconnect(ActionEvent ae) {
+        //DBConnection.getInstance();
+    }
+
+    void setConnection(Connection conn) {
+        pm.setConnection(conn);
+        pm.sync();
     }
 }

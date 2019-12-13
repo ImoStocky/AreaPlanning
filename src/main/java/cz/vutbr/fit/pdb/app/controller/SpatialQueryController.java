@@ -75,7 +75,7 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
     }
     
     @FXML
-    void onQuerySum() {
+    public void onQuerySum() {
         double area;
         if (opSelectionToggle.isSelected()) {
             area = ObjectEntity.sumArea(opSelection, opSumAreaTypeBox.getValue());
@@ -108,7 +108,8 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
     @FXML
     public void onQueryInteracts(ActionEvent actionEvent) {
         try {
-            List<ObjectEntity> res = ObjectEntity.interacts(opInteractsType1Box.getValue(), opInteractsType2Box.getValue(), true, opInteractsInteractionBox.getValue());
+            List<ObjectEntity> res = ObjectEntity.interacts(opInteractsType1Box.getValue(), opInteractsType2Box.getValue(),
+                    true, opInteractsInteractionBox.getValue());
             if (res != null) {
                 resInteractsCnt.setText(res.size() + "");
                 setResults(res);

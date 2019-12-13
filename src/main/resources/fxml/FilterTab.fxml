@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.media.*?>
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="448.0" prefWidth="305.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.FilterController">
+<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="448.0" prefWidth="305.0" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.FilterController">
     <children>
       <VBox layoutX="14.0" layoutY="9.0" prefHeight="428.0" prefWidth="251.0" spacing="10.0">
          <children>
@@ -29,18 +34,20 @@
                   <HBox spacing="10.0">
                      <children>
                           <Label prefHeight="17.0" prefWidth="81.0" text="Validity" HBox.hgrow="ALWAYS" />
-                          <DatePicker fx:id="validTimePicker" layoutX="110.0" layoutY="119.0" onAction="#setValidtimeFromBox" prefHeight="25.0" prefWidth="181.0">
+                        <Region HBox.hgrow="SOMETIMES" />
+                          <DatePicker fx:id="validTimePicker" layoutX="110.0" layoutY="119.0" onAction="#setValidTimeFromBox" prefHeight="25.0">
                            <VBox.margin>
                               <Insets />
                            </VBox.margin>
                         </DatePicker>
                      </children>
                   </HBox>
-                    <Slider fx:id="validTimeSlider" onDragDetected="#setValidtimeFromSlider" prefHeight="14.0" prefWidth="125.0" />
+                    <Slider fx:id="validTimeSlider" onDragDetected="#setValidTimeFromSlider" prefHeight="14.0" prefWidth="125.0" />
                   <HBox>
                      <children>
-                          <Label prefHeight="17.0" prefWidth="228.0" text="Before christ" HBox.hgrow="ALWAYS" />
-                          <Label prefHeight="19.0" prefWidth="28.0" text="now" />
+                          <Label text="2000" HBox.hgrow="ALWAYS" />
+                        <Region HBox.hgrow="SOMETIMES" />
+                          <Label text="2040" />
                      </children>
                   </HBox>
                </children>
@@ -52,7 +59,8 @@
             <HBox spacing="10.0">
                <children>
                     <Label text="Minimal" />
-                    <TextField layoutX="110.0" layoutY="242.0" prefHeight="17.0" prefWidth="142.0" />
+                  <Region HBox.hgrow="SOMETIMES" />
+                    <TextField layoutX="110.0" layoutY="242.0" prefHeight="17.0" />
                     <Label layoutX="263.0" layoutY="246.0" text="m" />
                </children>
                <padding>
@@ -62,7 +70,8 @@
             <HBox spacing="10.0">
                <children>
                     <Label text="Maximal" />
-                    <TextField layoutX="110.0" layoutY="272.0" prefHeight="25.0" prefWidth="142.0" />
+                  <Region HBox.hgrow="SOMETIMES" />
+                    <TextField layoutX="110.0" layoutY="272.0" prefHeight="25.0" />
                     <Label layoutX="263.0" layoutY="276.0" text="m" />
                </children>
                <padding>

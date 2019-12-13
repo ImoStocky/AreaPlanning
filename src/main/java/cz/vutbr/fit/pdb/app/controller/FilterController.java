@@ -1,24 +1,24 @@
 package cz.vutbr.fit.pdb.app.controller;
 
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.scene.Group;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Slider;
+import javafx.scene.control.ToggleButton;
 
-import java.net.URL;
-import java.sql.Time;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.ResourceBundle;
 
-public class FilterController implements Initializable, MarkedChangeListener {
-    private AppController appController;
+public class FilterController implements MarkedChangeListener {
+
+    AppController appController;
 
     @FXML CheckBox land;
     @FXML CheckBox house;
@@ -28,23 +28,38 @@ public class FilterController implements Initializable, MarkedChangeListener {
     @FXML CheckBox river;
     @FXML DatePicker validTimePicker;
     @FXML Slider validTimeSlider;
+    @FXML ToggleButton filterToggle;
 
     List<CheckBox> boxes;
     ObservableList<ObjectEntity.ObjectType> typeFilter;
 
-    Timestamp minTimestamp = Timestamp.valueOf(String.format("2000-01-01 00:00:00"));
+    Timestamp currentTime = AppController.getNow();
+    Timestamp minTimestamp = Timestamp.valueOf("2000-01-01 00:00:00");
+    Timestamp maxTimestamp = Timestamp.valueOf("2040-01-01 00:00:00");
 
     @Override
     public void markedChanged(ObjectEntity selectedObject) {
-
+        ;
     }
 
     public void setAppController(AppController appController) {
         this.appController = appController;
+        appController.setTypeFilterArray(typeFilter);
     }
 
     public void toggleFilterType(ActionEvent actionEvent) {
-        for (CheckBox x: boxes) {
+        if (boxes.contains(actionEvent.getSource())) {
+            CheckBox x = boxes.get(boxes.indexOf(actionEvent.getSource()));
+            ObjectEntity.ObjectType y = ObjectEntity.ObjectType.getEnum(x.getText());
+            if (x.isSelected()) {
+                if (!typeFilter.contains(y)) {
+                    typeFilter.add(y);
+                }
+            } else {
+                typeFilter.remove(y);
+            }
+        }
+        /*for (CheckBox x: boxes) {
             ObjectEntity.ObjectType e = ObjectEntity.ObjectType.getEnum(x.getText().toLowerCase());
             if (x.isSelected()) {
                 if (typeFilter.indexOf(e) > -1) {
@@ -53,11 +68,15 @@ public class FilterController implements Initializable, MarkedChangeListener {
             } else {
                 typeFilter.remove(e);
             }
-        }
+        }*/
     }
 
-    @Override
-    public void initialize(URL location, ResourceBundle resources) {
+    @FXML
+    public void initialize() {
+        validTimeSlider.setMin(minTimestamp.getTime());
+        validTimeSlider.setMax(maxTimestamp.getTime());
+        validTimeSlider.setMajorTickUnit(3600*24); //Milliseconds in day
+
         boxes = new ArrayList<CheckBox>();
         land.setText(ObjectEntity.ObjectType.LAND.text);
         boxes.add(land);
@@ -72,20 +91,41 @@ public class FilterController implements Initializable, MarkedChangeListener {
         river.setText(ObjectEntity.ObjectType.RIVER.text);
         boxes.add(river);
 
+        for (CheckBox bx:boxes) {
+            bx.setSelected(true);
+        }
+
+        typeFilter = FXCollections.observableArrayList(ObjectEntity.ObjectType.values());
     }
 
     @FXML
     void setFilters() {
-
+        if (filterToggle.isSelected()) {
+            appController.setValidTime(currentTime, true);
+            //appController.setTypeFiler(typeFilter);
+        } else {
+            appController.setValidTime(null, true);
+            //appController.clearTypeFilter();
+        }
     }
 
     @FXML
-    void setValidtimeFromBox() {
-
+    void setValidTimeFromBox() {
+        LocalDate val = validTimePicker.getValue();
+        currentTime = Timestamp.valueOf(val.toString()+" 00:00:00");
+        //float pos = ((currentTime.getTime() - minTimestamp.getTime()) /(float) (maxTimestamp.getTime()-minTimestamp.getTime()));
+        validTimeSlider.setValue(currentTime.getTime());
+        if (filterToggle.isSelected())
+            appController.setValidTime(currentTime, true);
     }
 
     @FXML
-    void setValidtimeFromSlider() {
-
+    void setValidTimeFromSlider() {
+        LocalDate val = new Timestamp((long)(validTimeSlider.getValue())).toLocalDateTime().toLocalDate();
+        validTimePicker.setValue(val);
+        currentTime = new Timestamp((long)validTimeSlider.getValue());
+        if (filterToggle.isSelected())
+            appController.setValidTime(currentTime, true);
     }
+
 }

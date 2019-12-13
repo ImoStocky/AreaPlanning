@@ -61,17 +61,18 @@ public class LoginController {
                 portField.getText().trim().isEmpty() ? portField.getPromptText() : portField.getText()
                 );
 
-            Entity.setConnection(conn);
 
             if (initCheckbox.isSelected()){
                 try {
-                    appPaneController.initModel();
+                    appPaneController.initModel(conn);
                 } catch (AppController.InitException ie) {
                     actiontarget.setText(ie.getMessage());
                     return;
                 }
             }
+
             appPaneController.initialize(); //same as one after FXML is run
+            appPaneController.setConnection(conn);
         }
 
         catch (Exception e) {
