@@ -24,6 +24,8 @@ public class InformationsController implements MarkedChangeListener {
     @FXML private TextField areaField;
     @FXML private TextField lengthField;
     @FXML private TextField circuitField;
+    @FXML private DatePicker utsField;
+    @FXML private DatePicker uteField;
     @FXML private TableView ordinates;
     private ObjectEntity selectedObject;
     private AppController appController;
@@ -85,14 +87,28 @@ public class InformationsController implements MarkedChangeListener {
     }
 
     @FXML
-    public void ActionInfoUpdate() {
-        selectedObject.setTitle(titleTextField.getText());
-        selectedObject.setObject_type((ObjectEntity.ObjectType)typeComboBox.getValue());
-        //Should i allow this ?
-        selectedObject.setVfrom(Timestamp.valueOf(vFromField.getValue().toString()));
-        selectedObject.setVto(Timestamp.valueOf(vToField.getValue().toString()));
-
-        //Do we update ? or just set fields
-        selectedObject.update();
+    public void tUpdateObject() {
+        if(selectedObject != null) {
+            selectedObject.setTitle(titleTextField.getText());
+            selectedObject.setObject_type((ObjectEntity.ObjectType)typeComboBox.getValue());
+            setOutputAfterAction( selectedObject.tUpdate(appController.getTimeFromField(utsField), appController.getTimeFromField(uteField)), "Update");
+        }else {
+            setTextOutputField("Warning: Please select object!");
+        }
     }
+
+    @FXML
+    public void tDeleteObject() {
+        if( selectedObject != null) {
+            setOutputAfterAction(selectedObject.tDelete(appController.getTimeFromField(utsField), appController.getTimeFromField(uteField)), "Delete");
+        } else {
+            setTextOutputField("Warning: Please select object!");
+        }
+    }
+
+
+    private void setOutputAfterAction(int resultState, String actionType) {
+        appController.setOutputAfterAction(resultState, actionType);
+    }
+
 }

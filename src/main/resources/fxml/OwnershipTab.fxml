@@ -1,33 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 
-<?import javafx.scene.control.ComboBox?>
-<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="464.0" prefWidth="279.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.OwnershipController">
+<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="557.0" prefWidth="288.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.OwnershipController">
 
     <children>
-        <Label layoutX="23.0" layoutY="286.0" text="First name:" />
-        <TextField fx:id="ownerFNameField" layoutX="104.0" layoutY="282.0" prefHeight="25.0" prefWidth="174.0" />
-        <Label layoutX="23.0" layoutY="317.0" text="Surname:" />
-        <TextField fx:id="ownerSNameField" layoutX="104.0" layoutY="311.0" prefHeight="25.0" prefWidth="174.0" />
-        <Label layoutX="24.0" layoutY="348.0" text="Address:" />
-        <TextField fx:id="ownerAddrField" layoutX="104.0" layoutY="341.0" prefHeight="25.0" prefWidth="174.0" />
-        <Button fx:id="addButton" layoutX="215.0" layoutY="438.0" mnemonicParsing="false" onAction="#addOwnership" text="Add new" />
-        <DatePicker fx:id="ownerFromField" layoutX="104.0" layoutY="371.0" />
-        <DatePicker fx:id="ownerToField" layoutX="104.0" layoutY="400.0" />
-        <Label layoutX="23.0" layoutY="376.0" text="From:" />
-        <Label layoutX="24.0" layoutY="404.0" text="To:" />
-        <ListView fx:id="ownershipList" layoutX="23.0" layoutY="14.0" prefHeight="227.0" prefWidth="255.0" />
-      <Button layoutX="21.0" layoutY="438.0" mnemonicParsing="false" onAction="#deleteOwnership" text="Delete" textFill="RED" />
-      <Button layoutX="88.0" layoutY="438.0" mnemonicParsing="false" onAction="#updateOwnership" text="Update" />
-      <Button fx:id="clearButton" layoutX="158.0" layoutY="438.0" mnemonicParsing="false" onAction="#clearOwnership" text="Clear" />
-      <ComboBox fx:id="ownersDropdown" layoutX="104.0" layoutY="251.0" prefHeight="25.0" prefWidth="174.0" />
-      <Label layoutX="24.0" layoutY="255.0" text="Select owner:" />
+        <Label layoutX="21.0" layoutY="347.0" text="First name:" />
+        <TextField fx:id="ownerFNameField" layoutX="105.0" layoutY="343.0" prefHeight="25.0" prefWidth="174.0" />
+        <Label layoutX="21.0" layoutY="378.0" text="Surname:" />
+        <TextField fx:id="ownerSNameField" layoutX="105.0" layoutY="372.0" prefHeight="25.0" prefWidth="174.0" />
+        <Label layoutX="21.0" layoutY="408.0" text="Address:" />
+        <TextField fx:id="ownerAddrField" layoutX="105.0" layoutY="402.0" prefHeight="25.0" prefWidth="174.0" />
+        <Button fx:id="addButton" layoutX="216.0" layoutY="491.0" mnemonicParsing="false" onAction="#addOwnership" text="Add new" />
+        <ListView fx:id="ownershipList" layoutX="14.0" layoutY="74.0" prefHeight="232.0" prefWidth="265.0" />
+      <Button layoutX="22.0" layoutY="491.0" mnemonicParsing="false" onAction="#deleteOwnership" text="Delete" textFill="RED" />
+      <Button layoutX="89.0" layoutY="491.0" mnemonicParsing="false" onAction="#updateOwnership" text="Update" />
+      <Button fx:id="clearButton" layoutX="159.0" layoutY="491.0" mnemonicParsing="false" onAction="#clearOwnership" text="Clear" />
+      <ComboBox fx:id="ownersDropdown" layoutX="105.0" layoutY="312.0" prefHeight="25.0" prefWidth="174.0" />
+      <Label layoutX="22.0" layoutY="316.0" text="Select owner:" />
+      <DatePicker fx:id="utsField" editable="false" layoutX="137.0" layoutY="433.0" prefHeight="25.0" prefWidth="143.0" />
+      <DatePicker fx:id="uteField" editable="false" layoutX="137.0" layoutY="462.0" prefHeight="25.0" prefWidth="143.0" />
+      <Label layoutX="104.0" layoutY="436.0" text="From:" />
+      <Label layoutX="105.0" layoutY="464.0" text="To:" />
+      <Label layoutX="21.0" layoutY="437.0" text="Apply changes" />
+      <DatePicker fx:id="ownValidFromField" layoutX="105.0" layoutY="13.0" />
+      <Label layoutX="19.0" layoutY="17.0" text="Valid on:" />
+      <Button fx:id="filterOwnershipBtn" layoutX="235.0" layoutY="44.0" mnemonicParsing="false" onAction="#filterByValidity" text="Filter" />
     </children>
 </AnchorPane>

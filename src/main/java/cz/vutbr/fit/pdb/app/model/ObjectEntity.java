@@ -3,13 +3,8 @@ package cz.vutbr.fit.pdb.app.model;
 import oracle.spatial.geometry.JGeometry;
 
 import java.io.IOException;
-import java.sql.Timestamp;
+import java.sql.*;
 import java.lang.Exception;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 
 import java.awt.*;
 import java.util.*;
@@ -353,56 +348,73 @@ public class ObjectEntity extends SpatialEntity {
         throw new NotFoundException();
     }
 
-    final static String TSQL_UPDATE = "update objects set vto = ? where object_id = " +
+    @Override
+    public int tUpdate(Timestamp validityEnd) {
+        return 0;
+    }
+
+    @Override
+    public int tDelete(Timestamp validityEnd) {
+        return 0;
+    }
+
+   /* final static String TSQL_UPDATE = "update objects set vto = ? where object_id = " +
             "(SELECT a.OBJECT_ID FROM objects a " +
             "LEFT OUTER JOIN OBJECTS b ON a.oid = b.oid AND a.vfrom < b.VFROM " +
             "WHERE b.OBJECT_id IS NULL and a.oid = ?)" +
-            "INSERT INTO objects o SET shape=?, title=?, object_type=?, oid=current_oid, vfrom=?, vto=?; END";
-    @Override
-    public int tUpdate(Timestamp validityEnd) {
+            "INSERT INTO objects o SET shape=?, title=?, object_type=?, oid=current_oid, vfrom=?, vto=?; END";*/
+
+    final static String TSQL_UPDATE = "call t_update_object( ?, ?, ?, ?, ?, ? )";
+
+    public int tUpdate(Timestamp u_vts, Timestamp u_vte) {
         try {
             if (Exists()) {
                 PreparedStatement ps = conn.prepareStatement(TSQL_UPDATE);
-                ps.setTimestamp(1, validityEnd);
-                ps.setInt(2, oid);
-                ps.setObject(3, JGeometry.storeJS(conn, shape));
-                ps.setString(4, title);
-                ps.setString(5, object_type.text);
-                ps.setInt(6, oid);
-                ps.setTimestamp(7, vfrom);
-                ps.setTimestamp(8, vto);
+                ps.setObject(1, JGeometry.storeJS(conn, shape));
+                ps.setString(2, title);
+                ps.setString(3, object_type.text);
+                ps.setInt(4, oid);
+                ps.setTimestamp(5, u_vts == null ? now() : u_vts);
+                ps.setTimestamp(6, u_vte == null ? future() : u_vte);
 
-                // try the update id the insert failed
                 ps.executeUpdate();
             }
         } catch (SQLException | NotFoundException e) {
             System.err.println("Temporal delete query failed" + e.getMessage());
+            return -1;
         } catch (Exception e) {
             System.err.println("Unexpected happened" + e.getMessage());
+            return  -1;
         }
-        return -1;
+        return 0;
     }
-
+    /*
     final static String TSQL_DELETE = "update objects set vto = ? where object_id = " +
             "(SELECT a.OBJECT_ID FROM objects a " +
             "LEFT OUTER JOIN OBJECTS b ON a.oid = b.oid AND a.vfrom < b.VFROM " +
-            "WHERE b.OBJECT_id IS NULL and a.oid = ?)";
-    @Override
-    public int tDelete(Timestamp validityEnd) {
+            "WHERE b.OBJECT_id IS NULL and a.oid = ?)";*/
+    final static String TSQL_DELETE = "call t_delete (?,?,?,?,? )";
+
+    public int tDelete(Timestamp d_vts, Timestamp d_vte) {
         try {
             if (Exists()) {
                 PreparedStatement ps = conn.prepareStatement(TSQL_DELETE);
-                ps.setTimestamp(1, validityEnd);
-                ps.setInt(2, oid);
-                // try the update id the insert failed
+                ps.setString(1, TABLE_NAME);
+                ps.setString(2, ID_FIELD);
+                ps.setInt(3, oid);
+                ps.setTimestamp(4, d_vts == null ? now() : d_vts);
+                ps.setTimestamp(5, d_vte == null ? future() : d_vte);
+
                 ps.executeUpdate();
             }
         } catch (SQLException | NotFoundException e) {
             System.err.println("Temporal delete query failed" + e.getMessage());
+            return -1;
         } catch (Exception e) {
             System.err.println("Unexpected happened" + e.getMessage());
+            return -1;
         }
-        return -1;
+        return 0;
     }
 
     final static String TSQL_SELECT = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +

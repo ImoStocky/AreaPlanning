@@ -208,6 +208,17 @@ public class AppController implements  MarkedChangeListener {
             throw new InitException();
         }
     }
+    private final String SUCCESSFUL_MSG = "@Action operation ended successfully.";
+    private final String ERROR_MSG = "@Action operation failed!";
+
+    public void setOutputAfterAction(int resultState, String actionType) {
+        String success = SUCCESSFUL_MSG.replace("@Action", actionType);
+        String error = ERROR_MSG.replace("@Action", actionType);
+
+        setTextOutputField(resultState == 0 ? success : error);
+
+    }
+
 
     public void addResultLayer(List<ObjectEntity> qRes) {
         spatialPaneController.addResultLayer(qRes);
