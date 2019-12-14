@@ -561,16 +561,18 @@ public class ObjectEntity extends SpatialEntity {
     }
 
 
-    final static String SQL_SUM_AREA_IN = "SELECT SUM(SDO_GEOM.SDO_AREA(a.shape, 1)) FROM " +
+    final static String SQL_SUM_AREA_IN = "SELECT SUM(SDO_GEOM.SDO_AREA(SDO_GEOM.SDO_INTERSECTION(a.shape, ? ,1), 1)) FROM " +
             "objects a WHERE a.object_type=? AND validinterval(a.vfrom,a.vto, ?, ?)=1 AND " +
             "SDO_RELATE(a.shape, ?, 'mask=anyinteract') = 'TRUE'";
 
     public static double sumArea(JGeometry selection, ObjectType type, Timestamp now) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_SUM_AREA_IN)) {
-            ps.setString(1, type.text);
-            ps.setObject(2, JGeometry.storeJS(conn, selection));
-            ps.setTimestamp(3, now);
-            ps.setTimestamp(4, now);
+            int p = 1;
+            ps.setObject(p++, JGeometry.storeJS(conn, selection));
+            ps.setString(p++, type.text);
+            ps.setTimestamp(p++, now);
+            ps.setTimestamp(p++, now);
+            ps.setObject(p++, JGeometry.storeJS(conn, selection));
 
             ResultSet rs = ps.executeQuery();
 

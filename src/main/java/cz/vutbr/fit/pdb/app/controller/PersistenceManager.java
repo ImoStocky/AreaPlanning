@@ -171,8 +171,11 @@ public class PersistenceManager {
             @Override
             public void onChanged(Change<? extends ObjectEntity.ObjectType> c) {
                 shapes.clear();
-                shapes.setAll(pull(new ObjectEntity(null)));
-
+                if (vts==null) {
+                    shapes.setAll(pull(new ObjectEntity(null)));
+                } else {
+                    shapes.setAll((List<ObjectEntity>) pullT(new ObjectEntity(null)));
+                }
                 if (objectsTypeFilter != null) {
                     if (objectsTypeFilter.size() != ObjectEntity.ObjectType.values().length) {
                         shapes.removeIf(b->!objectsTypeFilter.contains(b.getObject_type()));
@@ -212,8 +215,8 @@ public class PersistenceManager {
             shapes.setAll(pull(new ObjectEntity(null)));
             ownerships.setAll(pull(new Ownership(0,0,null,null)));
         } else {
-            shapes.setAll((ObjectEntity) pullT(new ObjectEntity(null)));
-            ownerships.setAll((Ownership) pullT(new Ownership(0,0,null,null)));
+            shapes.setAll((List<ObjectEntity>) pullT(new ObjectEntity(null)));
+            ownerships.setAll((List<Ownership>) pullT(new Ownership(0,0,null,null)));
         }
     }
 

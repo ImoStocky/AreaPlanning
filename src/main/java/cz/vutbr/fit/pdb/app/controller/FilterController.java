@@ -148,5 +148,7 @@ public class FilterController implements MarkedChangeListener {
             //validEndTimePicker.setValue(maxTimestamp.toLocalDateTime().toLocalDate());
         } else
             validEndTimePicker.setDisable(true);
+
+        setFilters(new ActionEvent());
     }
 }

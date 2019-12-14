@@ -33,6 +33,7 @@ public class SpatialController {
 
     @FXML private AnchorPane root;
     @FXML private ComboBox<SDOFactory.sdoShape> newChoice;
+    @FXML private ComboBox<SDOFactory.sdoShape> selTypeBox;
     @FXML private Label stateLabel;
     private AppController appController;
 
@@ -51,7 +52,7 @@ public class SpatialController {
 
     public SDOFactory.sdoShape newType;
     private List<MarkedChangeListener> mcListeners = new ArrayList<MarkedChangeListener>();
-    private JGeometry selectionsShape;
+    public JGeometry selectionsShape;
 
     public void setAppController(AppController appController) {
         this.appController = appController;
@@ -128,6 +129,8 @@ public class SpatialController {
     public void initialize(){
         newChoice.setItems(FXCollections.observableArrayList(SDOFactory.sdoShape.values()));
         setNewType(SDOFactory.sdoShape.RECT);
+        selTypeBox.setItems(FXCollections.observableArrayList(SDOFactory.sdoShape.POLYGON, SDOFactory.sdoShape.CIRCLE, SDOFactory.sdoShape.RECT));
+        selTypeBox.setValue(SDOFactory.sdoShape.RECT);
     }
 
     public int selectShape(Point2D click, List<ObjectEntity> shapes) {
@@ -331,10 +334,10 @@ public class SpatialController {
         setActionMode(ActionMode.SELECT);
 
         if (input.size()>2) {
-            JGeometry shp = SDOFactory.pointsTojGeometry(input, SDOFactory.sdoShape.POLYGON);
+            selectionsShape = SDOFactory.pointsTojGeometry(input, selTypeBox.getValue());
 
             //appController.setShapeFilter(shp);
-            drawInput(SDOFactory.sdoShape.POLYGON);
+            drawInput(selTypeBox.getValue());
             //setModel(from new result);
         }
     }

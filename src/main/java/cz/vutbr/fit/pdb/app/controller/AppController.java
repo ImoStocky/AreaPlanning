@@ -236,7 +236,7 @@ public class AppController implements  MarkedChangeListener {
     }
 
     public void setValidInterval(Timestamp vts, Timestamp vte, boolean b) {
-        pm.setValidInterval(vts, vte, true);
+        pm.setValidInterval(vts, vte, b);
         this.vts = vts;
         this.vte = vte;
     }

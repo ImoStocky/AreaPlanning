@@ -99,7 +99,6 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         if (filter!=null) {
             opSelection = filter;
         }
-
     }
 
     @FXML
