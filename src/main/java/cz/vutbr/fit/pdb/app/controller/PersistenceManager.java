@@ -48,7 +48,6 @@ public class PersistenceManager {
         pullAll();
     }
 
-
     public void setConnection(Connection conn) {
         this.conn = conn;
         Entity.setConnection(conn);
@@ -70,10 +69,29 @@ public class PersistenceManager {
         return objs;
     }
 
+    public List<? extends TemporalEntity> pushT(List<? extends TemporalEntity> objs) {
+
+        for (TemporalEntity e:objs) {
+            if (e.isDeleted()){
+                e.tDelete(vts, vte);
+                objs.remove(e);
+            } else if (e.isNew()) {
+                e.tInsert(vts, vte);
+            } else if (e.isDirty()) {
+                e.tUpdate(vts, vte);
+            }
+        }
+        return objs;
+    }
 
     public List<? extends Entity> pull(Entity typeToPull) {
         return typeToPull.select();
     }
+
+    public List<? extends TemporalEntity> pullT(TemporalEntity typeToPull) {
+        return typeToPull.tSelect(vts,vte);
+    }
+
 
     public List<ImageEntity> pull(ImageEntity typeToPull) {
         return typeToPull.select();
@@ -104,11 +122,6 @@ public class PersistenceManager {
             shapes = typeToPull.tSelect(vts, vte);
         }
 
-        if (objectsTypeFilter != null) {
-            if (objectsTypeFilter.size() != ObjectEntity.ObjectType.values().length) {
-                shapes.removeIf(b->!objectsTypeFilter.contains(b.getObject_type()));
-            }
-        }
         return shapes;
     }
 
@@ -151,14 +164,6 @@ public class PersistenceManager {
         return shapes;
     }
 
-    public void sync() {
-        if (shapes.isEmpty()) {
-            shapes.setAll(pull(new ObjectEntity(null)));
-        } else {
-            push(shapes);
-        }
-    }
-
     public void setTypeFilterArray(ObservableList<ObjectEntity.ObjectType> filter) {
         objectsTypeFilter = filter;
 
@@ -167,6 +172,12 @@ public class PersistenceManager {
             public void onChanged(Change<? extends ObjectEntity.ObjectType> c) {
                 shapes.clear();
                 shapes.setAll(pull(new ObjectEntity(null)));
+
+                if (objectsTypeFilter != null) {
+                    if (objectsTypeFilter.size() != ObjectEntity.ObjectType.values().length) {
+                        shapes.removeIf(b->!objectsTypeFilter.contains(b.getObject_type()));
+                    }
+                }
             }
         });
 
@@ -195,16 +206,40 @@ public class PersistenceManager {
 
     public void pullAllTemporal() {
         shapes.clear();
-        shapes.setAll(pull(new ObjectEntity(null)));
-
         ownerships.clear();
-        ownerships.setAll(pull(new Ownership(0,0,null,null)));
-        //TODO pull rest temporal
+
+        if (vts==null) {
+            shapes.setAll(pull(new ObjectEntity(null)));
+            ownerships.setAll(pull(new Ownership(0,0,null,null)));
+        } else {
+            shapes.setAll((ObjectEntity) pullT(new ObjectEntity(null)));
+            ownerships.setAll((Ownership) pullT(new Ownership(0,0,null,null)));
+        }
     }
 
     public void pullAll() {
         pullAllTemporal();
-        //TODO pull rest
+        owners.clear();
+        owners.setAll(pull(new Owner(null,null,null)));
+    }
+
+    public void pushAllTemporal() {
+        if (vts==null) {
+            pushT(shapes);
+            pushT(ownerships);
+        } else {
+            push(shapes);
+            push(ownerships);
+        }
+        pullAllTemporal();
+    }
+
+    public void pushAll() {
+        pushAllTemporal();
+
+        push(owners);
+        owners.clear();
+        owners.setAll(pull(new Owner(null,null,null)));
     }
 
     public void setAppController(AppController appController) {

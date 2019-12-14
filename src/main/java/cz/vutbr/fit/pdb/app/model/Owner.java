@@ -23,7 +23,6 @@ public class Owner extends Entity {
         this.firstname = firstname;
         this.surname = surname;
         this.address = address;
-        this.setDirty(true);
     }
 
     public Owner(int owner_id, String firstname, String surname, String address) {
@@ -32,6 +31,7 @@ public class Owner extends Entity {
         this.surname = surname;
         this.address = address;
         this.setDirty(false);
+        this.setNew(false);
     }
 
     public String getFirstname() {
@@ -90,7 +90,8 @@ public class Owner extends Entity {
             ps.setString(2, surname);
             ps.setString(3, address);
             ps.executeUpdate();
-
+            setDirty(false);
+            setNew(false);
             ResultSet generatedKeys = ps.getGeneratedKeys();
             if (generatedKeys.next()) {
                 this.setId(generatedKeys.getInt(1));

@@ -69,7 +69,6 @@ public class Ownership extends TemporalEntity {
         return false;
     }
 
-    //TODO: Finish all methods
     static final String SQL_INSERT = "INSERT INTO ownership (owner_fk, oid_fk, vfrom, vto) VALUES (?,?,now(),future())";
 
     @Override
@@ -90,6 +89,7 @@ public class Ownership extends TemporalEntity {
                 this.setVto(generatedKeys.getTimestamp(3));
 
                 setDirty(false);
+                setNew(false);
                 return getId();
             }
         } catch (SQLException e) {
@@ -172,6 +172,7 @@ public class Ownership extends TemporalEntity {
 
     static final String TSQL_INSERT = "call insert_ownership( ?, ?, ?, ?)";
 
+    @Override
     public int tInsert(Timestamp i_vts, Timestamp i_vte) {
         try {
             PreparedStatement ps = conn.prepareStatement(TSQL_INSERT);
@@ -181,6 +182,8 @@ public class Ownership extends TemporalEntity {
             ps.setTimestamp(4, i_vte == null ? future() : i_vte);
 
             ps.executeUpdate();
+            setNew(false);
+            setDirty(false);
         } catch (SQLException e) {
             System.err.println("Select * query failed" + e.getMessage());
             return -1;
@@ -238,6 +241,8 @@ public class Ownership extends TemporalEntity {
                 ps.setTimestamp(4, u_vte == null ? future() : u_vte);
 
                 ps.executeUpdate();
+                setDirty(false);
+
             }
         } catch (SQLException | NotFoundException e) {
             System.err.println("Temporal delete query failed" + e.getMessage());
@@ -262,6 +267,7 @@ public class Ownership extends TemporalEntity {
                 ps.setTimestamp(5, d_vte == null ? future() : d_vte);
 
                 ps.executeUpdate();
+
             }
         } catch (SQLException | NotFoundException e) {
             System.err.println("Temporal delete query failed" + e.getMessage());

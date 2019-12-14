@@ -121,7 +121,7 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
     public void onQueryInteracts(ActionEvent actionEvent) {
         try {
             List<ObjectEntity> res = ObjectEntity.interactions(opInteractsType1Box.getValue(), opInteractsType2Box.getValue(),
-                    true, opInteractsInteractionBox.getValue(), appController.getNow(), appController.getFuture());
+                    true, opInteractsInteractionBox.getValue(), appController.getNow(), appController.getVte());
             if (res != null) {
                 resInteractsCnt.setText(res.size() + "");
                 setResults(res);
@@ -151,7 +151,7 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
     @FXML public void onNearestTypeSel(ActionEvent ae) {
         if (opNearestOfTypeBox.getValue() != null && op1 != null) {
             List<ObjectEntity> l = new ArrayList<>();
-            resNearestDistance.setText(String.format("%.2f", ObjectEntity.nearest(op1, opNearestOfTypeBox.getValue(), l, appController.getNow(),appController.getFuture())));
+            resNearestDistance.setText(String.format("%.2f", ObjectEntity.nearest(op1, opNearestOfTypeBox.getValue(), l, appController.getNow(),appController.getVte())));
 
             if (ae.getSource()==nearestBtn) {
                 setResults(l);

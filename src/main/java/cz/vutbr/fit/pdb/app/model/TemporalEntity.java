@@ -68,7 +68,7 @@ public abstract class TemporalEntity extends Entity {
 
     //Set of function to allow edit of time fields
     //Unit operations
-
+    public abstract int tInsert(Timestamp vts, Timestamp vte) ;
     public abstract int tUpdate(Timestamp vts, Timestamp vte);
     public abstract int tDelete(Timestamp vts, Timestamp vte);
 

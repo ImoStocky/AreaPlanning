@@ -216,12 +216,35 @@ public class SDOFactory {
         // nothing to extend
     }
 
-    public static List<JGeometry> explodejGeometry(JGeometry shape) {
-        return new ArrayList<JGeometry>();
+    //should probably be inside sdo factory of shape specific object as methods
+    public static List<ObjectEntity> explodeShape(ObjectEntity shape) {
+
+        //toEdit = new Pair(editing, shapes.get(editing));
+        List editLayer = new LinkedList<ObjectEntity>();
+        double[] pts = shape.getShape().getOrdinatesArray(); //TODO:Bad thing to do? Yes it is
+        List tmp = new ArrayList<Point2D>();
+        for (int idx = 0; idx < pts.length-1; idx+=2) {
+            tmp.clear();
+            tmp.add(new Point2D.Double(pts[idx],pts[idx+1]));
+            ObjectEntity obj = new ObjectEntity(SDOFactory.pointsTojGeometry(tmp, SDOFactory.sdoShape.POINT));
+            obj.setObject_type(shape.getObject_type());
+            editLayer.add(obj);
+        }
+        return editLayer;
     }
 
-    public static JGeometry assemlbejGeometry(List<JGeometry> shape) {
-        return null;
+    public static JGeometry assembleShape(List<ObjectEntity> shapes, JGeometry original) {
+        List tmp = new ArrayList<Point2D>();
+        for (ObjectEntity pt:shapes) {
+            if (pt.getShape().getType() == JGeometry.GTYPE_POINT) {
+                tmp.add(pt.getShape().getJavaPoint());
+            }
+        }
+        //TODO: make better mapping of JGType to sdoShapes or make new translation function which can handle \
+        // all the things that JGeometry to shape can convet
+        JGeometry obj = SDOFactory.pointsTojGeometry(tmp, SDOFactory.whatShape(original));
+        return obj;
     }
+
 }
 

@@ -21,6 +21,9 @@ import java.awt.geom.Point2D;
 import java.util.*;
 import java.util.List;
 
+import static cz.vutbr.fit.pdb.app.model.SDOFactory.assembleShape;
+import static cz.vutbr.fit.pdb.app.model.SDOFactory.explodeShape;
+
 interface MarkedChangeListener {
     void markedChanged(ObjectEntity selectedObject);
     //void selectionChanged(JGeometry selection);
@@ -172,37 +175,6 @@ public class SpatialController {
         }
         cancelMarked();
         return -1;
-    }
-
-
-//should probably be inside sdo factory of shape specific object as methods
-    private List<ObjectEntity> explodeShape(ObjectEntity shape) {
-
-        //toEdit = new Pair(editing, shapes.get(editing));
-        List editLayer = new LinkedList<ObjectEntity>();
-        double[] pts = shape.getShape().getOrdinatesArray(); //TODO:Bad thing to do?
-        List tmp = new ArrayList<Point2D>();
-        for (int idx = 0; idx < pts.length-1; idx+=2) {
-            tmp.clear();
-            tmp.add(new Point2D.Double(pts[idx],pts[idx+1]));
-            ObjectEntity obj = new ObjectEntity(SDOFactory.pointsTojGeometry(tmp, SDOFactory.sdoShape.POINT));
-            obj.setObject_type(shape.getObject_type());
-            editLayer.add(obj);
-        }
-        return editLayer;
-    }
-
-    private JGeometry assembleShape(List<ObjectEntity> shapes, int JGType) {
-        List tmp = new ArrayList<Point2D>();
-        for (ObjectEntity pt:shapes) {
-            if (pt.getShape().getType() == JGeometry.GTYPE_POINT) {
-                tmp.add(pt.getShape().getJavaPoint());
-            }
-        }
-        //TODO: make better mapping of JGType to sdoShapes or make new translation function which can handle \
-        // all the things that JGeometry to shape can convet
-        JGeometry obj = SDOFactory.pointsTojGeometry(tmp, SDOFactory.whatShape(editTarget.getShape()));
-        return obj;
     }
 
     public void add(List<Point2D> pt, SDOFactory.sdoShape type) {
@@ -389,8 +361,6 @@ public class SpatialController {
         //run query to delete
         //Delete selection
         if (getMarked()!=null) {
-            //TODO: interface - invoke Delete query
-
             shapes.get(marked).setDeleted(true);
             //shapes.remove(marked);
             cancelMarked();
@@ -439,7 +409,7 @@ public class SpatialController {
 
     public void ActionEdit() {
         if (editTarget!=null) {
-            JGeometry tmp = assembleShape(shapes, editType);
+            JGeometry tmp = assembleShape(shapes, editTarget.getShape());
             editTarget.setShape(tmp);
             panel.shapes.remove(shapes);
             shapes = temp;

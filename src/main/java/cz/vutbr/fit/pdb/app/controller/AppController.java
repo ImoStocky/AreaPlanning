@@ -201,6 +201,13 @@ public class AppController implements  MarkedChangeListener {
         return Timestamp.valueOf("9999-12-31 23:59:59");
     }
 
+    public static Timestamp getVte() {
+        if (vte!=null) {
+            return vte;
+        }
+        return getNow();
+    }
+
     public Timestamp getTimeFromField(DatePicker field) {
         return field.getValue() != null ? Timestamp.valueOf(field.getValue().atStartOfDay()) : null;
     }
@@ -289,6 +296,5 @@ public class AppController implements  MarkedChangeListener {
 
     void setConnection(Connection conn) {
         pm.setConnection(conn);
-        pm.sync();
     }
 }

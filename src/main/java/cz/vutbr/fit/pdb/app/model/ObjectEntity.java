@@ -349,6 +349,46 @@ public class ObjectEntity extends SpatialEntity {
             "WHERE b.OBJECT_id IS NULL and a.oid = ?)" +
             "INSERT INTO objects o SET shape=?, title=?, object_type=?, oid=current_oid, vfrom=?, vto=?; END";*/
 
+    final static String TSQL_INSERT = "Insert into OBJECTS o (o.shape, o.title, o.object_type, o.OID, o.vfrom, o.vto) " +
+            "values (?,?,?,SEQ_OID.nextval,?,?)";
+
+    @Override
+    public int tInsert(Timestamp vts, Timestamp vte) {
+        String[] genCols = {"object_id", "oid", "vfrom", "vto"};
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT, genCols)) {
+
+            ps.setObject(1, JGeometry.storeJS(conn, shape));
+            ps.setString(2, title);
+            ps.setString(3, object_type.text);
+            ps.setTimestamp(4, vts);
+            ps.setTimestamp(5, vte);
+
+            int x = ps.executeUpdate();
+            try (ResultSet rs= ps.getGeneratedKeys()) {
+
+                if (rs.next()) {
+                    setId(rs.getInt(1));
+                    setOid(rs.getInt(2));
+                    setVfrom(rs.getTimestamp(3));
+                    setVto(rs.getTimestamp(4));
+                }
+                setDirty(false);
+                setNew(false);
+
+                return id;
+
+            } catch (SQLException e) {
+                System.err.println("While temporal inserting ObjectEntity" + e.getMessage());
+            }
+            // catch (NotFoundException e) {
+        } catch (SQLException e) {
+            System.err.println("TInsert query failed " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Unexpected happened " + e.getMessage());
+        }
+        return -1;
+    }
+
     final static String TSQL_UPDATE = "call t_update_object( ?, ?, ?, ?, ?, ? )";
 
     @Override
