@@ -464,7 +464,7 @@ public class ObjectEntity extends SpatialEntity {
             " and g.oid<>a.oid AND " +
             "NOT EXISTS( " +
             " select 1 from objects f " +
-            " where (f.OBJECT_type = g.OBJECT_TYPE) and (g.oid <> f.oid) and " +
+            " where (f.OBJECT_type = g.OBJECT_TYPE) and f.oid<>a.oid and " +
             "(SDO_GEOM.SDO_DISTANCE(a.shape, g.shape) > SDO_GEOM.SDO_DISTANCE(a.shape, f.shape)) " +
             ")"; //Smaller does not exist
 
