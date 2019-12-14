@@ -444,7 +444,7 @@ public class SpatialController {
 
         setActionMode(ActionMode.VIEW);
 
-        pm.sync();
+        pm.pushAll();
     }
 
     @FXML
