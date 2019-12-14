@@ -24,7 +24,7 @@ public class InformationsController implements MarkedChangeListener {
     @FXML private DatePicker vToField;
     @FXML private TextField areaField;
     @FXML private TextField lengthField;
-    @FXML private TextField circuitField;
+    //@FXML private TextField circuitField;
     @FXML private DatePicker utsField;
     @FXML private DatePicker uteField;
     @FXML private TableView ordinates;
@@ -70,7 +70,7 @@ public class InformationsController implements MarkedChangeListener {
         vToField.setValue(null);
         areaField.setText(null);
         lengthField.setText(null);
-        circuitField.setText(null);
+        //circuitField.setText(null);
     }
 
     @Override

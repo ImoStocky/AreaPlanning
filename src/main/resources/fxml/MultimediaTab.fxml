@@ -16,14 +16,13 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane fx:id="root" minHeight="0.0" minWidth="0.0" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.MultimediaController">
+<AnchorPane fx:id="root" maxHeight="550.0" prefHeight="500.0" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.MultimediaController">
     <children>
       <VBox layoutX="-5.0" layoutY="-1.0" prefHeight="496.0" prefWidth="299.0" spacing="5.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-            <VBox spacing="5.0">
+            <VBox alignment="CENTER" maxHeight="250.0" spacing="5.0">
                <children>
-                    <ImageView fx:id="imageViewField" fitHeight="224.0" fitWidth="269.0" pickOnBounds="true" preserveRatio="true" />
-                    <Pagination fx:id="imgPagination" prefHeight="295.0" prefWidth="305.0" />
+                    <Pagination fx:id="imgPagination" />
                </children>
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />

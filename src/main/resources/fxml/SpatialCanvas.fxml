@@ -87,7 +87,7 @@
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
             </Label>
-                  <ToggleButton fx:id="toggleSelBtn" mnemonicParsing="false" onAction="#ActionSelect" text="Selection Active">
+                  <ToggleButton fx:id="toggleSelBtn" disable="true" mnemonicParsing="false" onAction="#ActionSelect" text="Selection Active">
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
@@ -126,6 +126,11 @@
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
             </Separator>
+            <Region VBox.vgrow="SOMETIMES">
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </Region>
             <VBox alignment="CENTER">
                <children>
                       <Label prefHeight="17.0" text="Status:">

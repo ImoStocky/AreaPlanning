@@ -96,6 +96,7 @@ public class MultimediaController implements Initializable, MarkedChangeListener
             }
         }
     }
+
     private void setPaginationFactory() {
         imgPagination.setPageFactory((pageIndex) -> {
             ImageView imageView = new ImageView();
@@ -112,6 +113,7 @@ public class MultimediaController implements Initializable, MarkedChangeListener
             return imageView;
         });
     }
+
     private void initMultimediaTab() {
         imgPagination.setPageCount(1);
         images = null;
@@ -138,6 +140,7 @@ public class MultimediaController implements Initializable, MarkedChangeListener
             }
         }
     }
+
     public void deleteImg() {
         if (images != null) {
             try {
