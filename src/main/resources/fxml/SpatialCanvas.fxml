@@ -12,67 +12,49 @@
 
 <AnchorPane prefHeight="500.0" prefWidth="100.0" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.SpatialController">
     <children>
-      <VBox alignment="CENTER" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+      <VBox alignment="CENTER" spacing="1.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
                 <Label text="Actions">
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
             </Label>
-            <VBox alignment="CENTER">
-               <children>
-                        <ComboBox fx:id="newChoice" onAction="#setNewChoice" promptText="New type">
-                            <opaqueInsets>
-                                <Insets />
-                            </opaqueInsets>
-                        </ComboBox>
-                  <Region>
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Region>
-                        <Button mnemonicParsing="false" onAction="#ActionNew" prefWidth="60.0" text="New">
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Button>
-               </children>
-            </VBox>
+                  <ComboBox fx:id="newChoice" maxWidth="95.0" onAction="#setNewChoice" prefWidth="95.0" promptText="New type">
+                      <opaqueInsets>
+                          <Insets />
+                      </opaqueInsets>
+                  </ComboBox>
+                  <Button mnemonicParsing="false" onAction="#ActionNew" prefWidth="95.0" text="New">
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </Button>
             <Separator minWidth="100.0">
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
             </Separator>
-            <VBox alignment="CENTER">
-               <children>
-                        <Button mnemonicParsing="false" onAction="#ActionEditBegin" prefWidth="60.0" text="Edit">
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Button>
-                        <Button mnemonicParsing="false" onAction="#ActionEdit" prefWidth="60.0" text="Apply">
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Button>
-                  <Region>
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Region>
-                        <Button mnemonicParsing="false" onAction="#ActionAbort" prefWidth="60.0" text="Cancel">
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Button>
-               </children>
-            </VBox>
+                  <Button mnemonicParsing="false" onAction="#ActionEditBegin" prefWidth="95.0" text="Edit">
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </Button>
+                  <Button mnemonicParsing="false" onAction="#ActionEdit" prefWidth="95.0" text="Apply">
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </Button>
+                  <Button mnemonicParsing="false" onAction="#ActionAbort" prefWidth="95.0" text="Cancel">
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </Button>
             <Separator minWidth="100.0">
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
             </Separator>
-                  <Button cancelButton="true" mnemonicParsing="false" onAction="#ActionDelete" prefWidth="60.0" text="Delete">
+                  <Button cancelButton="true" mnemonicParsing="false" onAction="#ActionDelete" prefWidth="95.0" text="Delete">
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
@@ -87,7 +69,12 @@
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
             </Label>
-                  <ToggleButton fx:id="toggleSelBtn" disable="true" mnemonicParsing="false" onAction="#ActionSelect" text="Selection Active">
+            <ComboBox fx:id="selTypeBox" prefWidth="95.0" promptText="Sel type">
+               <opaqueInsets>
+                  <Insets />
+               </opaqueInsets>
+            </ComboBox>
+                  <ToggleButton fx:id="toggleSelBtn" mnemonicParsing="false" onAction="#ActionSelect" prefWidth="95.0" text="Select">
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
@@ -102,49 +89,32 @@
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
             </Label>
-            <VBox alignment="CENTER">
-               <children>
-                        <Button cancelButton="true" mnemonicParsing="false" onAction="#ActionAbortChanges" prefWidth="60.0" text="Cancel">
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Button>
-                  <Region>
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Region>
-                        <Button mnemonicParsing="false" onAction="#ActionCommit" prefWidth="60.0" text="Apply">
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Button>
-               </children>
-            </VBox>
+                  <Button cancelButton="true" mnemonicParsing="false" onAction="#ActionAbortChanges" prefWidth="95.0" text="Cancel">
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </Button>
+                  <Button mnemonicParsing="false" onAction="#ActionCommit" prefWidth="95.0" text="Apply">
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </Button>
             <Separator minWidth="100.0">
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
             </Separator>
-            <Region VBox.vgrow="SOMETIMES">
+            <Region VBox.vgrow="SOMETIMES" />
+                <Label prefHeight="17.0" text="Status:">
                <padding>
                   <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                </padding>
-            </Region>
-            <VBox alignment="CENTER">
-               <children>
-                      <Label prefHeight="17.0" text="Status:">
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Label>
-                  <Label fx:id="stateLabel" prefHeight="17.0" text="VIEW">
-                     <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                     </padding>
-                  </Label>
-               </children>
-            </VBox>
+            </Label>
+            <Label fx:id="stateLabel" prefHeight="17.0" text="VIEW">
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </Label>
          </children>
          <padding>
             <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />

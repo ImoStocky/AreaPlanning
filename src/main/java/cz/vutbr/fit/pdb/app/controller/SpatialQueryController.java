@@ -14,6 +14,7 @@ import oracle.spatial.geometry.JGeometry;
 
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -25,6 +26,8 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
     @FXML ChoiceBox<ObjectEntity.ObjectType> opContainsTypeBox, opSumAreaTypeBox, opInteractsType1Box, opInteractsType2Box, opNearestOfTypeBox;
     @FXML ChoiceBox<String> opInteractsInteractionBox;
     @FXML ToggleButton opSelectionToggle;
+
+    @FXML Button nearestBtn;
 
     @FXML
     TitledPane queriesPane;
@@ -83,15 +86,19 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
     public void onQuerySum() {
         double area;
         if (opSelectionToggle.isSelected()) {
-            area = ObjectEntity.sumArea(opSelection, opSumAreaTypeBox.getValue());
+            area = ObjectEntity.sumArea(opSelection, opSumAreaTypeBox.getValue(), AppController.getNow());
         } else {
-            area = ObjectEntity.sumArea(opSumAreaTypeBox.getValue());
+            area = ObjectEntity.sumArea(opSumAreaTypeBox.getValue(), AppController.getNow());
         }
         resSumArea.setText(String.format("%.2f",area));
     }
 
     @FXML
     public void onToggleSelection(ActionEvent actionEvent) {
+        JGeometry filter = appController.getShapeFilter();
+        if (filter!=null) {
+            opSelection = filter;
+        }
 
     }
 
@@ -100,7 +107,7 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         ObjectEntity.ObjectType t = opContainsTypeBox.getValue();
 
         try {
-            List<ObjectEntity> res = op1.interacts(t, true, opInteractsInteractionBox.getValue());
+            List<ObjectEntity> res = op1.interacts(t, true, opInteractsInteractionBox.getValue(), AppController.getNow());
             if (res!=null) {
                 resContainsCnt.setText(res.size() + "");
                 setResults(res);
@@ -113,8 +120,8 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
     @FXML
     public void onQueryInteracts(ActionEvent actionEvent) {
         try {
-            List<ObjectEntity> res = ObjectEntity.interacts(opInteractsType1Box.getValue(), opInteractsType2Box.getValue(),
-                    true, opInteractsInteractionBox.getValue());
+            List<ObjectEntity> res = ObjectEntity.interactions(opInteractsType1Box.getValue(), opInteractsType2Box.getValue(),
+                    true, opInteractsInteractionBox.getValue(), appController.getNow(), appController.getFuture());
             if (res != null) {
                 resInteractsCnt.setText(res.size() + "");
                 setResults(res);
@@ -136,14 +143,22 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
                 op1Id.setText(String.format("%d", selectedObject.getId()));
                 op1 = selectedObject;
 
-                onNearestTypeSel(null);
+                onNearestTypeSel(new ActionEvent());
             }
         }
     }
 
-    @FXML public void onNearestTypeSel(MouseEvent ae) {
+    @FXML public void onNearestTypeSel(ActionEvent ae) {
         if (opNearestOfTypeBox.getValue() != null && op1 != null) {
-            resNearestDistance.setText(String.format("%.2f", ObjectEntity.nearest(op1, opNearestOfTypeBox.getValue())));
+            List<ObjectEntity> l = new ArrayList<>();
+            ObjectEntity tmp = new ObjectEntity(null);
+            resNearestDistance.setText(String.format("%.2f", ObjectEntity.nearest(op1, opNearestOfTypeBox.getValue(), tmp)));
+            if (!tmp.isNew()) {
+                l.add(tmp);
+            }
+            if (ae.getSource()==nearestBtn) {
+                setResults(l);
+            }
         }
     }
 

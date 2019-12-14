@@ -35,13 +35,20 @@
                <children>
                   <HBox spacing="10.0">
                      <children>
-                          <Label prefHeight="17.0" prefWidth="81.0" text="Validity" HBox.hgrow="ALWAYS" />
+                          <Label prefHeight="17.0" prefWidth="81.0" text="Valid from" HBox.hgrow="ALWAYS" />
                         <Region HBox.hgrow="SOMETIMES" />
                           <DatePicker fx:id="validTimePicker" layoutX="110.0" layoutY="119.0" onAction="#setValidTimeFromBox" prefHeight="25.0">
                            <VBox.margin>
                               <Insets />
                            </VBox.margin>
                         </DatePicker>
+                     </children>
+                  </HBox>
+                  <HBox>
+                     <children>
+                        <Label prefHeight="17.0" prefWidth="81.0" text="Valid to" />
+                        <Region HBox.hgrow="SOMETIMES" />
+                        <DatePicker fx:id="validEndTimePicker" onAction="#setValidTimeFromBox" prefHeight="25.0" />
                      </children>
                   </HBox>
                     <Slider fx:id="validTimeSlider" onDragDetected="#setValidTimeFromSlider" prefHeight="14.0" prefWidth="125.0" />
@@ -55,6 +62,8 @@
                   <HBox spacing="10.0">
                      <children>
                         <ToggleButton fx:id="filterToggle" mnemonicParsing="false" onAction="#setFilters" text="Set valid time" />
+                        <Region HBox.hgrow="SOMETIMES" />
+                        <CheckBox fx:id="endEnable" mnemonicParsing="false" onAction="#onEndEnable" text="INTERVAL" />
                      </children>
                   </HBox>
                </children>

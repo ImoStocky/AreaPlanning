@@ -6,10 +6,7 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Slider;
-import javafx.scene.control.ToggleButton;
+import javafx.scene.control.*;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
@@ -27,6 +24,8 @@ public class FilterController implements MarkedChangeListener {
     @FXML CheckBox path;
     @FXML CheckBox river;
     @FXML DatePicker validTimePicker;
+    @FXML DatePicker validEndTimePicker;
+    @FXML CheckBox endEnable;
     @FXML Slider validTimeSlider;
     @FXML ToggleButton filterToggle;
 
@@ -96,17 +95,27 @@ public class FilterController implements MarkedChangeListener {
         }
 
         typeFilter = FXCollections.observableArrayList(ObjectEntity.ObjectType.values());
+        endEnable.setSelected(false);
+        validEndTimePicker.setDisable(true);
+        validTimePicker.setValue(AppController.getNow().toLocalDateTime().toLocalDate());
+        validEndTimePicker.setValue(maxTimestamp.toLocalDateTime().toLocalDate());
+
     }
 
     @FXML
     void setFilters() {
-        if (filterToggle.isSelected()) {
-            appController.setValidTime(currentTime, true);
-            //appController.setTypeFiler(typeFilter);
-        } else {
-            appController.setValidTime(null, true);
-            //appController.clearTypeFilter();
-        }
+        if (filterToggle.isSelected())
+            if (!endEnable.isSelected()) {
+                appController.setValidTime(currentTime, true);
+            } else if (currentTime.getTime() <=
+                    Timestamp.valueOf(validEndTimePicker.getValue().toString()+" 00:00:00").getTime())
+            {
+                appController.setValidInterval(currentTime,
+                        Timestamp.valueOf(validEndTimePicker.getValue().toString()+" 00:00:00"),
+                        true);
+            } else {
+                appController.setTextOutputField("VTO is smaller then VFROM! Not setting temporal filter");
+            }
     }
 
     @FXML
@@ -115,8 +124,8 @@ public class FilterController implements MarkedChangeListener {
         currentTime = Timestamp.valueOf(val.toString()+" 00:00:00");
         //float pos = ((currentTime.getTime() - minTimestamp.getTime()) /(float) (maxTimestamp.getTime()-minTimestamp.getTime()));
         validTimeSlider.setValue(currentTime.getTime());
-        if (filterToggle.isSelected())
-            appController.setValidTime(currentTime, true);
+
+        setFilters();
     }
 
     @FXML
@@ -124,8 +133,16 @@ public class FilterController implements MarkedChangeListener {
         LocalDate val = new Timestamp((long)(validTimeSlider.getValue())).toLocalDateTime().toLocalDate();
         validTimePicker.setValue(val);
         currentTime = new Timestamp((long)validTimeSlider.getValue());
-        if (filterToggle.isSelected())
-            appController.setValidTime(currentTime, true);
+
+        setFilters();
     }
 
+    @FXML
+    void onEndEnable() {
+        if (endEnable.isSelected()) {
+            validEndTimePicker.setDisable(false);
+            //validEndTimePicker.setValue(maxTimestamp.toLocalDateTime().toLocalDate());
+        } else
+            validEndTimePicker.setDisable(true);
+    }
 }

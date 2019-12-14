@@ -14,10 +14,10 @@ public abstract class Entity {
 
     protected static Connection conn;
 
-    int id;
-    boolean created; //on create until first update keep this true
-    boolean dirty; //any setX function should change this to true and later invoke update
-    boolean deleted; //similarly on delete this must be set true
+    int id=-1;
+    boolean created=true; //on create until first update keep this true
+    boolean dirty=true; //any setX function should change this to true and later invoke update
+    boolean deleted=false; //similarly on delete this must be set true
 
     protected static final String TABLE_NAME = "entity"; //take as example
     protected static final String ID_FIELD = "id_entity";

@@ -70,9 +70,9 @@
                                     <TextField fx:id="resNearestDistance" editable="false" />
                                  </children>
                               </HBox>
-                              <Label text="Nearest" GridPane.rowIndex="3" />
                               <Label prefHeight="25.0" text="m" GridPane.columnIndex="2" GridPane.rowIndex="2" />
                               <Label prefHeight="25.0" text="m" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                              <Button fx:id="nearestBtn" mnemonicParsing="false" onAction="#onNearestTypeSel" text="Nearest" GridPane.rowIndex="3" />
                            </children>
                            <VBox.margin>
                               <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />

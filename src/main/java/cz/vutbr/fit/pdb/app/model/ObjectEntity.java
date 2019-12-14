@@ -49,7 +49,7 @@ public class ObjectEntity extends SpatialEntity {
 
 
 
-    public ObjectEntity(JGeometry shape) { //Minimal constructor
+    public ObjectEntity(JGeometry shape) {
         this.id = -1;
         this.shape = shape;
         this.title = null;
@@ -57,8 +57,6 @@ public class ObjectEntity extends SpatialEntity {
         this.oid = -1;
         this.vfrom = null;
         this.vto = null;
-        setNew(true);
-        setDirty(true);
     }
 
     public ObjectEntity(JGeometry shape, String title, ObjectType object_type, Timestamp vfrom, Timestamp vto) { //Minimal constructor
@@ -69,7 +67,6 @@ public class ObjectEntity extends SpatialEntity {
         this.oid = -1;
         this.vfrom = null;
         this.vto = null;
-        setDirty(true);
     }
 
     private ObjectEntity(int object_id, JGeometry shape, String title, ObjectType object_type, int oid, Timestamp vfrom, Timestamp vto) {
@@ -80,6 +77,7 @@ public class ObjectEntity extends SpatialEntity {
         this.oid = oid;
         this.vfrom = vfrom;
         this.vto = vto;
+        setNew(false);
         setDirty(false);
     }
 
@@ -152,36 +150,29 @@ public class ObjectEntity extends SpatialEntity {
         throw new NotFoundException();
     }
 
-    final static String SQL_INSERT = "Insert into OBJECTS o (o.shape, o.title, o.object_type, o.OID, o.vfrom, o.vto) values (?,?,?,SEQ_OID.nextval,?,?)";
+    final static String SQL_INSERT = "Insert into OBJECTS o (o.shape, o.title, o.object_type, o.OID, o.vfrom, o.vto) " +
+            "values (?,?,?,SEQ_OID.nextval,now(),future())";
     @Override
     public int insert() {
-        String[] genCols = {"object_id", "oid"};
+        String[] genCols = {"object_id", "oid", "vfrom", "vto"};
         try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT, genCols)) {
 
                 ps.setObject(1, JGeometry.storeJS(conn, shape));
                 ps.setString(2, title);
                 ps.setString(3, object_type.text);
 
-                if (vfrom==null) {
-                    setVfrom(now());
-                }
-                if (vto==null) {
-                    setVto(future());
-                }
-
-                ps.setTimestamp(4, vfrom);
-                ps.setTimestamp(5, vto);
-
-                // try the update id the insert failed
-
                 int x = ps.executeUpdate();
                 try (ResultSet rs= ps.getGeneratedKeys()) {
 
-                 if (rs.next()) {
+                if (rs.next()) {
                     setId(rs.getInt(1));
                     setOid(rs.getInt(2));
+                    setVfrom(rs.getTimestamp(3));
+                    setVto(rs.getTimestamp(4));
                 }
                 setDirty(false);
+                setNew(false);
+
                 return id;
 
                 } catch (SQLException e) {
@@ -196,8 +187,7 @@ public class ObjectEntity extends SpatialEntity {
         return -1;
     }
 
-    //TODO: odladit
-    final static String SQL_UPDATE = "UPDATE OBJECTS set shape=?, title=?, object_type=?, oid=?, vfrom=?, vto=? where OBJECT_ID=?";
+    final static String SQL_UPDATE = "UPDATE OBJECTS set shape=?, title=?, object_type=? where OBJECT_ID=?";
     @Override
     public int update() {
         try {
@@ -205,12 +195,14 @@ public class ObjectEntity extends SpatialEntity {
             ps.setObject(1, JGeometry.storeJS(shape, conn));
             ps.setString(2, title);
             ps.setString(3, object_type.text);
-            ps.setInt(4, oid);
-            ps.setTimestamp(5, vfrom);
-            ps.setTimestamp(6, vto);
-            ps.setInt(7, id);
+            //ps.setInt(4, oid);
+            //ps.setTimestamp(5, vfrom);
+            //ps.setTimestamp(6, vto);
+            ps.setInt(4, id);
             // try the update id the insert failed
             ps.executeUpdate();
+            setNew(false);
+            setDirty(false);
             return id;
         //} catch (NotFoundException e) {
         } catch (SQLException e) {
@@ -221,16 +213,16 @@ public class ObjectEntity extends SpatialEntity {
         return -1;
     }
 
-    final static String SQL_DELETE = "DELETE from OBJECTS where OBJECT_ID=?";
+    final static String SQL_DELETE = "UPDATE OBJECTS set vto=now() where OBJECT_ID in " +
+            "(select o.object_id from objects o where validtime(o.vfrom,o.vto,now())=1 and oid = ?)";
     @Override
     public void delete() {
         try {
         //    if (this.Exists()) {
                 PreparedStatement ps = conn.prepareStatement(SQL_DELETE);
-                ps.setInt(1, id);
+                ps.setInt(1, oid);
                 // try the update id the insert failed
                 ps.executeUpdate();
-                setDeleted(true);
         //    }
         //} catch (NotFoundException e) {
         } catch (SQLException e) {
@@ -238,13 +230,13 @@ public class ObjectEntity extends SpatialEntity {
     }
 
     final static String SQL_SELECT_ID = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +
-            "FROM objects o ";
+            "FROM objects o WHERE o.object_id=?";
 
     public ObjectEntity select(int id) {
         List<ObjectEntity> shapeList = new LinkedList<>();
         //List<JGeometry> shp = new LinkedList<>();
 
-        try (PreparedStatement ps = conn.prepareStatement(SQL_SELECT+" WHERE o."+ID_FIELD+"=?")) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_SELECT_ID)) {
             ps.setInt(1, id);
             try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
@@ -267,6 +259,7 @@ public class ObjectEntity extends SpatialEntity {
                             resultSet.getInt(5),
                             resultSet.getTimestamp(6),
                             resultSet.getTimestamp(7));
+
                     shapeList.add(tmp);
                     //shp.add(jGeometry);
                     // a debug message
@@ -286,14 +279,15 @@ public class ObjectEntity extends SpatialEntity {
     }
 
     final static String SQL_SELECT = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +
-            "FROM objects o ";
+            "FROM objects o WHERE validtime(o.vfrom, o.vto, now())=1";
+
     @Override
     public List<ObjectEntity> select() {
         List<ObjectEntity> shapeList = new LinkedList<>();
         //List<JGeometry> shp = new LinkedList<>();
 
         try (Statement ps = conn.createStatement()) {
-            try (ResultSet resultSet = ps.executeQuery(SQL_SELECT+" WHERE validtime(o.vfrom, o.vto, now())=1")) {
+            try (ResultSet resultSet = ps.executeQuery(SQL_SELECT)) {
                 while (resultSet.next()) {
                     // get a JGeometry object (the Java representation of SDO_GEOMETRY data)
                     final byte[] image = resultSet.getBytes(1);
@@ -370,6 +364,8 @@ public class ObjectEntity extends SpatialEntity {
                 ps.setTimestamp(6, u_vte == null ? future() : u_vte);
 
                 ps.executeUpdate();
+                setNew(false);
+                setDirty(false);
             }
         } catch (SQLException | NotFoundException e) {
             System.err.println("Temporal delete query failed " + e.getMessage());
@@ -399,6 +395,9 @@ public class ObjectEntity extends SpatialEntity {
                 ps.setTimestamp(5, d_vte == null ? future() : d_vte);
 
                 ps.executeUpdate();
+
+                setNew(false);
+                setDirty(false);
             }
         } catch (SQLException | NotFoundException e) {
             System.err.println("Temporal delete query failed " + e.getMessage());
@@ -412,14 +411,17 @@ public class ObjectEntity extends SpatialEntity {
 
     final static String TSQL_SELECT = "SELECT o.shape, o.object_id, o.title, o.object_type, o.oid, o.vfrom, o.vto " +
             "FROM objects o " +
-            "WHERE validtime(o.vfrom, o.vto, ?)=1";
+            "WHERE validinterval(o.vfrom, o.vto, ?, ?)=1";
+
     @Override
-    public List<ObjectEntity> tSelect(Timestamp validAt) {
+    public List<ObjectEntity> tSelect(Timestamp d_vts, Timestamp d_vte) {
         List<ObjectEntity> shapeList = new LinkedList<>();
         //List<JGeometry> shp = new LinkedList<>();
 
         try (PreparedStatement ps = conn.prepareStatement(TSQL_SELECT)) {
-            ps.setTimestamp(1, validAt);
+            ps.setTimestamp(1, d_vts);
+            ps.setTimestamp(2, d_vte);
+
             try (ResultSet resultSet = ps.executeQuery()) {
                 while (resultSet.next()) {
                     // get a JGeometry object (the Java representation of SDO_GEOMETRY data)
@@ -441,7 +443,6 @@ public class ObjectEntity extends SpatialEntity {
                             resultSet.getInt(5),
                             resultSet.getTimestamp(6),
                             resultSet.getTimestamp(7));
-                    tmp.dirty = false;
                     shapeList.add(tmp);
                     //shp.add(jGeometry);
                     // a debug message
@@ -459,13 +460,15 @@ public class ObjectEntity extends SpatialEntity {
 
     //Selecting from object that are valid in database at same timeframe
     final static String SQL_NEAREST = "SELECT SDO_GEOM.SDO_DISTANCE(a.shape, g.shape, 1), g.object_id " +
-            "FROM objects a, objects g WHERE (a.object_id=? AND g.OBJECT_TYPE = ? and validinterval(a.vfrom,a.vto,g.vfrom,g.vto)=1) AND " +
+            "FROM objects a, objects g WHERE (a.object_id=? AND g.OBJECT_TYPE = ? and validinterval(a.vfrom,a.vto,g.vfrom,g.vto)=1) " +
+            " and g.oid<>a.oid AND " +
             "NOT EXISTS( " +
             " select 1 from objects f " +
             " where (f.OBJECT_type = g.OBJECT_TYPE) and (g.oid <> f.oid) and " +
             "(SDO_GEOM.SDO_DISTANCE(a.shape, g.shape) > SDO_GEOM.SDO_DISTANCE(a.shape, f.shape)) " +
             ")"; //Smaller does not exist
-    public static double nearest(ObjectEntity A, ObjectType type) {
+
+    public static double nearest(ObjectEntity A, ObjectType type, ObjectEntity near) {
         int nearest_id = -1;
         try (PreparedStatement ps = conn.prepareStatement(SQL_NEAREST)) {
             ps.setInt(1, A.getId());
@@ -474,9 +477,19 @@ public class ObjectEntity extends SpatialEntity {
 
             if(rs.next()) {
                 nearest_id = rs.getInt(2);
+
+                ObjectEntity x = A.select(nearest_id);
+
+                near.setId(nearest_id);
+                near.setTitle(x.getTitle());
+                near.setShape(x.getShape());
+                near.setObject_type(x.getObject_type());
+                near.setVto(x.getVto());
+                near.setVfrom(x.getVfrom());
+                near.setNew(false);
+
                 return rs.getDouble(1);
             }
-            ObjectEntity nearest = A.select(nearest_id);
         } catch (SQLException e) {
             System.err.println("Nearest query failed " + e.getMessage());
         }
@@ -485,6 +498,7 @@ public class ObjectEntity extends SpatialEntity {
 
     final static String SQL_DISTANCE = "SELECT SDO_GEOM.SDO_DISTANCE(a.shape, g.shape, 1) FROM " +
             "objects a, objects g WHERE a.object_id=? AND g.object_id=?";
+
     public static double distance(ObjectEntity A, ObjectEntity B) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_DISTANCE)) {
             ps.setInt(1, A.getId());
@@ -500,19 +514,18 @@ public class ObjectEntity extends SpatialEntity {
         return -1;
     }
 
-    final static String SQL_CIRCUMFERENCE = "";
-    public static float circumference(ObjectEntity A, ObjectEntity B) {
-        return 0;
-    }
 
     final static String SQL_SUM_AREA_IN = "SELECT SUM(SDO_GEOM.SDO_AREA(a.shape, 1)) FROM " +
-            "objects a WHERE a.object_type=? AND validtime(a.vfrom,a.vto,now())=1 AND " +
+            "objects a WHERE a.object_type=? AND validinterval(a.vfrom,a.vto, ?, ?)=1 AND " +
             "SDO_RELATE(a.shape, ?, 'mask=anyinteract') = 'TRUE'";
 
-    public static double sumArea(JGeometry selection, ObjectType type) {
+    public static double sumArea(JGeometry selection, ObjectType type, Timestamp now) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_SUM_AREA_IN)) {
             ps.setString(1, type.text);
             ps.setObject(2, JGeometry.storeJS(conn, selection));
+            ps.setTimestamp(3, now);
+            ps.setTimestamp(4, now);
+
             ResultSet rs = ps.executeQuery();
 
             if(rs.next()) {
@@ -527,11 +540,14 @@ public class ObjectEntity extends SpatialEntity {
     }
 
     final static String SQL_SUM_AREA = "SELECT SUM(SDO_GEOM.SDO_AREA(a.shape, 1)) FROM " +
-            "objects a WHERE a.object_type=? AND validtime(a.vfrom,a.vto,now())=1";
+            "objects a WHERE a.object_type=? AND validinterval(a.vfrom,a.vto, ?,?)=1";
 
-    public static double sumArea(ObjectType type) {
+    public static double sumArea(ObjectType type, Timestamp now) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_SUM_AREA)) {
             ps.setString(1, type.text);
+            ps.setTimestamp(2, now);
+            ps.setTimestamp(3, now);
+
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
@@ -543,16 +559,20 @@ public class ObjectEntity extends SpatialEntity {
         return -1;
     }
 
+    //Note B objects holds validty
     final static String SQL_INTERACTS = "SELECT a.object_id, b.object_id from objects a, objects b " +
             "where a.object_id <> b.object_id and b.object_id = ? and a.object_type = ? and " +
             "SDO_RELATE(b.shape, a.shape, ?)=? and " +
-            "VALIDINTERVAL(a.VFROM, a.VTO, b.vfrom, b.vto)=1";
+            "VALIDINTERVAL(a.VFROM, a.VTO, b.vfrom, b.vto)=1 and " +
+            "validinterval(a.vfrom, a.vto, ?, ?)=1";
 
-    public List<ObjectEntity> interacts(ObjectType typeA, boolean match, String how) {
+    public List<ObjectEntity> interacts(ObjectType typeA, boolean match, String how, Timestamp now) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_INTERACTS)) {
             ps.setInt(1, getId());
             ps.setString(2, typeA.text);
             ps.setString(3, "mask="+how);
+            ps.setTimestamp(5, now);
+            ps.setTimestamp(6, now);
 
             if (match)
                 ps.setString(4, "TRUE");
@@ -572,21 +592,28 @@ public class ObjectEntity extends SpatialEntity {
         return null;
     }
 
-    final static String SQL_CONTAINS = "SELECT a.object_id from objects a, objects b " +
-            "where a.object_type = ? and b.object_type = ? and a.object_id <> b.object_id and " +
-            "validtime(a.VFROM, a.vto, now())=1 and " + //Theres no anchor into time here
+    final static String SQL_INTEREACTED_INTERVAL = "SELECT a.object_id from objects a, objects b " +
+            "where a.object_type = ? and b.object_type = ? and a.oid <> b.oid and " +
             "SDO_RELATE(a.shape, b.shape, ?)=? and " +
-            "VALIDINTERVAL(a.VFROM, a.VTO, b.VFROM, b.VTO)=1";
+            "VALIDINTERVAL(a.VFROM, a.VTO, b.VFROM, b.VTO)=1 and " +
+            "validinterval(a.vfrom, a.vto, ?, ?)=1 and " +
+            "validinterval(b.vfrom, b.vto, ?, ?)=1 "; //Theres no anchor into time here
 
-    public static List<ObjectEntity> interacts(ObjectType typeA, ObjectType typeB, boolean match, String how) {
-        try (PreparedStatement ps = conn.prepareStatement(SQL_CONTAINS)) {
+    public static List<ObjectEntity> interactions(ObjectType typeA, ObjectType typeB, boolean match, String how, Timestamp vts, Timestamp vte) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INTEREACTED_INTERVAL)) {
             ps.setString(1, typeA.text);
             ps.setString(2, typeB.text);
+            //ps.setTimestamp(3, now());
             ps.setString(3, "mask="+how);
             if (match)
                 ps.setString(4, "TRUE");
             else
                 ps.setString(4, "FALSE");
+
+            ps.setTimestamp(5, vts);
+            ps.setTimestamp(6, vte);
+            ps.setTimestamp(7, vts);
+            ps.setTimestamp(8, vte);
 
             ResultSet rs = ps.executeQuery();
 
@@ -601,14 +628,15 @@ public class ObjectEntity extends SpatialEntity {
         return null;
     }
 
-    private static final String SQL_SELECT_IMAGES = "SELECT image_id, title, taken FROM images WHERE object_fk = ?";
+    private static final String SQL_SELECT_IMAGES = "SELECT image_id, title, taken FROM images WHERE object_fk in " +
+            "(select object_id from objects where oid=?)";
 
     public List<ImageEntity> loadImagesForObject(Connection connection) throws SQLException, NotFoundException, IOException {
 
         final List<ImageEntity> images = new LinkedList<>();
 
         try (PreparedStatement preparedStatement = connection.prepareStatement(SQL_SELECT_IMAGES)) {
-            preparedStatement.setInt(1, id);
+            preparedStatement.setInt(1, oid);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 while (resultSet.next()) {
                     int image_id = resultSet.getInt(1);

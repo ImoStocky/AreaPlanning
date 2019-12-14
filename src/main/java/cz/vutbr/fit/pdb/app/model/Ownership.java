@@ -70,34 +70,37 @@ public class Ownership extends TemporalEntity {
     }
 
     //TODO: Finish all methods
-    static final String SQL_INSERT = "INSERT INTO ownership (owner_fk, oid_fk, vfrom, vto) VALUES (?,?,?,?)";
+    static final String SQL_INSERT = "INSERT INTO ownership (owner_fk, oid_fk, vfrom, vto) VALUES (?,?,now(),future())";
 
     @Override
     public int insert() {
-        final String[] genKeyCols = {"ownership_id"};
+        final String[] genKeyCols = {"ownership_id", "vfrom", "vto"};
         try {
             PreparedStatement ps = conn.prepareStatement(SQL_INSERT, genKeyCols);
             ps.setInt(1, owner_fk);
             ps.setInt(2, oid);
-            ps.setTimestamp(3, vfrom);
-            ps.setTimestamp(4, vto);
+            //ps.setTimestamp(3, vfrom);
+            //ps.setTimestamp(4, vto);
             ps.executeUpdate();
 
             ResultSet generatedKeys = ps.getGeneratedKeys();
             if (generatedKeys.next()) {
                 this.setId(generatedKeys.getInt(1));
+                this.setVfrom(generatedKeys.getTimestamp(2));
+                this.setVto(generatedKeys.getTimestamp(3));
+
                 setDirty(false);
                 return getId();
             }
         } catch (SQLException e) {
-            System.err.println("Insert query failed" + e.getMessage());
+            System.err.println("Insert query failed " + e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected happened" + e.getMessage());
+            System.err.println("Unexpected happened " + e.getMessage());
         }
         return -1;
     }
 
-    static final String SQL_UPDATE = "UPDATE ownership SET owner_fk=?, oid_fk=?, vfrom=?, vto=? WHERE ownership_id=?";
+    static final String SQL_UPDATE = "UPDATE ownership SET owner_fk=?, oid_fk=? WHERE ownership_id=?";
 
     @Override
     public int update() {
@@ -105,22 +108,22 @@ public class Ownership extends TemporalEntity {
             PreparedStatement ps = conn.prepareStatement(SQL_UPDATE);
             ps.setInt(1, owner_fk);
             ps.setInt(2, oid);
-            ps.setTimestamp(3, vfrom); //TODO: decide maybe i should forbid this
-            ps.setTimestamp(4, vto);
-            ps.setInt(5, id);
+            //ps.setTimestamp(3, vfrom);
+            //ps.setTimestamp(4, vto);
+            ps.setInt(3, id);
             ps.executeUpdate();
 
             setDirty(false);
             return getId();
         } catch (SQLException e) {
-            System.err.println("Update query failed" + e.getMessage());
+            System.err.println("Update query failed " + e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected happened" + e.getMessage());
+            System.err.println("Unexpected happened " + e.getMessage());
         }
         return this.id;
     }
 
-    static final String SQL_DELETE = "DELETE FROM ownership WHERE ownership_id=?";
+    static final String SQL_DELETE = "UPDATE ownership o set o.vto=now() where ownership_id=? and validtime(o.vfrom,o.vto,now())=1";
 
     @Override
     public void delete() {
@@ -130,7 +133,6 @@ public class Ownership extends TemporalEntity {
             ps.executeUpdate();
 
             //Do something to mark that id did not happen ?
-
         } catch (SQLException e) {
             System.err.println("Delete query failed" + e.getMessage());
         } catch (Exception e) {
@@ -138,7 +140,8 @@ public class Ownership extends TemporalEntity {
         }
     }
 
-    static final String SQL_SELECT = "SELECT o.OWNER_FK, o.OID_FK, o.vfrom, o.vto, o.ownership_id FROM OWNERSHIP o";
+    static final String SQL_SELECT = "SELECT o.OWNER_FK, o.OID_FK, o.vfrom, o.vto, o.ownership_id FROM OWNERSHIP o " +
+            "where validtime(o.vfrom,o.vto, now())=1";
 
     @Override
     public List<Ownership> select() {
@@ -270,13 +273,15 @@ public class Ownership extends TemporalEntity {
         return 0;
     }
 
-    final String TSQL_SELECT = "SELECT o.ownership_id, o.owner_fk, o.oid_fk, o.VFROM, o.vto  FROM OWNERSHIP o WHERE validtime(o.vfrom, o.vto, ?)=1";
+    final String TSQL_SELECT = "SELECT o.ownership_id, o.owner_fk, o.oid_fk, o.VFROM, o.vto  FROM OWNERSHIP o WHERE validinterval(o.vfrom, o.vto, ?, ?)=1";
     @Override
-    public List<Ownership> tSelect(Timestamp now)  {
+    public List<Ownership> tSelect(Timestamp vts, Timestamp vte)  {
         List<Ownership> lst = new LinkedList<Ownership>();
         try {
             PreparedStatement ps = conn.prepareStatement(TSQL_SELECT);
-            ps.setTimestamp(1, now);
+            ps.setTimestamp(1, vts);
+            ps.setTimestamp(2, vte);
+
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
@@ -300,6 +305,7 @@ public class Ownership extends TemporalEntity {
             "FROM ownership ow JOIN objects ob ON ow.oid_fk = ob.object_id " +
             "WHERE validtime(ow.vfrom, ow.vto, ?)=1 AND ob.oid " +
             "IN ( SELECT oid FROM objects WHERE object_id = ?)";
+
     public List<Ownership> tSelectByOid(Timestamp validAt) {
         List<Ownership> lst = new LinkedList<Ownership>();
         try {

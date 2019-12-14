@@ -13,6 +13,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+import oracle.spatial.geometry.JGeometry;
 
 import javax.swing.*;
 import java.io.BufferedReader;
@@ -70,6 +71,7 @@ public class AppController implements  MarkedChangeListener {
 
     protected PersistenceManager pm;
     private static Timestamp currentTime;
+    private static Timestamp endIntervalTime;
     boolean sent = false;
 
     @FXML
@@ -193,6 +195,9 @@ public class AppController implements  MarkedChangeListener {
     }
 
     public static Timestamp getFuture() {
+        if (endIntervalTime!=null) {
+            return endIntervalTime;
+        } else
         return Timestamp.valueOf("9999-12-31 23:59:59");
     }
 
@@ -203,7 +208,8 @@ public class AppController implements  MarkedChangeListener {
     public void setValidTime(Timestamp currentTime, boolean reload) {
         pm.setValidTime(currentTime, reload);
         this.currentTime = currentTime;
-        //TODO persistence manager reload fields!
+        this.endIntervalTime =  currentTime;
+        pm.pullAllTemporal();
     }
 
 
@@ -217,6 +223,14 @@ public class AppController implements  MarkedChangeListener {
 
     public ObservableList<ObjectEntity> getObservableResultSet() {
         return spatialQueryTabPageController.getObservableResultSet();
+    }
+
+    public JGeometry getShapeFilter() {
+        return spatialPaneController.getSelection();
+    }
+
+    public void setValidInterval(Timestamp currentTime, Timestamp valueOf, boolean b) {
+        pm.setValidInterval(currentTime, valueOf, true);
     }
 
     public class InitException extends Exception {

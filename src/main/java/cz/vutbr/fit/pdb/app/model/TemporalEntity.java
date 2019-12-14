@@ -72,7 +72,7 @@ public abstract class TemporalEntity extends Entity {
     public abstract int tUpdate(Timestamp vts, Timestamp vte);
     public abstract int tDelete(Timestamp vts, Timestamp vte);
 
-    public abstract List tSelect(Timestamp validAt);
+    public abstract List tSelect(Timestamp vts, Timestamp vte);
 
 
 }

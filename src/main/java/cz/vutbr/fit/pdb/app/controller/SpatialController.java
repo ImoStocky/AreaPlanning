@@ -48,6 +48,7 @@ public class SpatialController {
 
     public SDOFactory.sdoShape newType;
     private List<MarkedChangeListener> mcListeners = new ArrayList<MarkedChangeListener>();
+    private JGeometry selectionsShape;
 
     public void setAppController(AppController appController) {
         this.appController = appController;
@@ -91,6 +92,10 @@ public class SpatialController {
 
     public void addResultLayer(List<ObjectEntity> qRes) {
         panel.results=qRes;
+    }
+
+    public JGeometry getSelection() {
+        return selectionsShape;
     }
 
     //To define action transitions - behaviour will be described by some kind of graph ?j
