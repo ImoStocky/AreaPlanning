@@ -1,6 +1,5 @@
 package cz.vutbr.fit.pdb.app.controller;
 
-//import com.sun.org.apache.xml.internal.security.algorithms.implementations.ECDSAUtils;
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
 import javafx.collections.ObservableList;

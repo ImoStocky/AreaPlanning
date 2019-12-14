@@ -15,6 +15,15 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.*;
 
+/**
+ * @author Imrich Stoffa
+ * This component is supposed to be single point for upstream of data from application. All data changing should happen
+ * through here using insert/update/delete commanded by marks in Event elements.
+ * This component holds list of each entity/table from database and other components should just filter out sublists if
+ * working with whole set as bulk.
+ * Ideally pushAll commits changes
+ * Temporal entities use temporal versions insert/update/delete
+ */
 public class PersistenceManager {
 
     AppController appController;
