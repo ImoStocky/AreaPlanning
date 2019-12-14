@@ -103,8 +103,8 @@ public class FilterController implements MarkedChangeListener {
     }
 
     @FXML
-    void setFilters() {
-        if (filterToggle.isSelected())
+    void setFilters(ActionEvent ae) {
+        if (filterToggle.isSelected()) {
             if (!endEnable.isSelected()) {
                 appController.setValidTime(currentTime, true);
             } else if (currentTime.getTime() <=
@@ -116,6 +116,10 @@ public class FilterController implements MarkedChangeListener {
             } else {
                 appController.setTextOutputField("VTO is smaller then VFROM! Not setting temporal filter");
             }
+
+        } else if (ae.getSource() == filterToggle){
+            appController.setValidInterval(null, null, true);
+        }
     }
 
     @FXML
@@ -125,7 +129,7 @@ public class FilterController implements MarkedChangeListener {
         //float pos = ((currentTime.getTime() - minTimestamp.getTime()) /(float) (maxTimestamp.getTime()-minTimestamp.getTime()));
         validTimeSlider.setValue(currentTime.getTime());
 
-        setFilters();
+        setFilters(new ActionEvent());
     }
 
     @FXML
@@ -134,7 +138,7 @@ public class FilterController implements MarkedChangeListener {
         validTimePicker.setValue(val);
         currentTime = new Timestamp((long)validTimeSlider.getValue());
 
-        setFilters();
+        setFilters(new ActionEvent());
     }
 
     @FXML

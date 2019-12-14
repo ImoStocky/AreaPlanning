@@ -70,8 +70,8 @@ public class AppController implements  MarkedChangeListener {
     private ObjectEntity selectedObject = null;
 
     protected PersistenceManager pm;
-    private static Timestamp currentTime;
-    private static Timestamp endIntervalTime;
+    private static Timestamp vts;
+    private static Timestamp vte;
     boolean sent = false;
 
     @FXML
@@ -187,16 +187,16 @@ public class AppController implements  MarkedChangeListener {
     }
 
     public static Timestamp getNow() {
-        if (currentTime!= null) {
-            return  currentTime;
+        if (vts != null) {
+            return vts;
         } else {
             return new Timestamp(System.currentTimeMillis());
         }
     }
 
     public static Timestamp getFuture() {
-        if (endIntervalTime!=null) {
-            return endIntervalTime;
+        if (vte !=null) {
+            return vte;
         } else
         return Timestamp.valueOf("9999-12-31 23:59:59");
     }
@@ -205,11 +205,10 @@ public class AppController implements  MarkedChangeListener {
         return field.getValue() != null ? Timestamp.valueOf(field.getValue().atStartOfDay()) : null;
     }
 
-    public void setValidTime(Timestamp currentTime, boolean reload) {
-        pm.setValidTime(currentTime, reload);
-        this.currentTime = currentTime;
-        this.endIntervalTime =  currentTime;
-        pm.pullAllTemporal();
+    public void setValidTime(Timestamp vts, boolean reload) {
+        pm.setValidTime(vts, reload);
+        this.vts = vts;
+        this.vte =  vts;
     }
 
 
@@ -229,8 +228,10 @@ public class AppController implements  MarkedChangeListener {
         return spatialPaneController.getSelection();
     }
 
-    public void setValidInterval(Timestamp currentTime, Timestamp valueOf, boolean b) {
-        pm.setValidInterval(currentTime, valueOf, true);
+    public void setValidInterval(Timestamp vts, Timestamp vte, boolean b) {
+        pm.setValidInterval(vts, vte, true);
+        this.vts = vts;
+        this.vte = vte;
     }
 
     public class InitException extends Exception {

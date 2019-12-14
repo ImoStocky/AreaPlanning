@@ -460,36 +460,42 @@ public class ObjectEntity extends SpatialEntity {
 
     //Selecting from object that are valid in database at same timeframe
     final static String SQL_NEAREST = "SELECT SDO_GEOM.SDO_DISTANCE(a.shape, g.shape, 1), g.object_id " +
-            "FROM objects a, objects g WHERE (a.object_id=? AND g.OBJECT_TYPE = ? and validinterval(a.vfrom,a.vto,g.vfrom,g.vto)=1) " +
+            "FROM objects a, objects g WHERE (a.oid=? AND g.OBJECT_TYPE = ? and validinterval(a.vfrom,a.vto,g.vfrom,g.vto)=1) " +
             " and g.oid<>a.oid AND " +
+            " validinterval(a.vfrom, a.vto, ?, ?)=1 and " +
+            " validinterval(g.vfrom, g.vto, ?, ?)=1 and " +
             "NOT EXISTS( " +
             " select 1 from objects f " +
             " where (f.OBJECT_type = g.OBJECT_TYPE) and f.oid<>a.oid and " +
-            "(SDO_GEOM.SDO_DISTANCE(a.shape, g.shape) > SDO_GEOM.SDO_DISTANCE(a.shape, f.shape)) " +
-            ")"; //Smaller does not exist
+            " (SDO_GEOM.SDO_DISTANCE(a.shape, g.shape) > SDO_GEOM.SDO_DISTANCE(a.shape, f.shape)) and " +
+            " validinterval(a.vfrom,a.vto,f.vfrom,f.vto)=1 and validinterval(f.vfrom, f.vto, ?, ?)=1 )"; //Smaller does not exist
 
-    public static double nearest(ObjectEntity A, ObjectType type, ObjectEntity near) {
+    public static double nearest(ObjectEntity A, ObjectType type, List<ObjectEntity> near, Timestamp vfrom, Timestamp vto) {
         int nearest_id = -1;
         try (PreparedStatement ps = conn.prepareStatement(SQL_NEAREST)) {
-            ps.setInt(1, A.getId());
+            ps.setInt(1, A.getOid());
             ps.setString(2, type.text);
+            int p = 3;
+            ps.setTimestamp(p++, vfrom);
+            ps.setTimestamp(p++, vto);
+            ps.setTimestamp(p++, vfrom);
+            ps.setTimestamp(p++, vto);
+            ps.setTimestamp(p++, vfrom);
+            ps.setTimestamp(p++, vto);
+
             ResultSet rs = ps.executeQuery();
 
-            if(rs.next()) {
+            double min = -1;
+            while (rs.next()) {
+                if (min < 0) {
+                    min = rs.getDouble(1);
+                }
+                min = min < rs.getDouble(1) ?  min : rs.getDouble(2);
                 nearest_id = rs.getInt(2);
 
-                ObjectEntity x = A.select(nearest_id);
-
-                near.setId(nearest_id);
-                near.setTitle(x.getTitle());
-                near.setShape(x.getShape());
-                near.setObject_type(x.getObject_type());
-                near.setVto(x.getVto());
-                near.setVfrom(x.getVfrom());
-                near.setNew(false);
-
-                return rs.getDouble(1);
+                near.add(A.select(nearest_id));
             }
+            return min;
         } catch (SQLException e) {
             System.err.println("Nearest query failed " + e.getMessage());
         }
@@ -561,14 +567,14 @@ public class ObjectEntity extends SpatialEntity {
 
     //Note B objects holds validty
     final static String SQL_INTERACTS = "SELECT a.object_id, b.object_id from objects a, objects b " +
-            "where a.object_id <> b.object_id and b.object_id = ? and a.object_type = ? and " +
+            "where a.oid <> b.oid and b.oid = ? and a.object_type = ? and " +
             "SDO_RELATE(b.shape, a.shape, ?)=? and " +
             "VALIDINTERVAL(a.VFROM, a.VTO, b.vfrom, b.vto)=1 and " +
             "validinterval(a.vfrom, a.vto, ?, ?)=1";
 
     public List<ObjectEntity> interacts(ObjectType typeA, boolean match, String how, Timestamp now) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_INTERACTS)) {
-            ps.setInt(1, getId());
+            ps.setInt(1, getOid());
             ps.setString(2, typeA.text);
             ps.setString(3, "mask="+how);
             ps.setTimestamp(5, now);
@@ -592,7 +598,7 @@ public class ObjectEntity extends SpatialEntity {
         return null;
     }
 
-    final static String SQL_INTEREACTED_INTERVAL = "SELECT a.object_id from objects a, objects b " +
+    final static String SQL_INTEREACTED_INTERVAL = "SELECT a.object_id, b.object_id from objects a, objects b " +
             "where a.object_type = ? and b.object_type = ? and a.oid <> b.oid and " +
             "SDO_RELATE(a.shape, b.shape, ?)=? and " +
             "VALIDINTERVAL(a.VFROM, a.VTO, b.VFROM, b.VTO)=1 and " +
@@ -609,17 +615,19 @@ public class ObjectEntity extends SpatialEntity {
                 ps.setString(4, "TRUE");
             else
                 ps.setString(4, "FALSE");
-
-            ps.setTimestamp(5, vts);
-            ps.setTimestamp(6, vte);
-            ps.setTimestamp(7, vts);
-            ps.setTimestamp(8, vte);
+            int p = 5;
+            ps.setTimestamp(p++, vts);
+            ps.setTimestamp(p++, vte);
+            ps.setTimestamp(p++, vts);
+            ps.setTimestamp(p++, vte);
 
             ResultSet rs = ps.executeQuery();
 
             List<ObjectEntity> l  = new ArrayList<ObjectEntity>();
             while (rs.next()) {
                 l.add(new ObjectEntity(null).select(rs.getInt(1)));
+                if (typeA!=typeB)
+                l.add(new ObjectEntity(null).select(rs.getInt(2)));
             }
             return l;
         } catch (SQLException e) {

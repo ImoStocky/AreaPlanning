@@ -3,7 +3,6 @@ package cz.vutbr.fit.pdb.app.controller;
 import cz.vutbr.fit.pdb.app.model.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
-import javafx.collections.ObservableArray;
 import javafx.collections.ObservableList;
 import oracle.spatial.geometry.JGeometry;
 
@@ -13,7 +12,6 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.*;
 
@@ -22,8 +20,8 @@ public class PersistenceManager {
     AppController appController;
     List<ObjectEntity.ObjectType> objectsTypeFilter;
     JGeometry objectsShapeFilter;
-    Timestamp validtime = null;
-    Timestamp vto = null;
+    Timestamp vts = null;
+    Timestamp vte = null;
 
     ObservableList<ObjectEntity> shapes;
     ObservableList<Owner> owners;
@@ -88,10 +86,10 @@ public class PersistenceManager {
     public List<Ownership> pull(Ownership typeToPull) {
 
         List<Ownership> ownerships;
-        if (validtime == null) { //There is no value to set for termporal select
+        if (vts == null) { //There is no value to set for termporal select
             ownerships = typeToPull.select();
         } else {
-            ownerships = typeToPull.tSelect(validtime, vto);
+            ownerships = typeToPull.tSelect(vts, vte);
         }
 
         return ownerships;
@@ -100,10 +98,10 @@ public class PersistenceManager {
     public List<ObjectEntity> pull(ObjectEntity typeToPull) {
 
         List<ObjectEntity> shapes;
-        if (validtime == null) { //There is no value to set for termporal select
+        if (vts == null) { //There is no value to set for termporal select
             shapes = typeToPull.select();
         } else {
-            shapes = typeToPull.tSelect(validtime, vto);
+            shapes = typeToPull.tSelect(vts, vte);
         }
 
         if (objectsTypeFilter != null) {
@@ -188,10 +186,8 @@ public class PersistenceManager {
     }
 
     public void setValidInterval(Timestamp vts, Timestamp vte, boolean reload) {
-        this.validtime = vts;
-        if (vte == null) {
-            this.vto = appController.getFuture();
-        }
+        this.vts = vts;
+        this.vte = vte;
         if (reload) {
             pullAllTemporal();
         }
