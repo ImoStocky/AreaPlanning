@@ -39,16 +39,16 @@
                     <children>
                         <HBox GridPane.columnIndex="2" GridPane.rowIndex="1">
                             <children>
-                                <TextField fx:id="titleTextField" onAction="#onSetTitle" prefWidth="150.0" />
+                                <TextField fx:id="titleTextField" prefWidth="150.0" />
                             </children>
                         </HBox>
                         <Label text="Title" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                         <Label text="Type" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                        <ComboBox fx:id="typeComboBox" onAction="#onSetType" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                        <ComboBox fx:id="typeComboBox" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="2" />
                         <Label text="From" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                        <DatePicker fx:id="vFromField" onAction="#onSetVF" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                        <DatePicker fx:id="vFromField" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="3" />
                         <Label text="To" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-                        <DatePicker fx:id="vToField" onAction="#onSetVT" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+                        <DatePicker fx:id="vToField" prefWidth="150.0" GridPane.columnIndex="2" GridPane.rowIndex="4" />
                         <Label text="Validity" GridPane.rowIndex="3" />
                     </children>
                 </GridPane>
