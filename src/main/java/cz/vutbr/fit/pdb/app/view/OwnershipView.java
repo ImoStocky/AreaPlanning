@@ -4,13 +4,19 @@ import javafx.scene.control.ListCell;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
-
-import java.sql.Time;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 
+/**
+ * @author Silvester Lipjanec
+ * Keep classes related to list view on ownership tab
+ */
 public class OwnershipView {
 
+    /**
+     * Class folds together data related to owners and ownerships into one class.
+     * Keep only data which needs to be shown in ownership list on ownership tab
+     */
     public static class OwnerListItem {
         private int number;
         private String firstName;
@@ -98,6 +104,9 @@ public class OwnershipView {
         }
     }
 
+    /**
+     * Represent list cell which is based on data from OwnerListItem class
+     */
     public static class OwnerListCell extends ListCell<OwnerListItem> {
 
         private HBox content;
@@ -118,6 +127,11 @@ public class OwnershipView {
             content.setSpacing(10);
         }
 
+        /**
+         * Set list cell item based on data given by parameter item
+         * @param item OwnerListItem
+         * @param empty
+         */
         @Override
         protected void updateItem(OwnerListItem item, boolean empty) {
             String defaultName = "unknown";

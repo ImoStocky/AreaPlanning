@@ -1,30 +1,22 @@
 package cz.vutbr.fit.pdb.app.controller;
 
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
-
 import cz.vutbr.fit.pdb.app.model.Owner;
 import cz.vutbr.fit.pdb.app.model.Ownership;
 import cz.vutbr.fit.pdb.app.view.OwnershipView;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.text.Text;
-import javafx.util.Callback;
-
-
-import java.net.URL;
-import java.sql.Time;
 import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * @author Silvester Lipjanec
+ * Controller takes care about data related to ownership and owners
+ *
+ */
 public class OwnershipController implements MarkedChangeListener {
 
     @FXML private ListView ownershipList;
@@ -33,11 +25,9 @@ public class OwnershipController implements MarkedChangeListener {
     @FXML private TextField ownerAddrField;
     @FXML private DatePicker utsField;
     @FXML private DatePicker uteField;
-    @FXML private Button clearButton;
     @FXML private Button addButton;
     @FXML private ComboBox ownersDropdown;
     @FXML private DatePicker ownValidFromField;
-    @FXML private DatePicker ownValidToField;
     private ObjectEntity selectedObject;
     private AppController appController;
 
@@ -48,6 +38,9 @@ public class OwnershipController implements MarkedChangeListener {
     Owner selectedOwner;
     ObservableList<Owner> objectTypeOptions = FXCollections.observableArrayList();
 
+    /**
+     * Fill dropdown with ownerships which exist in database
+     */
     public void setOwnershipDropdown() {
         Owner defaultOwner = new Owner(null,null,null);
         List<Owner> allOwners = defaultOwner.select();
@@ -67,6 +60,9 @@ public class OwnershipController implements MarkedChangeListener {
 
     }
 
+    /**
+     * Set text fields with data related to selected owner
+     */
     private void setFieldsForSelectedOwner()  {
         ownerFNameField.setText(selectedOwner.getFirstname());
         ownerSNameField.setText(selectedOwner.getSurname());
@@ -76,16 +72,18 @@ public class OwnershipController implements MarkedChangeListener {
         ownerAddrField.setEditable(false);
     }
 
-    private void initValidity() {
-        Timestamp now = appController.getNow();
-        ownValidFromField.setValue(now.toLocalDateTime().toLocalDate());
-    }
-
+    /**
+     * Call method for getting owners with set validity date
+     */
     @FXML
     public void filterByValidity() {
         getOwnersForObject();
     }
 
+    /**
+     * Get ownerships and owners for selected object which are valid in particular period.
+     * Create listView with ownership data.
+     */
     public void getOwnersForObject() {
 
         if( selectedObject != null && dataSelected == false) {
@@ -118,6 +116,11 @@ public class OwnershipController implements MarkedChangeListener {
 
     }
 
+    /**
+     * Helper method for finding owner in list of owners based on owner_id
+     * @param owner_id
+     * @return
+     */
     private  Owner findOwnerInLst(int owner_id) {
         for(Owner owner : ownerLst) {
             if(owner.getId() == owner_id) {
@@ -127,6 +130,11 @@ public class OwnershipController implements MarkedChangeListener {
         return null;
     }
 
+    /**
+     * Helper method for findind ownership in list of ownerhips based on ownership_id
+     * @param ownership_id
+     * @return
+     */
     private  Ownership findOwnershipInLst(int ownership_id) {
         for(Ownership ownership : ownershipLst) {
             if(ownership.getId() == ownership_id) {
@@ -135,6 +143,12 @@ public class OwnershipController implements MarkedChangeListener {
         }
         return null;
     }
+
+    /**
+     * Set selected owner and ownership after selection in list.
+     * Set related text fields with data related to selected ownership
+     * @param newValue
+     */
     private void setSelectedOwnerFields(OwnershipView.OwnerListItem newValue){
 
         this.selectedOwner = findOwnerInLst(newValue.getOwner_id());
@@ -145,8 +159,10 @@ public class OwnershipController implements MarkedChangeListener {
 
     }
 
+    /**
+     * Initialize text fields which takes place in ownership tab
+     */
     private void initOwnershipPanel(){
-        //this.selectedOwnership = null;
         this.selectedOwner = null;
         this.ownerFNameField.setText(null);
         this.ownerSNameField.setText(null);
@@ -165,11 +181,19 @@ public class OwnershipController implements MarkedChangeListener {
         }
     }
 
+    /**
+     * Set instance of AppController
+     * @param appController
+     */
     public void setAppController(AppController appController) {
         this.appController = appController;
     }
 
-
+    /**
+     * Create new ownership with owner chosen from list of all owners or,
+     * create new ownership with new owner when owner was not choose from the list.
+     * New owner information are set by filled text fields.
+     */
     public void addOwnership() {
         if( selectedObject == null) {
             setTextOutputField("Please select object before inserting new record!");
@@ -189,6 +213,11 @@ public class OwnershipController implements MarkedChangeListener {
         }
     }
 
+    /**
+     * Get id of selected owner or id of new owner when owner was not selected
+     * @param selectedOwner
+     * @return id of new owner
+     */
     private int getNewOwnership(Owner selectedOwner) {
         int newOwnerId = -1;
         if( selectedOwner == null){
@@ -199,6 +228,11 @@ public class OwnershipController implements MarkedChangeListener {
         return newOwnerId;
     }
 
+    /**
+     * Set new owner for selected ownership
+     * Call temporal update of selected ownership with validity period given by
+     * utsField (From date picker) and uteField (To date picker)
+     */
     public void updateOwnership() {
         if( selectedOwnership != null) {
             selectedOwnership.setOwner_fk(getNewOwnership(selectedOwner));
@@ -209,6 +243,10 @@ public class OwnershipController implements MarkedChangeListener {
         }
     }
 
+    /**
+     * Call temporal delete of selected ownership with validity period given by
+     * utsField (From date picker) and uteField (To date picker)
+     */
     public void deleteOwnership() {
         if( selectedOwnership != null) {
             setOutputAfterAction( selectedOwnership.tDelete(appController.getTimeFromField(utsField), appController.getTimeFromField(uteField)), "Delete");
@@ -218,6 +256,11 @@ public class OwnershipController implements MarkedChangeListener {
         }
     }
 
+    /**
+     * Change editable properties for save button and text fields
+     * Cancel selection of owner.
+     * Call initialization for ownership panel
+     */
     public void clearOwnership() {
         ownersDropdown.getSelectionModel().selectFirst();
         ownersDropdown.setDisable(false);
@@ -228,19 +271,24 @@ public class OwnershipController implements MarkedChangeListener {
         initOwnershipPanel();
     }
 
+    /**
+     * Set text output field with text given by parameter
+     * by calling method from appController
+     */
     private void setTextOutputField(String text) {
         appController.setTextOutputField(text);
     }
 
-
-    @FXML
-    public void initialize() {
-
-    }
-
-
+    /**
+     * Class for custom list items for ownership list.
+     */
     public static class OwnerDropdownCell extends ListCell<Owner> {
 
+        /**
+         * Set list item into custom format based on Owner data
+         * @param item Owner
+         * @param empty
+         */
         @Override
         protected void updateItem(Owner item, boolean empty) {
             super.updateItem(item, empty);
@@ -255,6 +303,11 @@ public class OwnershipController implements MarkedChangeListener {
         }
     }
 
+    /**
+     * Set output field by calling setOutputAfterAction from app controller.
+     * @param resultState result of some action
+     * @param actionType type of action from which result state was given
+     */
     private void setOutputAfterAction(int resultState, String actionType) {
         appController.setOutputAfterAction(resultState, actionType);
     }

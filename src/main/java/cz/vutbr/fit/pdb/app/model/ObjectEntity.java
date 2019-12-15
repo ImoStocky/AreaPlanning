@@ -701,4 +701,30 @@ public class ObjectEntity extends SpatialEntity {
             }
         }
     }
+
+    private final String TSQL_NUM_OF_OWNERS = "SELECT COUNT(*) FROM ( " +
+            "SELECT  ow.owner_fk FROM ownership ow " +
+            "JOIN objects ob    " +
+            "ON ob.object_id = ow.oid_fk   " +
+            "WHERE ob.oid = ?  AND validinterval (ow.vfrom, ow.vto, ? , ?) = 1 " +
+            " GROUP BY ow.owner_fk )";
+
+    /**
+     * Return number of owners for given period of time
+     * @return
+     */
+    public int numberOfOwners(Timestamp vfrom, Timestamp vto) {
+        try (PreparedStatement ps = conn.prepareStatement(TSQL_NUM_OF_OWNERS)) {
+            ps.setInt(1,  oid);
+            ps.setTimestamp(2, vfrom == null ? this.vfrom : vfrom);
+            ps.setTimestamp(3, vto == null ? this.vto : vto);
+            ResultSet rs = ps.executeQuery();
+            if(rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
+        }
+        return -1;
+    }
 }

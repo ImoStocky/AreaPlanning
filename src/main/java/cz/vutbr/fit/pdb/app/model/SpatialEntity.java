@@ -61,4 +61,6 @@ public abstract class SpatialEntity extends TemporalEntity {
         }
         return -1;
     }
+
+
 }
