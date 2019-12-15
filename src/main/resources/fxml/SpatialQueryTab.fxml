@@ -125,7 +125,7 @@
                         </HBox>
                         <HBox spacing="5.0">
                            <children>
-                              <Button mnemonicParsing="false" onAction="#onQueryContains" prefWidth="80.0" text="Get Results" />
+                              <Button mnemonicParsing="false" onAction="#onQueryObjectInteractionsWithType" prefWidth="80.0" text="Get Results" />
                               <Region HBox.hgrow="SOMETIMES" />
                               <TextField fx:id="resContainsCnt" editable="false" prefHeight="25.0" prefWidth="50.0" />
                               <Label prefHeight="25.0" text="count" />

@@ -18,7 +18,14 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.ResourceBundle;
 
-public class SpatialQueryController implements Initializable, MarkedChangeListener {
+/**
+ * @author Imrich Štoffa
+ *
+ * Query controller for spatial data
+ * Contains mechanisms to ask about spatial data with validtime period context
+ * I needs to keed track of selected object on spatial canvas so to on fly update analytical functions computed on object
+ */
+public class SpatialQueryController implements MarkedChangeListener {
 
     AppController appController;
 
@@ -49,8 +56,11 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         this.appController = appController;
     }
 
-    @Override
-    public void initialize(URL location, ResourceBundle resources) {
+    /**
+     * Prepare control elements and set up structures necessary to display spatial results
+     */
+    @FXML
+    public void initialize() {
 
         opContainsTypeBox.setItems(FXCollections.observableArrayList(ObjectEntity.ObjectType.values()));
         opSumAreaTypeBox.setItems(FXCollections.observableArrayList(ObjectEntity.ObjectType.values()));
@@ -81,7 +91,11 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         qRData = FXCollections.observableArrayList();
         qRTable.setItems(qRViewData=FXCollections.observableArrayList());
     }
-    
+
+    /**
+     * Calculate sum are of selected type at validtime instant
+     * if selection is in place clip (spatial and operation) spatial objects with that selection and then calculate sum
+     */
     @FXML
     public void onQuerySum() {
         double area;
@@ -93,6 +107,10 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         resSumArea.setText(String.format("%.2f",area));
     }
 
+    /**
+     * Retrieve clipping object if is available
+     * @param actionEvent not used
+     */
     @FXML
     public void onToggleSelection(ActionEvent actionEvent) {
         JGeometry filter = appController.getShapeFilter();
@@ -101,12 +119,18 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         }
     }
 
+    /**
+     * Retrieve objects which interact with selected in requested way (that can be overlap, touch, contains, anyinteract)
+     * and more, @see initialize of variable opInteractsInteractionBox for full list, results are calculated on data
+     * in validtime period
+     * @param actionEvent not used
+     */
     @FXML
-    public void onQueryContains(ActionEvent actionEvent) {
+    public void onQueryObjectInteractionsWithType(ActionEvent actionEvent) {
         ObjectEntity.ObjectType t = opContainsTypeBox.getValue();
 
         try {
-            List<ObjectEntity> res = op1.interacts(t, true, opInteractsInteractionBox.getValue(), AppController.getNow());
+            List<ObjectEntity> res = op1.interacts(t, true, opInteractsInteractionBox.getValue(), AppController.getNow(), AppController.getVte());
             if (res!=null) {
                 resContainsCnt.setText(res.size() + "");
                 setResults(res);
@@ -116,6 +140,10 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         }
     }
 
+    /**
+     *
+     * @param actionEvent
+     */
     @FXML
     public void onQueryInteracts(ActionEvent actionEvent) {
         try {
@@ -130,6 +158,11 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         }
     }
 
+    /**
+     * Handle the change of selected object, recalculate the nearest object of selected
+     * and if second operand for distance was requested, use it to calculate distance between the pair
+     * @param selectedObject newly selected object
+     */
     @Override
     public void markedChanged(ObjectEntity selectedObject) {
         if (selectedObject != null) {
@@ -147,6 +180,11 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         }
     }
 
+    /**
+     * Select nearest shape to sellected, from all other in validtime period
+     * (and valid at same instant as the selected object), display results on spatialCanvas
+     * @param ae not used
+     */
     @FXML public void onNearestTypeSel(ActionEvent ae) {
         if (opNearestOfTypeBox.getValue() != null && op1 != null) {
             List<ObjectEntity> l = new ArrayList<>();
@@ -158,28 +196,43 @@ public class SpatialQueryController implements Initializable, MarkedChangeListen
         }
     }
 
+    /**
+     * Clear observable list with results to stop showing shapes on spatial canvas
+     * @param actionEvent not used
+     */
     @FXML
     public void onClearResults(ActionEvent actionEvent) {
         qRViewData.clear();
         qRData.clear();
     }
 
+    /**
+     * Trigger expectation of second operand for distance calculation
+     * @param ae not used
+     */
     @FXML void onSelectSecond(ActionEvent ae) {
         watingSecondOperand = true;
     }
 
+    /**
+     * Process result of spatialQuery and prepare data to show in results table and shapes for spatialCanvas
+     * @param res List of shapes that satisfied some spatial query
+     */
     private void setResults(List<ObjectEntity> res) {
         List<ObjectEntityView> prep = new ArrayList<>();
         for (ObjectEntity o: res) {
             prep.add(new ObjectEntityView(o));
         }
         qRViewData.clear();
-        qRViewData.addAll(prep); //This is stupid now i have two lists
+        qRViewData.addAll(prep);
         qRData.clear();
         qRData.addAll(res);
-        //qRTable.setItems(data);
     }
 
+    /**
+     * Used to register list into SpatialEntity view
+     * @return Observable list with query results
+     */
     public ObservableList<ObjectEntity> getObservableResultSet() {
         return qRData;
     }

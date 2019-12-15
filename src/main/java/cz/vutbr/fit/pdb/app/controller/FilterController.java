@@ -13,6 +13,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * @author Imrich Štoffa
+ * @author Silvester Lipjanec
+ *
+ * This component allows app wide setting of filters
+ * One is validtime period - this will apply to all other queries which support such
+ * mode. Other one filters out results in spatialCanvas panel based on objectentity type
+ */
 public class FilterController implements MarkedChangeListener {
 
     AppController appController;
@@ -36,16 +44,29 @@ public class FilterController implements MarkedChangeListener {
     Timestamp minTimestamp = Timestamp.valueOf("2000-01-01 00:00:00");
     Timestamp maxTimestamp = Timestamp.valueOf("2040-01-01 00:00:00");
 
+    /**
+     * If component should do something when selected object on spatialCanvas changes, code goes here
+     * @param selectedObject new selected object
+     */
     @Override
     public void markedChanged(ObjectEntity selectedObject) {
         ;
     }
 
+    /**
+     * Connect Controller to app
+     * @param appController
+     */
     public void setAppController(AppController appController) {
         this.appController = appController;
         appController.setTypeFilterArray(typeFilter);
     }
 
+    /**
+     * Convert boxes which were checked to list of types (enums)
+     * Purpose is to allow simple filtering of ObjectEntities
+     * @param actionEvent used to find out which box called the handle and change presence of enum in list
+     */
     public void toggleFilterType(ActionEvent actionEvent) {
         if (boxes.contains(actionEvent.getSource())) {
             CheckBox x = boxes.get(boxes.indexOf(actionEvent.getSource()));
@@ -70,11 +91,16 @@ public class FilterController implements MarkedChangeListener {
         }*/
     }
 
+    /**
+     * Prepare content of gui elements
+     * Set default values for type filter boxes
+     * Set validtime slider properties so its easier to work with values it holds
+     */
     @FXML
     public void initialize() {
         validTimeSlider.setMin(minTimestamp.getTime());
         validTimeSlider.setMax(maxTimestamp.getTime());
-        validTimeSlider.setMajorTickUnit(3600*24); //Milliseconds in day
+        validTimeSlider.setMajorTickUnit(3600*24*1000); //< Milliseconds in day
 
         boxes = new ArrayList<CheckBox>();
         land.setText(ObjectEntity.ObjectType.LAND.text);
@@ -102,6 +128,11 @@ public class FilterController implements MarkedChangeListener {
 
     }
 
+    /**
+     * Send validtime period to app controller and request reload of temporal data
+     * Check that vts greater than vte
+     * @param ae used to see who triggered the handle
+     */
     @FXML
     void setFilters(ActionEvent ae) {
         if (filterToggle.isSelected()) {
@@ -122,6 +153,9 @@ public class FilterController implements MarkedChangeListener {
         }
     }
 
+    /**
+     * Retrieve timestamp values from gui elements and set validtime filer again
+     */
     @FXML
     void setValidTimeFromBox() {
         LocalDate val = validTimePicker.getValue();
@@ -132,6 +166,9 @@ public class FilterController implements MarkedChangeListener {
         setFilters(new ActionEvent());
     }
 
+    /**
+     * Slider can set validtime vts portion too
+     */
     @FXML
     void setValidTimeFromSlider() {
         LocalDate val = new Timestamp((long)(validTimeSlider.getValue())).toLocalDateTime().toLocalDate();
@@ -141,6 +178,10 @@ public class FilterController implements MarkedChangeListener {
         setFilters(new ActionEvent());
     }
 
+    /**
+     * Switch moded from valitime at instant to validtime period
+     * Enables or disables validtime vte portion
+     */
     @FXML
     void onEndEnable() {
         if (endEnable.isSelected()) {

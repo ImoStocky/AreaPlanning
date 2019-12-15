@@ -6,7 +6,14 @@ import cz.vutbr.fit.pdb.app.controller.AppController;
 import java.sql.*;
 import java.util.List;
 
-
+/**
+ * @author Imrich
+ *
+ * Top level abstract class to hold database table rows and provide methods to synchronize the content
+ * also provides some convinience constants and all basic getters and setters. Idea to create this hierarchy comes from
+ * fact that mostly interface to tables are same, and special case are extensions to some basic type rather than complete
+ * reimplementations.
+ */
 public abstract class Entity {
 
     protected static final String ERR_INSERT = "Saving failed, no rows affected.";

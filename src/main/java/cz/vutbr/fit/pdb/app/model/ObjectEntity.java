@@ -614,13 +614,13 @@ public class ObjectEntity extends SpatialEntity {
             "VALIDINTERVAL(a.VFROM, a.VTO, b.vfrom, b.vto)=1 and " +
             "validinterval(a.vfrom, a.vto, ?, ?)=1";
 
-    public List<ObjectEntity> interacts(ObjectType typeA, boolean match, String how, Timestamp now) {
+    public List<ObjectEntity> interacts(ObjectType typeA, boolean match, String how, Timestamp vts, Timestamp vte) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_INTERACTS)) {
             ps.setInt(1, getOid());
             ps.setString(2, typeA.text);
             ps.setString(3, "mask="+how);
-            ps.setTimestamp(5, now);
-            ps.setTimestamp(6, now);
+            ps.setTimestamp(5, vts);
+            ps.setTimestamp(6, vte);
 
             if (match)
                 ps.setString(4, "TRUE");
