@@ -141,8 +141,9 @@ public class SpatialQueryController implements MarkedChangeListener {
     }
 
     /**
-     *
-     * @param actionEvent
+     * Calcualte interactions of desired time between objects of two types, interactions within same oid are supressed,
+     * in order for pair of shapes to interact their versions must be valid at same time.
+     * @param actionEvent not used
      */
     @FXML
     public void onQueryInteracts(ActionEvent actionEvent) {

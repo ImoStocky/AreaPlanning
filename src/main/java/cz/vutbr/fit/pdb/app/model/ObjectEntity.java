@@ -355,7 +355,7 @@ public class ObjectEntity extends SpatialEntity {
     @Override
     public int tInsert(Timestamp vts, Timestamp vte) {
         String[] genCols = {"object_id", "oid", "vfrom", "vto"};
-        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT, genCols)) {
+        try (PreparedStatement ps = conn.prepareStatement(TSQL_INSERT, genCols)) {
 
             ps.setObject(1, JGeometry.storeJS(conn, shape));
             ps.setString(2, title);
@@ -504,7 +504,7 @@ public class ObjectEntity extends SpatialEntity {
             " and g.oid<>a.oid AND " +
             " validinterval(a.vfrom, a.vto, ?, ?)=1 and " +
             " validinterval(g.vfrom, g.vto, ?, ?)=1 and " +
-            "NOT EXISTS( " +
+            "NOT EXISTS ( " +
             " select 1 from objects f " +
             " where (f.OBJECT_type = g.OBJECT_TYPE) and f.oid<>a.oid and " +
             " (SDO_GEOM.SDO_DISTANCE(a.shape, g.shape) > SDO_GEOM.SDO_DISTANCE(a.shape, f.shape)) and " +

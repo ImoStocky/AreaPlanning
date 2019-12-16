@@ -46,7 +46,9 @@ public class PersistenceManager {
 
     Connection conn;
 
-
+    /**
+     * Set lists for each typ of object
+     */
     public PersistenceManager() {
         shapes=FXCollections.observableArrayList();
         owners=FXCollections.observableArrayList();
@@ -109,6 +111,12 @@ public class PersistenceManager {
      * @return List of temporal entities without removed
      */
     public List<? extends TemporalEntity> pushT(List<? extends TemporalEntity> objs) {
+        Timestamp vts = this.vts;
+        Timestamp vte = this.vte;
+        if (this.vts==null) {
+            vts = AppController.getNow(); //If interval of validity is not set it to [now, future]
+            vte = AppController.getFuture();
+        }
 
         for (TemporalEntity e:objs) {
             if (e.isDeleted()){
@@ -146,6 +154,9 @@ public class PersistenceManager {
      * @return list of entities which validity interavl overlaps with provided period
      */
     public List<? extends TemporalEntity> pullT(TemporalEntity typeToPull) {
+        if (vts==null) {
+            return typeToPull.tSelect(appController.getNow(),appController.getVte()); //Limit validity to instant if no interval is set
+        }
         return typeToPull.tSelect(vts,vte);
     }
 
@@ -242,11 +253,11 @@ public class PersistenceManager {
             @Override
             public void onChanged(Change<? extends ObjectEntity.ObjectType> c) {
                 shapes.clear();
-                if (vts==null) {
-                    shapes.setAll((List<ObjectEntity>)pull(new ObjectEntity(null)));
-                } else {
+                //if (vts==null) {
+                //    shapes.setAll((List<ObjectEntity>)pull(new ObjectEntity(null)));
+                //} else {
                     shapes.setAll((List<ObjectEntity>) pullT(new ObjectEntity(null)));
-                }
+                //}
                 if (objectsTypeFilter != null) {
                     if (objectsTypeFilter.size() != ObjectEntity.ObjectType.values().length) {
                         shapes.removeIf(b->!objectsTypeFilter.contains(b.getObject_type()));
@@ -255,7 +266,7 @@ public class PersistenceManager {
             }
         });
 
-        shapes.setAll((List<ObjectEntity>)pull(new ObjectEntity(null)));
+        shapes.setAll((List<ObjectEntity>) pullT(new ObjectEntity(null)));
     }
 
      public List<ObjectEntity> getShapes() {
@@ -300,13 +311,13 @@ public class PersistenceManager {
         shapes.clear();
         ownerships.clear();
 
-        if (vts==null) {
-            shapes.setAll((List<ObjectEntity>)pull(new ObjectEntity(null)));
-            ownerships.setAll((List<Ownership>)pull(new Ownership(0,0,null,null)));
-        } else {
+        //if (vts==null) {
+        //    shapes.setAll((List<ObjectEntity>)pull(new ObjectEntity(null)));
+        //    ownerships.setAll((List<Ownership>)pull(new Ownership(0,0,null,null)));
+        //} else {
             shapes.setAll((List<ObjectEntity>) pullT(new ObjectEntity(null)));
             ownerships.setAll((List<Ownership>) pullT(new Ownership(0,0,null,null)));
-        }
+        //}
     }
 
     /**
@@ -322,19 +333,19 @@ public class PersistenceManager {
      * Function to use after change of validtime period
      */
     public void pushAllTemporal() {
-        if (vts==null) {
+        //if (vts==null) {
             pushT(shapes);
             pushT(ownerships);
-        } else {
-            push(shapes);
-            push(ownerships);
-        }
+        //} else {
+        //    push(shapes);
+        //    push(ownerships);
+        //}
         pullAllTemporal();
     }
 
     /**
      * Call to synchronize changes done to all loaded objects
-     * @see pushT to find out how temporal entitied are dealt with
+     * @see pushT() to find out how temporal entitied are dealt with
      */
     public void pushAll() {
         pushAllTemporal();

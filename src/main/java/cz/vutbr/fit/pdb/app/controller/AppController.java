@@ -22,6 +22,11 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalUnit;
 import java.util.List;
 
 public class AppController implements  MarkedChangeListener {
@@ -189,7 +194,7 @@ public class AppController implements  MarkedChangeListener {
         if (vts != null) {
             return vts;
         } else {
-            return new Timestamp(System.currentTimeMillis());
+            return Timestamp.valueOf(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
         }
     }
 
