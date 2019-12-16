@@ -61,7 +61,6 @@ public class LoginController {
                 portField.getText().trim().isEmpty() ? portField.getPromptText() : portField.getText()
                 );
 
-
             if (initCheckbox.isSelected()){
                 try {
                     appPaneController.initModel(conn);

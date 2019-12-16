@@ -4,6 +4,8 @@ drop table objects CASCADE CONSTRAINTS;
 drop table images CASCADE CONSTRAINTS;
 drop table ownership CASCADE CONSTRAINTS;
 drop table owners CASCADE CONSTRAINTS;
+DROP SEQUENCE seq_oid;
+DROP INDEX objects_idx;
 
 -- Table with map objects, it is generalisation of all subclasses
 -- created by merging enviroment, infrastructure, structures, territories, and properties
@@ -76,7 +78,7 @@ alter table ownership add constraint UK_ownership_interval unique (oid_fk, vfrom
 
 /************ Spatial Reference System ************/
 DELETE FROM user_sdo_geom_metadata WHERE
-	TABLE_NAME = 'objects' AND COLUMN_NAME = 'shape';
+	TABLE_NAME = 'OBJECTS' AND COLUMN_NAME = 'SHAPE';
 
 INSERT INTO user_sdo_geom_metadata
     (TABLE_NAME,
@@ -94,6 +96,7 @@ INSERT INTO user_sdo_geom_metadata
 );
 
 /************ Spatial index ************/
+
 CREATE INDEX objects_idx
    ON objects(shape)
    INDEXTYPE IS MDSYS.SPATIAL_INDEX_V2;
@@ -132,7 +135,7 @@ BEGIN
         return 0;
     end if;
 END validtime;
-
+/
 
 CREATE OR REPLACE FUNCTION validinterval(s in timestamp, e in timestamp, s2 in TIMESTAMP, e2 in TIMESTAMP)
     RETURN number
@@ -714,17 +717,17 @@ INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOM
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(187.1796,222.1856,186.5285,202.765,142.5832,202.4358,140.6301,220.5398,187.1796,222.1856)),
      'house', 'Naproti', 131, TO_TIMESTAMP('2015-12-01 09:03:15.753000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(122.0754,221.1982,122.0754,203.7525,103.1952,203.4233,96.3593,196.84,81.0598,197.4984,81.0598,223.1731,122.0754,221.1982)),
-     'house', null, 132, TO_TIMESTAMP('2014-12-01 09:03:15.983000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+     'house', 'House 1', 132, TO_TIMESTAMP('2014-12-01 09:03:15.983000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(413.7421,251.1521,414.0676,236.0105,445.9686,237.9855,448.2473,226.1356,461.5936,227.4523,461.5936,234.3647,474.6145,236.0105,474.2889,248.1896,461.9191,247.8604,462.5702,263.9895,449.2238,262.6728,448.2473,251.8104,413.7421,251.1521)),
-     'house', null, 133, TO_TIMESTAMP('2013-12-01 09:03:16.203000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+     'house', 'House 2', 133, TO_TIMESTAMP('2013-12-01 09:03:16.203000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(398.1171,218.0711,398.4426,201.9421,379.5624,201.2837,379.8879,181.2047,365.8905,181.2047,363.9374,220.0461,398.1171,218.0711)),
-     'house', null, 134, TO_TIMESTAMP('2013-12-01 09:03:16.426000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+     'house', 'House 3', 134, TO_TIMESTAMP('2013-12-01 09:03:16.426000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(346.6848,198.3213,333.9895,187.4589,307.2968,209.842,324.8749,222.6794,346.6848,198.3213)),
-     'house', null, 135, TO_TIMESTAMP('2010-12-01 09:03:16.658000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+     'house', 'House 4', 135, TO_TIMESTAMP('2010-12-01 09:03:16.658000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(383.4686,74.5556,383.7941,46.2475,366.216,46.2475,365.2395,73.5681,383.4686,74.5556)),
-     'house', null, 136, TO_TIMESTAMP('2010-12-01 09:03:16.899000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+     'house', 'House 5', 136, TO_TIMESTAMP('2010-12-01 09:03:16.899000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(385.4218,37.3601,386.7238,11.3562,367.8436,10.6978,366.216,37.3601,385.4218,37.3601)),
-     'house', null, 137, TO_TIMESTAMP('2010-12-01 09:03:17.114000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+     'house', 'House 6', 137, TO_TIMESTAMP('2010-12-01 09:03:17.114000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(349.2889,29.131,347.3358,52.8308,325.2004,52.8308,325.2004,28.4727,349.2889,29.131)),
      'house', 'typo', 138, TO_TIMESTAMP('2010-12-01 09:03:17.324000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(184.2499,106.4845,190.4348,86.7347,217.7785,73.5681,232.427,74.8848,232.1014,58.7558,214.8488,59.7433,198.8983,63.0349,182.6223,73.8973,169.6014,93.318,184.2499,106.4845)),
@@ -734,9 +737,9 @@ INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOM
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(499.6796,458.1962,396.4895,451.2837,331.0598,386.1093,252.6093,297.235,244.1457,282.7518,245.7733,157.9987,208.0129,89.2034,157.2316,7.4062,169.927,6.4187,258.4686,145.655,261.7238,165.734,261.7238,279.9539,265.6301,294.108,336.5936,381.0072,385.7473,440.9151,402.0233,446.1817,499.6796,458.1962)),
      'river', 'Minerva', 141, TO_TIMESTAMP('2000-12-01 09:03:18.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(180.6691,477.946,177.7395,417.0507,241.8671,416.0632,186.203,366.6886,153.3254,391.3759,153.3254,477.2877,180.6691,477.946)),
-     'land', null, 142, TO_TIMESTAMP('2004-12-01 09:03:18.244000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+     'land', 'Landia', 142, TO_TIMESTAMP('2004-12-01 09:03:18.244000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(330.7343,477.2877,376.9582,479.2627,375.6561,438.7755,307.6223,372.2844,267.2577,414.7465,329.1066,418.0382,330.7343,477.2877)),
-     'land', null, 143, TO_TIMESTAMP('2004-12-01 09:03:18.451000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+     'land','Landia 2', 143, TO_TIMESTAMP('2004-12-01 09:03:18.451000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(325.2004,356.4845,302.7395,336.0764,310.552,328.8348,333.0129,346.6096,325.2004,356.4845)),
      'house', 'Hut 1', 144, TO_TIMESTAMP('2000-12-01 09:03:18.666000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('2010-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2003,null,null,SDO_ELEM_INFO_ARRAY(1,1003,1),SDO_ORDINATE_ARRAY(271.4895,281.4352,313.4816,280.7768,312.5051,301.5142,273.4426,300.5267,271.4895,281.4352)),
@@ -754,24 +757,143 @@ INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOM
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2002,null,null,SDO_ELEM_INFO_ARRAY(1,2,1),SDO_ORDINATE_ARRAY(353.5207,294.2725,353.5207,231.4022)),
      'path', 'Berkova', 151, TO_TIMESTAMP('2005-12-01 09:03:20.334000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 INSERT INTO OBJECTS (SHAPE, OBJECT_TYPE, TITLE, OID, VFROM, VTO) VALUES(SDO_GEOMETRY(2002,null,null,SDO_ELEM_INFO_ARRAY(1,2,1),SDO_ORDINATE_ARRAY(253.5858,410.7966,353.5207,231.4022,356.4504,3.4562)),
-     'path', 'Božetechova', 152, TO_TIMESTAMP('2005-12-01 09:03:20.559000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+     'path', 'Bozetechova', 152, TO_TIMESTAMP('2005-12-01 09:03:20.559000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
 
 
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Jan' and o.title='Fields of code';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Jan' and o.title='Park';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Jan' and o.title='Hut 1';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Jan' and o.title='Grasslands';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Marek' and o.title='Hut 2';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Marek' and o.title='typo';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Michal' and o.title='Naproti';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Michal' and o.title='Barracks';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Fiko' and o.title='The spire';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Honza' and o.title='Hydro power c.o.';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Peter' and o.title='Red doors';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Peter' and o.title='Missile silo';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Karel' and o.title='Church';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Filip' and o.title='DUT Liberland';
-insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) select  a.owner_id, o.OBJECT_ID, o.vfrom, o.vto from owners a cross join objects o where a.firstname='Filip' and o.title='Another one';
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Michal' and surname = 'Burgh'),
+        (select object_id from objects where title = 'Northern lake' ),
+        TO_TIMESTAMP('2000-11-30 22:48:05.483000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Jan' and surname = 'Abib'),
+        (select object_id from objects where title = 'Park' ),
+        TO_TIMESTAMP('2004-12-01 09:03:14.047000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Marek' and surname = 'Somer'),
+        (select object_id from objects where title = 'Southern lake' ),
+        TO_TIMESTAMP('2000-12-01 09:03:00.686000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Filip' and surname = 'Kin'),
+        (select object_id from objects where title = 'RedDoors' ), 
+        TO_TIMESTAMP('2019-12-01 09:03:13.832644', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Honza' and surname = 'Noprs'),
+        (select object_id from objects where title = 'Church' ), 
+        TO_TIMESTAMP('2019-12-01 09:03:14.262656', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Peter' and surname = 'Tuvxy'),
+        (select object_id from objects where title = 'The spire' ), 
+        TO_TIMESTAMP('2017-12-01 09:03:14.477000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Karel' and surname = 'Gott'),
+        (select object_id from objects where title = 'Barracks' ), 
+        TO_TIMESTAMP('2017-12-01 09:03:14.687000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Fiko' and surname = 'Pomecosipopit'),
+        (select object_id from objects where title = 'Missile silo' ), 
+        TO_TIMESTAMP('2017-12-01 09:03:14.902000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Michal' and surname = 'Burgh'),
+        (select object_id from objects where title = 'DUT Liberland' ),
+        TO_TIMESTAMP('2016-12-01 09:03:15.112000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Jan' and surname = 'Abib'),
+        (select object_id from objects where title = 'Another one' ),
+        TO_TIMESTAMP('2015-12-01 09:03:15.325000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Marek' and surname = 'Somer'),
+        (select object_id from objects where title = 'Bar ktory neexistuje' ), 
+        TO_TIMESTAMP('2015-12-01 09:03:15.533000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Filip' and surname = 'Kin'),
+        (select object_id from objects where title = 'Naproti' ), 
+        TO_TIMESTAMP('2015-12-01 09:03:15.753000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Honza' and surname = 'Noprs'),
+        (select object_id from objects where title = 'House 1' ), 
+        TO_TIMESTAMP('2014-12-01 09:03:15.983000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Peter' and surname = 'Tuvxy'),
+        (select object_id from objects where title = 'House 2' ), 
+        TO_TIMESTAMP('2013-12-01 09:03:16.203000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Karel' and surname = 'Gott'),
+        (select object_id from objects where title = 'House 3' ), 
+        TO_TIMESTAMP('2013-12-01 09:03:16.426000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Fiko' and surname = 'Pomecosipopit'),
+        (select object_id from objects where title = 'House 4' ), 
+        TO_TIMESTAMP('2010-12-01 09:03:16.658000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Michal' and surname = 'Burgh'),
+        (select object_id from objects where title = 'House 5' ), 
+        TO_TIMESTAMP('2010-12-01 09:03:16.899000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Jan' and surname = 'Abib'),
+        (select object_id from objects where title = 'House 6' ), 
+        TO_TIMESTAMP('2010-12-01 09:03:17.114000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Marek' and surname = 'Somer'),
+        (select object_id from objects where title = 'typo' ), 
+        TO_TIMESTAMP('2010-12-01 09:03:17.324000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Fiko' and surname = 'Pomecosipopit'),
+        (select object_id from objects where title = 'Hydro power c.o.' ),
+        TO_TIMESTAMP('2012-12-01 09:03:17.540000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('2040-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Fiko' and surname = 'Pomecosipopit'),
+        (select object_id from objects where title = 'Deimos' ),
+        TO_TIMESTAMP('2000-12-01 09:03:17.760000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Fiko' and surname = 'Pomecosipopit'),
+        (select object_id from objects where title = 'Minerva' ), 
+        TO_TIMESTAMP('2000-12-01 09:03:18.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Karel' and surname = 'Gott'),
+        (select object_id from objects where title = 'Landia' ), 
+        TO_TIMESTAMP('2004-12-01 09:03:18.244000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Karel' and surname = 'Gott'),
+        (select object_id from objects where title = 'Landia 2' ), 
+        TO_TIMESTAMP('2004-12-01 09:03:18.451000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Karel' and surname = 'Gott'),
+        (select object_id from objects where title = 'Hut 1' ), 
+        TO_TIMESTAMP('2000-12-01 09:03:18.666000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('2010-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Filip' and surname = 'Kin'),
+        (select object_id from objects where title = 'Hut 2' ), 
+        TO_TIMESTAMP('2000-12-01 09:03:18.901000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('2010-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Filip' and surname = 'Kin'),
+        (select object_id from objects where title = 'Grasslands' ), 
+        TO_TIMESTAMP('2003-12-01 09:03:19.141000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Filip' and surname = 'Kin'),
+        (select object_id from objects where title = 'Fields of code' ),
+        TO_TIMESTAMP('2000-12-01 09:03:19.382000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Honza' and surname = 'Noprs'),
+        (select object_id from objects where title = '21. jump street' ),
+        TO_TIMESTAMP('2010-12-01 09:03:19.614000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Honza' and surname = 'Noprs'),
+        (select object_id from objects where title = 'Grohova' ),
+        TO_TIMESTAMP('2005-12-01 09:03:19.841000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Marek' and surname = 'Somer'),
+        (select object_id from objects where title = 'Semilaso' ),
+        TO_TIMESTAMP('2003-12-01 09:03:20.081000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Marek' and surname = 'Somer'),
+        (select object_id from objects where title = 'Berkova' ),
+        TO_TIMESTAMP('2005-12-01 09:03:20.334000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+insert into OWNERSHIP (OWNER_FK, oid_fk, vfrom, vto) VALUES ( 
+        (select owner_id from owners where firstname =  'Marek' and surname = 'Somer'),
+        (select object_id from objects where title = 'Bozetechova' ),
+        TO_TIMESTAMP('2005-12-01 09:03:20.559000', 'YYYY-MM-DD HH24:MI:SS.FF6'), TO_TIMESTAMP('9999-12-31 23:59:59.000000', 'YYYY-MM-DD HH24:MI:SS.FF6'));
+
+
 
 commit;
 end;
