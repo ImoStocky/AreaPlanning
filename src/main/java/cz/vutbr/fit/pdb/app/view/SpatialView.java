@@ -23,7 +23,10 @@ import java.sql.Statement;
 import java.util.*;
 import java.util.List;
 
-
+/**
+ * @author Imrich Štoffa
+ * View class for map objects
+ */
 public class SpatialView extends JPanel {
 
     //Should be rather setModel than making public
@@ -71,6 +74,12 @@ public class SpatialView extends JPanel {
         paintControl(graphics2D, control, Color.ORANGE, true);
     }
 
+    /**
+     * Drawing procedure for shapes
+     * @param graphics2D drawing context
+     * @param shapes list of map objects
+     * @param c override color to use
+     */
     private void paintShapes(Graphics2D graphics2D, List<ObjectEntity> shapes, Color c) {
 
         Color fillCol = c;
@@ -120,6 +129,13 @@ public class SpatialView extends JPanel {
         }
     }
 
+    /**
+     * Equivalent procedure as previous but to draw list of jGeometry
+     * @param graphics2D draw context
+     * @param shapes list of jGeometry shapes to draw
+     * @param c color to use for drawing
+     * @param fill if object is to be filled also
+     */
     private void paintControl(Graphics2D graphics2D, List<JGeometry> shapes, Color c, boolean fill) {
 
         Color fillCol = new Color(c.darker().getRed(),c.darker().getGreen(),c.darker().getBlue(),100);

@@ -81,7 +81,7 @@ public class App extends Application {
             //skip login
             loginDialogController = loader.getController();
             loginDialogController.setAppController(appPaneController);
-            loginDialogController.handleSubmitButtonAction(null);
+            //loginDialogController.handleSubmitButtonAction(null);
         } catch (IOException e) {
             e.printStackTrace();
         }

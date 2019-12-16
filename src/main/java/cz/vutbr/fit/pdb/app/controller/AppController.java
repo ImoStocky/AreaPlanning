@@ -16,6 +16,7 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import oracle.spatial.geometry.JGeometry;
+import org.apache.ibatis.jdbc.ScriptRunner;
 
 import javax.swing.*;
 import java.io.BufferedReader;
@@ -23,14 +24,13 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.sql.Timestamp;
+import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class AppController implements  MarkedChangeListener {
 
@@ -257,28 +257,51 @@ public class AppController implements  MarkedChangeListener {
 
 
     public void initModel(Connection conn) throws InitException {
+        String query;
         try {
-            Statement st = conn.createStatement();
-            FileReader input = new FileReader(getClass().getClassLoader().getResource("/dbsource/Model.sql").getFile());
+            ScriptRunner sr = new ScriptRunner(conn);
+            FileReader input = new FileReader(getClass().getClassLoader().getResource("dbsource/Model.sql").getFile());
             BufferedReader br = new BufferedReader(input);
-            String query = br.readLine();
+
+            sr.runScript(br);
+
+            FileReader input2 = new FileReader(getClass().getClassLoader().getResource("dbsource/Procedures.sql").getFile());
+            BufferedReader br2 = new BufferedReader(input2);
+
+            boolean x;
             String tmp;
-            while (!(tmp = br.readLine()).equals("")) {
-                query+=tmp;
+            query="";
+            Statement st = conn.createStatement();
+            while((tmp=br2.readLine())!=null) {
+            //sr.runScript(br);
+                if (tmp.equals("--%%")) {
+                    x=st.execute(query);
+                    query="";
+                } else {
+                    query += tmp + "\n";
+                }
             }
-            st.executeQuery(query);
+            if(!query.equals(" ")) {
+                setTextOutputField("Maybe missing some data, check custom delimiter !");
+            }
+
+            sr.runScript(br);
+
             insertImageEntities(conn);
 
-            return;
         } catch (SQLException e) {
             setTextOutputField("Failed to init model! ://");
             System.err.println(e.getMessage());
+            throw new InitException();
         } catch (FileNotFoundException e) {
             setTextOutputField("Could not find resource Model.sql");
-        } finally {
+            throw new InitException();
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
             throw new InitException();
         }
     }
+
     private final String SUCCESSFUL_MSG = "@Action operation ended successfully.";
     private final String ERROR_MSG = "@Action operation failed!";
 
@@ -356,6 +379,7 @@ public class AppController implements  MarkedChangeListener {
             for (ImageEntity image : images) {
                 image.saveImageToDbFromFile(conn, "./images/" + image.getTitle() + ".jpg");
             }
+            //conn.commit();
         } catch (SQLException e) {
             e.printStackTrace();
         } catch (Entity.NotFoundException e) {

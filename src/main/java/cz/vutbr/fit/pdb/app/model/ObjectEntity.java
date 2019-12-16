@@ -11,6 +11,10 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 
+/**
+ * @author Imrich Štoffa
+ * Class representing map objects containing the shape.
+ */
 public class ObjectEntity extends SpatialEntity {
 
     public static Connection dbc = null;

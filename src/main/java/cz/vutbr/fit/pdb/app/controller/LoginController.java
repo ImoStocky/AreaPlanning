@@ -64,10 +64,12 @@ public class LoginController {
             if (initCheckbox.isSelected()){
                 try {
                     appPaneController.initModel(conn);
+
                 } catch (AppController.InitException ie) {
                     actiontarget.setText(ie.getMessage());
                     return;
                 }
+            } else {
             }
 
             appPaneController.initialize(); //same as one after FXML is run

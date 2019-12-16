@@ -6,6 +6,9 @@ import javafx.beans.property.SimpleStringProperty;
 
 import javax.management.openmbean.SimpleType;
 
+/**
+ * View class of ObjectEntity for cell factory for purposes of showing results of spatial queries in table element of gui
+ */
 public class ObjectEntityView {
 
     private final SimpleIntegerProperty id;

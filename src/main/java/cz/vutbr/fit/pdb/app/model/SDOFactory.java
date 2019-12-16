@@ -15,7 +15,10 @@ import static java.lang.Math.*;
 /**
  * Factory pattern
  * Converts array of points to sdo object
- * @author xstoff02
+ * Converts jgeometries to java shapes for drawing
+ * Allows for editing of shapes
+ * @author Imrich Štoffa
+ * Some code it taken from PDB labs
  */
 public class SDOFactory {
     private static final int DIM = 2;

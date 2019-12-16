@@ -15,6 +15,10 @@ import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * @author Silvester Lipjanec
+ * Object and procedures for in app manipulation of images and their attributes
+ */
 public class ImageEntity extends Entity {
     private static final String SQL_SELECT_DATA = "SELECT title, taken, object_fk FROM images WHERE image_id = ?";
     private static final String SQL_SELECT_IMAGE = "SELECT image FROM images WHERE image_id = ?";

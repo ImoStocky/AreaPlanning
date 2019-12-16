@@ -4,6 +4,10 @@ import java.sql.*;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * @author Imrich Štoffa
+ * Class representing ownership relation.
+ */
 public class Ownership extends TemporalEntity {
 
     protected static final String TABLE_NAME = "ownership"; //take as example

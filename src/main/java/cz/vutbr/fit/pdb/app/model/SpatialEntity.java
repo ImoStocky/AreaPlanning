@@ -7,6 +7,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+/**
+ * @author Imrich Štoffa
+ * Abstract class representing table record with shape
+ */
 public abstract class SpatialEntity extends TemporalEntity {
 
     protected JGeometry shape;

@@ -3,6 +3,10 @@ package cz.vutbr.fit.pdb.app.model;
 import java.sql.*;
 import java.util.List;
 
+/**
+ * @author Imrich Štoffa
+ * Abstract class representing temporal records, adds necesaty interface and variables for such table
+ */
 public abstract class TemporalEntity extends Entity {
 
     protected int oid;

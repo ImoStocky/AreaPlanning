@@ -9,6 +9,10 @@ import java.sql.Timestamp;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * @author Imrich Štoffa
+ * Class representing Owner record in database
+ */
 public class Owner extends Entity {
 
     protected static final String TABLE_NAME = "owners";
