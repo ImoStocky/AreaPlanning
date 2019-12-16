@@ -1,0 +1,15 @@
+xlipja01 100 %
+xstoff02 100 %
+Vedúcim projektu je Imrich Štoffa, pracoval na vytvorení modelu dát, SQL skriptu.
+Návrh architektúry aplikácie. Vytvorenie entít v Jave pre objekty priestorovej časti, vytvorenie priestorovej časti ( zobrazovanie, modifikácia a dotazovanie na priestorovými dátami). Vytvorenie časti GUI, konkrétne ovládací panel pre modifikáciu prestorových dat, záložka spatial queries a filter. 
+
+Druhým členom tímu bol Silvester Lipjanec, pracoval taktiež na vytvorení
+modelu dát, SQL skriptu. Vytvorenie entít v Jave, vytvorenie multimediálnej časti,
+vytvorenie SQL funkcií a procedúr pre temporálne data (temporálne dotazy,
+temporálny update a delete a zabezpečenie referenčnej integrity).
+Vytvorenie TSQL dotazov a ich naprogramovanie v SQL. Vytvorenie časti GUI,
+konkrétne vytvorenie záložiek Informations, Owners, Multimedia.
+
+Práca na viacerých častiach aplikácie prebiehala spoločne. 
+
+ 
