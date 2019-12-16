@@ -31,6 +31,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
+/**
+ * @author Silvester Lipjanec
+ * Controller for multimedia data
+ * Takes care about processing multimedia data
+ */
 public class MultimediaController implements Initializable, MarkedChangeListener {
 
 
@@ -61,6 +66,11 @@ public class MultimediaController implements Initializable, MarkedChangeListener
         imgExtensionList.add("*.tiff");
 
     }
+
+    /**
+     * Method retrieve multimedia image entities based on selected object.
+     * Takes care about putting images into pagination
+     */
     public void getMultimediaForObject() {
 
         if (multimediaSelected == false) {
@@ -97,6 +107,11 @@ public class MultimediaController implements Initializable, MarkedChangeListener
         }
     }
 
+    /**
+     * Method set pagination factory
+     * Result is pagination of images if there is any image
+     * or 1 empty page if there is not any image.
+     */
     private void setPaginationFactory() {
         imgPagination.setPageFactory((pageIndex) -> {
             ImageView imageView = new ImageView();
@@ -114,6 +129,9 @@ public class MultimediaController implements Initializable, MarkedChangeListener
         });
     }
 
+    /**
+     * Set initial values for fields that takes place in multimedia tab
+     */
     private void initMultimediaTab() {
         imgPagination.setPageCount(1);
         images = null;
@@ -121,6 +139,9 @@ public class MultimediaController implements Initializable, MarkedChangeListener
         imageTakenField.setValue(null);
     }
 
+    /**
+     * Update image properties by input fields filled in tab and save them into database
+     */
     public void saveImg()  {
         if (images != null) {
             try {
@@ -141,6 +162,9 @@ public class MultimediaController implements Initializable, MarkedChangeListener
         }
     }
 
+    /**
+     * Delete image from database based on selected image in pagination
+     */
     public void deleteImg() {
         if (images != null) {
             try {
@@ -156,18 +180,33 @@ public class MultimediaController implements Initializable, MarkedChangeListener
             }
         }
     }
+
+    /**
+     * Call method for rotating image with appropriate angle for rotating image left
+     * @throws SQLException
+     */
     public void rotateLeftImg() throws SQLException {
         if(images != null) {
             rotateImg(-90);
         }
 
     }
+
+    /**
+     * Call method for rotating image with appropriate angle for rotating image right
+     * @throws SQLException
+     */
     public void rotateRightImg() throws SQLException {
         if(images != null) {
             rotateImg(90);
         }
     }
 
+    /**
+     * Rotate image and save rotated image into database based on degree parameter
+     * @param degree
+     * @throws SQLException
+     */
     public void rotateImg(float degree) throws SQLException{
         Connection conn = DBConnection.getInstance();
         final boolean previousAutoCommit = conn.getAutoCommit();
@@ -188,6 +227,12 @@ public class MultimediaController implements Initializable, MarkedChangeListener
             conn.setAutoCommit(previousAutoCommit);
         }
     }
+
+    /**
+     * Allows to browse in file system to find image you want to save.
+     * Save choosen image into database
+     * Takes care about updating pagination with new image
+     */
     @FXML
     public void insertNewImg() {
 
@@ -229,6 +274,11 @@ public class MultimediaController implements Initializable, MarkedChangeListener
         }
     }
 
+    /**
+     * Find most similar image base according to image currently set in pagination
+     * based on defined list of features which a user can set.
+     * Open now window with most similar image found in database and his properties
+     */
     public void findMostSimilar() {
         if(images.size() > 0) {
             try {
@@ -278,12 +328,23 @@ public class MultimediaController implements Initializable, MarkedChangeListener
         }
     }
 
+    /**
+     * Helper for getting right value from text field input
+     * @param feature
+     * @return
+     */
     private double getFeatureVal(TextField feature) {
 
         return feature.getText().isEmpty() ? Double.parseDouble(feature.getPromptText()) : Double.parseDouble(feature.getText());
 
     }
 
+    /**
+     * Method called after every change of selected object
+     * Call method for retrieve multimedia for new selected object
+     * and set parameters.
+     * @param selectedObject new selected object
+     */
     @Override
     public void markedChanged(ObjectEntity selectedObject) {
         multimediaSelected = false;
@@ -294,10 +355,18 @@ public class MultimediaController implements Initializable, MarkedChangeListener
         }
     }
 
+    /**
+     * Method set instance of AppController
+     * @param appController
+     */
     public void setAppController(AppController appController) {
         this.appController = appController;
     }
 
+    /**
+     * Set output field by calling appcontroller method
+     * @param text
+     */
     private void setTextOutputField(String text) {
         appController.setTextOutputField(text);
     }

@@ -1,6 +1,9 @@
 package cz.vutbr.fit.pdb.app.controller;
 
+import cz.vutbr.fit.pdb.app.model.Entity;
+import cz.vutbr.fit.pdb.app.model.ImageEntity;
 import cz.vutbr.fit.pdb.app.model.ObjectEntity;
+import cz.vutbr.fit.pdb.app.model.Owner;
 import cz.vutbr.fit.pdb.app.view.SpatialView;
 import javafx.collections.ObservableList;
 import javafx.embed.swing.SwingNode;
@@ -18,15 +21,15 @@ import javax.swing.*;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
+import java.io.IOException;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.TemporalUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 public class AppController implements  MarkedChangeListener {
@@ -264,6 +267,8 @@ public class AppController implements  MarkedChangeListener {
                 query+=tmp;
             }
             st.executeQuery(query);
+            insertImageEntities(conn);
+
             return;
         } catch (SQLException e) {
             setTextOutputField("Failed to init model! ://");
@@ -283,6 +288,94 @@ public class AppController implements  MarkedChangeListener {
 
         setTextOutputField(resultState == 0 ? success : error);
 
+    }
+
+
+    public void insertImageEntities(Connection conn) throws Exception {
+        try {
+            if (pm==null)
+                pm = new PersistenceManager();
+            objectEntities = (List<ObjectEntity>) pm.pull(new ObjectEntity(null));
+            int landNum = 1;
+            int houseNum = 1;
+            int pathNum = 1;
+            int treesNum = 1;
+            int waterareaNum = 1;
+            int riverNum = 1;
+            final List<ImageEntity> images = new ArrayList<>();
+            for (ObjectEntity objectEntity: objectEntities ) {
+                ObjectEntity.ObjectType type = objectEntity.getObject_type();
+                ImageEntity img = new ImageEntity( -99, null, null, null, 1);
+                switch (type) {
+                    case HOUSE:
+                        if(houseNum <= 12){
+                            img = new ImageEntity(null, type.text+houseNum, new Timestamp(System.currentTimeMillis()), objectEntity.getId());
+                            houseNum++;
+                        }
+                        break;
+                    case LAND:
+                        if(landNum <= 2)  {
+                            img = new ImageEntity(null, type.text+landNum, new Timestamp(System.currentTimeMillis()), objectEntity.getId());
+                            landNum++;
+                        }
+                        break;
+                    case RIVER:
+                        if(riverNum <= 3) {
+                            img = new ImageEntity(null, type.text+riverNum, new Timestamp(System.currentTimeMillis()), objectEntity.getId());
+                            riverNum++;
+                        }
+                        break;
+                    case PATH:
+                        if(pathNum <= 4) {
+                            img = new ImageEntity(null, type.text+pathNum, new Timestamp(System.currentTimeMillis()), objectEntity.getId());
+                            pathNum++;
+                        }
+                        break;
+                    case TREES:
+                        if(treesNum <= 1){
+                            img = new ImageEntity(null, type.text+treesNum, new Timestamp(System.currentTimeMillis()), objectEntity.getId());
+                            treesNum++;
+                        }
+                        break;
+                    case WATER_AREA:
+                        if(waterareaNum <= 3){
+                            img = new ImageEntity(null, type.text+waterareaNum, new Timestamp(System.currentTimeMillis()), objectEntity.getId());
+                            waterareaNum++;
+                        }
+                        break;
+                }
+                if(img.getId() != -99){
+                    images.add(img);
+                }
+            }
+            // save to database
+            for (ImageEntity image : images) {
+                image.saveToDb(conn);
+            }
+            // set images
+            for (ImageEntity image : images) {
+                image.saveImageToDbFromFile(conn, "./images/" + image.getTitle() + ".jpg");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } catch (Entity.NotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    /**
+     * Helper method for finding objectEntity in list of object entities based on object_id
+     * @param object_id
+     * @return
+     */
+    private ObjectEntity findObjectInLst(int object_id) {
+        for(ObjectEntity objectEntity : objectEntities) {
+            if(objectEntity.getId() == object_id) {
+                return objectEntity;
+            }
+        }
+        return null;
     }
 
 

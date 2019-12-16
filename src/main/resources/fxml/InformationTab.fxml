@@ -15,7 +15,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="500.0" prefWidth="300.0" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.InformationsController">
+<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="500.0" prefWidth="300.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cz.vutbr.fit.pdb.app.controller.InformationsController">
     <children>
         <VBox layoutX="25.0" layoutY="14.0" prefHeight="500.0" prefWidth="312.0" spacing="5.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
@@ -61,6 +61,7 @@
                     <rowConstraints>
                         <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
                         <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
                         <Label text="Area:" />
@@ -69,10 +70,11 @@
                         <Label text="Length:" GridPane.rowIndex="1" />
                         <TextField fx:id="lengthField" editable="false" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                         <Label text="m" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                  <Label text="Num of owners:" GridPane.rowIndex="2" />
+                  <TextField fx:id="countOwnersField" editable="false" layoutX="113.0" layoutY="40.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                     </children>
                 </GridPane>
-                <Separator prefWidth="200.0" />
-            <Region prefWidth="1.0" VBox.vgrow="SOMETIMES" />
+            <Separator layoutX="20.0" layoutY="254.0" prefHeight="0.0" prefWidth="280.0" />
                 <Label text="Apply changes" />
 
                 <HBox spacing="5.0">
@@ -100,6 +102,7 @@
                 <HBox spacing="5.0">
                     <children>
                         <Button mnemonicParsing="false" onAction="#tDeleteObject" text="Delete" textFill="RED" />
+                  <Button onAction="#selectCount" mnemonicParsing="false" text="Select" />
                         <Region HBox.hgrow="SOMETIMES" />
                         <Button mnemonicParsing="false" onAction="#tUpdateObject" prefHeight="25.0" prefWidth="65.0" text="Apply" />
                     </children>
